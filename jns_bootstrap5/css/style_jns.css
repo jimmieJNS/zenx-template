@@ -1,0 +1,993 @@
+/* zenX custom styles — loaded after style_bootstrap.css (Bootstrap 5.3.9) */
+:root{
+  --jns-navy:#17365d; --jns-navy-dark:#0f2745; --jns-blue:#1f6fb2; --jns-accent:#e8871e;
+  --jns-warm:#f7f3ec; --jns-border:#e3ddd2; --bs-primary:#1f6fb2; --bs-link-color:#1f6fb2;
+  --bs-body-font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+body{background:#fff;color:#212529}
+a{color:var(--jns-blue)}
+.btn-primary{background-color:var(--jns-blue);border-color:var(--jns-blue)}
+.btn-primary:hover,.btn-primary:focus{background-color:var(--jns-navy);border-color:var(--jns-navy)}
+.jns-topbar{background:var(--jns-navy);color:#fff;font-weight:600}
+/* Second top utility banner: welcome messages left, Resources / Customer
+   Services dropdowns right (live Wokiee second top bar). */
+.jns-utility-bar{background:var(--jns-utility-bg,#0f2745);color:var(--jns-utility-text,#fff);border-bottom:3px solid var(--jns-accent);font-size:.9rem;position:relative;z-index:1031}
+.jns-utility-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:2.35rem;padding-top:.3rem;padding-bottom:.3rem}
+.jns-utility-messages{flex:1 1 auto;min-width:0;font-weight:600;line-height:1.3}
+.jns-utility-message{display:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jns-utility-message.is-active{display:block}
+.jns-utility-links{display:flex;align-items:center;justify-content:flex-end;gap:.35rem 1.1rem;flex:0 0 auto;margin-left:auto}
+.jns-utility-link{color:var(--jns-utility-text,#fff);font-weight:600;text-decoration:none;padding:.2rem 0;white-space:nowrap}
+.jns-utility-link:hover,.jns-utility-link:focus-visible{color:var(--jns-utility-text,#fff);text-decoration:underline}
+.jns-utility-hours{white-space:nowrap;opacity:.92}
+.jns-utility-dropdown .dropdown-menu{border:1px solid var(--jns-border);border-radius:var(--jns-radius,.75rem);box-shadow:0 .75rem 1.75rem rgba(15,39,69,.22);padding:.45rem;min-width:13rem;z-index:1032}
+.jns-utility-dropdown .dropdown-item{border-radius:.5rem;padding:.45rem .65rem;color:var(--jns-navy);font-weight:600}
+.jns-utility-dropdown .dropdown-item:hover,.jns-utility-dropdown .dropdown-item:focus{background:#eef4fa;color:var(--jns-blue)}
+@media (min-width:992px){
+  .jns-utility-dropdown:hover>.dropdown-menu,.jns-utility-dropdown:focus-within>.dropdown-menu{display:block}
+}
+@media (max-width:767.98px){
+  .jns-utility-inner{flex-wrap:wrap;justify-content:center;gap:.15rem .8rem;padding-top:.45rem;padding-bottom:.45rem;text-align:center}
+  .jns-utility-messages{flex:1 1 100%;text-align:center}
+  .jns-utility-message{white-space:normal}
+  .jns-utility-links{justify-content:center;margin-left:0;flex-wrap:wrap}
+  .jns-utility-hours{display:none}
+}
+@media print{.jns-utility-bar{display:none}}
+.jns-header{background:#fff}
+.jns-logo{display:inline-flex;align-items:center;gap:.6rem}
+.jns-logo-img{display:block;max-width:100%}
+.jns-logo-mark{background:var(--jns-navy);color:#fff;font-weight:800;font-size:1.6rem;letter-spacing:.04em;padding:.25rem .6rem;border-radius:.4rem;border-bottom:4px solid var(--jns-accent)}
+.jns-logo-text{font-size:1.45rem;font-weight:700;color:var(--jns-navy);line-height:1.1}
+.jns-logo-text span{color:var(--jns-accent)}
+.jns-nav{background:var(--jns-mega-menu-bg,#f7f3ec);color:var(--jns-mega-menu-text,#17365d);border-top:1px solid var(--jns-border)}
+.jns-nav .nav-link{color:var(--jns-mega-menu-text,#17365d);font-weight:600;padding:.8rem .9rem}
+.jns-nav .nav-link:hover,.jns-nav .nav-link:focus{color:var(--jns-blue);background:#fff}
+.jns-nav .dropdown-menu{border-color:var(--jns-border);box-shadow:0 .5rem 1rem rgba(0,0,0,.12)}
+.jns-hero{background:linear-gradient(120deg,var(--jns-navy-dark),var(--jns-navy) 55%,var(--jns-blue));color:#fff;border-radius:1rem;overflow:hidden}
+.jns-hero h1{font-weight:800}
+.jns-hero .lead{color:#dbe7f3}
+/* Homepage hero slideshow (Template Settings > Homepage). Static mode
+   renders the original .jns-hero banner above, unchanged. */
+.jns-hero--slideshow{position:relative}
+.jns-hero-slide{min-height:clamp(340px,46vw,520px)}
+.jns-hero-slide-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.jns-hero-slide-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,39,69,.92) 0%,rgba(23,54,93,.78) 52%,rgba(31,111,178,.28) 100%)}
+.jns-hero-slide-copy{position:relative;z-index:1;max-width:780px;min-height:clamp(340px,46vw,520px);display:flex;flex-direction:column;justify-content:center;padding:clamp(1.5rem,4vw,3.5rem)}
+.jns-hero-slide-copy .lead{max-width:680px}
+.jns-hero--slideshow .carousel-control-prev,.jns-hero--slideshow .carousel-control-next{width:3.5rem;z-index:2}
+.jns-hero--slideshow .carousel-indicators{z-index:2;margin-bottom:.75rem}
+@media (max-width:767.98px){
+  .jns-hero-slide,.jns-hero-slide-copy{min-height:430px}
+  .jns-hero-slide-copy{padding:1.5rem 3rem 3rem 1.5rem}
+  .jns-hero--slideshow .carousel-control-prev,.jns-hero--slideshow .carousel-control-next{width:2.5rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .jns-hero--slideshow .carousel-item{transition:none}
+}
+.jns-tile{border:1px solid var(--jns-border);border-radius:.75rem;overflow:hidden;height:100%;background:#fff;transition:box-shadow .15s,transform .15s}
+.jns-tile:hover{box-shadow:0 .5rem 1.25rem rgba(23,54,93,.16);transform:translateY(-2px)}
+.jns-tile-img{aspect-ratio:4/3;background:var(--jns-warm);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.jns-tile-img img{width:100%;height:100%;object-fit:cover}
+.jns-tile-fallback{font-size:2rem;font-weight:800;color:var(--jns-navy);opacity:.35}
+.jns-card{border-color:var(--jns-border);border-radius:.75rem;overflow:hidden}
+.jns-card:hover{box-shadow:0 .5rem 1.25rem rgba(23,54,93,.14)}
+.jns-card-img{position:relative;aspect-ratio:1/1;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid var(--jns-border)}
+.jns-card-img img{max-width:100%;max-height:100%;object-fit:contain;padding:.5rem;transition:opacity .25s ease,transform .35s ease}
+.jns-card-img-hover{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
+.jns-card-badge{position:absolute;top:.5rem;left:.5rem;z-index:2}
+.jns-card-badge--cfp{left:auto;right:.5rem}
+@media (hover:hover) and (pointer:fine){
+  .jns-card:hover .jns-card-img-main{transform:scale(1.05)}
+  .jns-card-img--swap:hover .jns-card-img-main,.jns-card-img--swap:focus-visible .jns-card-img-main{opacity:0}
+  .jns-card-img--swap:hover .jns-card-img-hover,.jns-card-img--swap:focus-visible .jns-card-img-hover{opacity:1;transform:scale(1.03)}
+}
+.jns-noimg{color:#8a8171;font-weight:600;background:var(--jns-warm);width:100%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:1rem}
+.jns-brand{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--jns-accent)}
+.jns-card-title{font-size:.98rem;line-height:1.35}
+.jns-card-title a{color:#212529;text-decoration:none}
+.jns-card-title a:hover{color:var(--jns-blue);text-decoration:underline}
+.jns-price{font-size:1.15rem;font-weight:800;color:var(--jns-navy)}
+.jns-unit{color:#6c757d;font-size:.85rem;margin-left:.15rem}
+.jns-cfp{font-weight:700;color:var(--jns-accent)}
+/* Extra clearance below the category nav: the breadcrumb was close enough
+   that moving up to click it crossed a mega-menu link/bridge and opened a
+   panel over the breadcrumb. The padding also enlarges its click target. */
+.jns-breadcrumb{font-size:.9rem;color:#6c757d;margin-top:1rem;padding:.35rem 0;line-height:1.5}
+.jns-breadcrumb a{color:var(--jns-blue);text-decoration:none;padding:.35rem 0}
+.jns-filter{border:1px solid var(--jns-border);border-radius:.75rem;background:#fff}
+.jns-filter h2,.jns-filter h3{font-size:1rem;font-weight:800;color:var(--jns-navy);text-transform:uppercase;letter-spacing:.05em}
+.jns-swatch{display:inline-flex;flex-direction:column;align-items:center;gap:.25rem;width:4.5rem;text-decoration:none;color:#212529;font-size:.72rem;text-align:center}
+.jns-swatch img{width:3.5rem;height:3.5rem;object-fit:cover;border-radius:.5rem;border:2px solid var(--jns-border)}
+.jns-swatch:hover img,.jns-swatch.active img{border-color:var(--jns-blue)}
+.jns-swatch.active{font-weight:700}
+/* Product gallery: Swiper slider + GLightbox + hover pan-zoom (Dec 9 2026) */
+.jns-gallery-main{border:1px solid var(--jns-border);border-radius:.75rem;background:#fff;min-height:320px;--swiper-theme-color:var(--jns-blue);--swiper-navigation-size:1.6rem}
+.jns-gallery-main .swiper-slide{display:flex;align-items:center;justify-content:center}
+.jns-zoom-wrap{width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.jns-gallery-link{display:flex;align-items:center;justify-content:center;width:100%;height:100%;cursor:zoom-in}
+.jns-gallery-main img{max-width:100%;max-height:520px;object-fit:contain;padding:1rem;transition:transform .18s ease-out}
+.jns-gallery-main img.jns-hover-zoom{transform:scale(2)}
+.jns-gallery-btn{color:var(--jns-navy);background:rgba(255,255,255,.9);border:1px solid var(--jns-border);border-radius:50%;width:2.6rem;height:2.6rem;box-shadow:0 .25rem .75rem rgba(23,54,93,.18)}
+.jns-gallery-btn:hover,.jns-gallery-btn:focus-visible{color:var(--jns-blue);border-color:var(--jns-blue)}
+/* Swiper sets pointer-events:none on a disabled end arrow; that lets the
+   next click fall through to the image/video link underneath and open the
+   lightbox. Keep the disabled arrow intercepting clicks so arrows only
+   navigate and video opens only on an explicit play/link click. */
+.jns-gallery-main .jns-gallery-btn.swiper-button-disabled{pointer-events:auto;cursor:default;opacity:.35}
+.jns-gallery-btn::after{font-size:1.1rem;font-weight:800}
+.jns-gallery-pagination .swiper-pagination-bullet-active{background:var(--jns-blue)}
+.jns-zoom-hint{position:absolute;left:.6rem;bottom:.6rem;z-index:5;background:rgba(15,39,69,.78);color:#fff;font-size:.72rem;font-weight:600;padding:.25rem .55rem;border-radius:999px;pointer-events:none}
+@media (hover:none){.jns-zoom-hint{display:none}}
+.jns-gallery{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem;align-items:stretch}
+.jns-gallery-main{min-width:0}
+.jns-gallery-thumbs{margin-top:0;min-width:0}
+.jns-thumb-slide{width:5rem;height:5rem;border:2px solid var(--jns-border);border-radius:.5rem;background:#fff;cursor:pointer;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;opacity:.75}
+@media (min-width:768px){
+  .jns-gallery--thumbs-left{grid-template-columns:5rem minmax(0,1fr)}
+  .jns-gallery--thumbs-left .jns-gallery-main{grid-column:2;grid-row:1}
+  .jns-gallery--thumbs-left .jns-gallery-thumbs{grid-column:1;grid-row:1}
+  .jns-gallery--thumbs-right{grid-template-columns:minmax(0,1fr) 5rem}
+  .jns-gallery--thumbs-right .jns-gallery-main{grid-column:1;grid-row:1}
+  .jns-gallery--thumbs-right .jns-gallery-thumbs{grid-column:2;grid-row:1}
+  .jns-gallery--thumbs-left .jns-gallery-thumbs,
+  .jns-gallery--thumbs-right .jns-gallery-thumbs{width:5rem;height:100%;max-height:34.5rem;align-self:stretch}
+}
+@media (max-width:767.98px){
+  .jns-gallery{grid-template-columns:minmax(0,1fr)}
+  .jns-gallery-main{grid-column:1;grid-row:1}
+  .jns-gallery-thumbs{grid-column:1;grid-row:2;width:100%;height:auto}
+}
+.jns-thumb-slide img{width:100%;height:100%;object-fit:contain;padding:.25rem}
+.jns-thumb-slide.swiper-slide-thumb-active{border-color:var(--jns-blue);opacity:1}
+.jns-thumb-slide:hover,.jns-thumb-slide:focus-visible{border-color:var(--jns-blue);opacity:1}
+.jns-gallery{position:relative}
+.jns-gallery-static{position:relative;overflow:visible}
+.jns-gallery-static-wrapper{height:100%}
+.jns-gallery-static-slide{display:none;height:100%;min-height:320px;align-items:center;justify-content:center}
+.jns-gallery-static-slide.is-active{display:flex}
+.jns-gallery-thumbs-static-wrapper{display:flex;gap:.5rem;overflow:auto;padding:.15rem;scrollbar-width:thin}
+.jns-thumb-static{flex:0 0 5rem}
+.jns-thumb-static.is-active{border-color:var(--jns-blue);opacity:1}
+@media (min-width:768px){
+  .jns-gallery--thumbs-left .jns-gallery-thumbs-static-wrapper,
+  .jns-gallery--thumbs-right .jns-gallery-thumbs-static-wrapper{flex-direction:column;height:100%;overflow-y:auto;overflow-x:hidden}
+}
+.jns-gallery-static-prev,.jns-gallery-static-next{position:absolute;top:50%;transform:translateY(-50%);z-index:6}
+.jns-gallery-static-prev{left:.6rem}
+.jns-gallery-static-next{right:.6rem}
+.jns-gallery-static-prev::after{content:'‹'}
+.jns-gallery-static-next::after{content:'›'}
+.jns-elevate-lens{position:absolute;width:50%;height:50%;border:2px solid var(--jns-blue);background:rgba(31,111,178,.16);pointer-events:none;display:none;z-index:4}
+.jns-elevate-pane{position:absolute;left:calc(100% + 1rem);top:0;width:min(36rem,90vw);height:100%;min-height:320px;border:1px solid var(--jns-border);border-radius:.75rem;background-color:#fff;background-repeat:no-repeat;box-shadow:0 1rem 2.5rem rgba(15,39,69,.22);display:none;z-index:30;pointer-events:none}
+.jns-elevate-pane.is-visible{display:block}
+@media (max-width:991.98px),(hover:none){.jns-elevate-pane,.jns-elevate-lens{display:none!important}}
+.jns-video-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:4rem;height:4rem;border-radius:50%;background:rgba(15,39,69,.85);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.5rem;padding-left:.3rem;pointer-events:none}
+.jns-video-play--sm{width:2rem;height:2rem;font-size:.8rem}
+.jns-video-label{position:absolute;bottom:.8rem;left:50%;transform:translateX(-50%);background:rgba(15,39,69,.85);color:#fff;font-weight:700;font-size:.85rem;padding:.3rem .8rem;border-radius:999px;pointer-events:none}
+.jns-gallery-empty{display:flex;align-items:center;justify-content:center}
+.glightbox-container .gslide-title{font-weight:700}
+@media (max-width:575.98px){
+  .jns-gallery-main{min-height:260px}
+  .jns-gallery-static-slide{min-height:260px}
+  .jns-gallery-main img{max-height:380px;padding:.5rem}
+  .jns-thumb-slide{width:4rem;height:4rem}
+  .jns-thumb-static{flex-basis:4rem}
+  .jns-gallery-btn{width:2.2rem;height:2.2rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .jns-card-img img,.jns-gallery-main img,.jns-tile{transition:none}
+  .jns-card:hover .jns-card-img-main,.jns-card-img--swap:hover .jns-card-img-hover{transform:none}
+}
+.jns-footer{background:var(--jns-navy-dark);color:#dbe7f3}
+.jns-footer a{color:#fff}
+.jns-footer-links li{margin-bottom:.4rem}
+.jns-footer-links a{color:#dbe7f3;text-decoration:none}
+.jns-footer-links a:hover{color:#fff;text-decoration:underline}
+/* Legacy Zen Cart markup (fallback pages: cart, checkout, account) */
+.centerColumn h1{font-size:1.8rem;font-weight:800;color:var(--jns-navy);margin-bottom:1rem}
+.centerColumn h2{font-size:1.3rem;font-weight:700;color:var(--jns-navy);margin-top:1.5rem}
+.centerColumn table{width:100%}
+.centerColumn input[type=text],.centerColumn input[type=email],.centerColumn input[type=password],
+.centerColumn input[type=tel],.centerColumn input[type=number],.centerColumn select,.centerColumn textarea{
+  border:1px solid #ced4da;border-radius:.375rem;padding:.45rem .75rem;max-width:100%}
+.centerColumn input[type=submit],.centerColumn button[type=submit]{
+  background:var(--jns-blue);color:#fff;border:1px solid var(--jns-blue);border-radius:.375rem;padding:.5rem 1.1rem;font-weight:600;cursor:pointer}
+.centerColumn input[type=submit]:hover{background:var(--jns-navy)}
+.messageStackError,.messageStackWarning{background:#f8d7da;border:1px solid #f1aeb5;color:#58151c;border-radius:.5rem;padding:.75rem 1rem;margin-bottom:1rem}
+.messageStackSuccess{background:#d1e7dd;border:1px solid #a3cfbb;color:#0a3622;border-radius:.5rem;padding:.75rem 1rem;margin-bottom:1rem}
+.messageStackCaution{background:#fff3cd;border:1px solid #ffe69c;color:#664d03;border-radius:.5rem;padding:.75rem 1rem;margin-bottom:1rem}
+#cartContentsDisplay table,#checkoutShippingContent table{border-collapse:collapse}
+#cartContentsDisplay th,#cartContentsDisplay td{border-bottom:1px solid var(--jns-border);padding:.6rem;vertical-align:middle}
+.forward{float:right}.back{float:left}.clearBoth{clear:both}
+.navSplitPagesLinks a{padding:.25rem .5rem}
+fieldset{border:1px solid var(--jns-border);border-radius:.75rem;padding:1rem;margin-bottom:1rem}
+legend{font-weight:700;color:var(--jns-navy);float:none;width:auto;padding:0 .5rem}
+label{font-weight:600}
+@media (max-width:991.98px){.jns-nav .navbar-toggler{border:0;color:var(--jns-mega-menu-text,#17365d);padding:.7rem .25rem}}
+@media print{.jns-topbar,.jns-nav,.jns-footer{display:none}}
+
+/* Template Settings variables (admin: Tools > zenX Template Settings) */
+body{font-family:var(--jns-font-body,"Segoe UI",system-ui,sans-serif)}
+h1,h2,h3,h4,h5,h6,.jns-logo-text{font-family:var(--jns-font-heading,"Segoe UI",system-ui,sans-serif)}
+.jns-header{background:var(--jns-header-bg,#fff);color:var(--jns-header-text,#17365d)}
+.jns-footer{background:var(--jns-footer-bg,#0f2745);color:var(--jns-footer-text,#dbe7f3)}
+.btn-primary{background-color:var(--jns-button-bg,#1f6fb2);border-color:var(--jns-button-bg,#1f6fb2);color:var(--jns-button-text,#fff)}
+/* Add to Cart / primary buttons follow the Button color setting (Tools > Template
+   Settings > Colors); hover/active darken that same color instead of fixed navy. */
+.btn-primary:hover,.btn-primary:focus{background-color:var(--jns-navy);border-color:var(--jns-navy)}
+.btn-primary:hover,.btn-primary:focus{background-color:color-mix(in srgb,var(--jns-button-bg,#1f6fb2) 82%,#000);border-color:color-mix(in srgb,var(--jns-button-bg,#1f6fb2) 82%,#000)}
+.btn-primary:active,.btn-primary.active{background-color:color-mix(in srgb,var(--jns-button-bg,#1f6fb2) 70%,#000);border-color:color-mix(in srgb,var(--jns-button-bg,#1f6fb2) 70%,#000)}
+a{color:var(--jns-link,#1f6fb2)}
+/* Sale price is red TEXT on white; only the Sale badge gets the red fill.
+   Bootstrap .text-danger is color !important, so a red background here made
+   red-on-red invisible text (the blank red bar, Dec 9 2026). */
+.jns-price.text-danger{color:var(--jns-sale,#dc3545)!important;background-color:transparent!important}
+.badge.text-bg-danger{background-color:var(--jns-sale,#dc3545)!important;color:#fff!important}
+/* Legacy specials/listing price markup (tpl_specials_default etc.) */
+.normalprice{text-decoration:line-through;color:#6c757d}
+.productSpecialPrice{color:var(--jns-sale,#dc3545);font-weight:800;font-size:1.15rem}
+.productPriceDiscount{color:#146c43;font-weight:600}
+.jns-map{border-radius:.75rem;overflow:hidden;border:1px solid var(--jns-border)}
+body.jns-no-hover-swap .jns-card-img-hover{display:none!important}
+body.jns-no-hover-swap .jns-card:hover .jns-card-img-main{opacity:1!important}
+body.jns-no-hover-zoom .jns-gallery-main img.jns-hover-zoom{transform:none!important}
+body.jns-no-hover-zoom .jns-zoom-hint{display:none!important}
+
+/* Rounded corners site-wide (the store owner, Dec 9 2026) */
+:root{--jns-radius:.75rem;--bs-border-radius:.75rem;--bs-border-radius-sm:.6rem;--bs-border-radius-lg:1rem}
+.btn,.form-control,.form-select,.input-group-text,.dropdown-menu,.alert,.badge,
+.centerColumn input[type=text],.centerColumn input[type=email],.centerColumn input[type=password],
+.centerColumn input[type=tel],.centerColumn input[type=number],.centerColumn select,.centerColumn textarea,
+.centerColumn input[type=submit],.centerColumn button[type=submit]{border-radius:var(--jns-radius)}
+.card,.jns-card,.jns-tile,.jns-filter,.jns-gallery-main,.jns-map,fieldset{border-radius:var(--jns-radius)}
+.jns-swatch img,.jns-thumb-slide{border-radius:.65rem}
+.dropdown-menu{overflow:hidden}
+.modal-content{border-radius:1rem;overflow:hidden}
+.offcanvas{border-radius:1rem 0 0 1rem}
+.offcanvas-start{border-radius:0 1rem 1rem 0}
+
+/* Ajax pop-up cart: accessories slide out beside the cart (left panel on
+   desktop), stacked under it on mobile. Rounded drawer + cards. */
+.jns-cart-popup{--bs-offcanvas-width:min(26rem,100vw);border-radius:1rem 0 0 1rem;overflow:hidden;box-shadow:-.5rem 0 2rem rgba(15,39,69,.22)}
+.jns-cart-popup.jns-cart-has-accessories{--bs-offcanvas-width:min(47rem,100vw)}
+.jns-cart-layout{display:flex;gap:1rem;align-items:stretch;overflow:hidden}
+.jns-cart-main{flex:1 1 auto;min-width:0;overflow-y:auto;padding-right:.15rem}
+.jns-cart-accessories{flex:0 0 19rem;max-width:19rem;background:var(--jns-warm);border:1px solid var(--jns-border);border-radius:var(--jns-radius);padding:1rem;overflow-y:auto;animation:jns-accessories-in .3s ease both}
+.jns-cart-accessories:not(.d-none){display:block}
+@keyframes jns-accessories-in{from{opacity:0;transform:translateX(1.25rem)}to{opacity:1;transform:none}}
+.jns-cart-accessory-card{background:#fff;border:1px solid var(--jns-border);border-radius:var(--jns-radius);padding:.7rem;margin-bottom:.7rem}
+.jns-cart-accessory-card .btn{border-radius:.65rem;flex:0 0 auto}
+.jns-cart-popup-item{border:1px solid var(--jns-border)!important;border-radius:var(--jns-radius);padding:.85rem!important;margin-bottom:.75rem;background:#fff}
+.jns-cart-popup .alert{border-radius:var(--jns-radius)}
+.jns-free-shipping{background:var(--jns-warm);border:1px solid var(--jns-border);border-radius:var(--jns-radius);padding:.85rem 1rem;margin-bottom:1rem}
+.jns-free-shipping-text{font-weight:700;color:var(--jns-navy);margin-bottom:.55rem}
+.jns-free-shipping-progress{height:.65rem;border-radius:999px;background:#e9e2d4;overflow:hidden}
+.jns-free-shipping-progress .progress-bar{background:var(--jns-accent);border-radius:999px;transition:width .35s ease}
+.jns-free-shipping--qualified{background:#e6f4ea;border-color:#a3cfbb}
+.jns-free-shipping--qualified .jns-free-shipping-text{color:#146c43}
+.jns-free-shipping--qualified .progress-bar{background:#198754}
+.jns-cart-popup-img{width:4.5rem;height:4.5rem;object-fit:contain;border:1px solid var(--jns-border);border-radius:.65rem;background:#fff;padding:.25rem;flex:0 0 auto}
+.jns-cart-popup-img--sm{width:3rem;height:3rem}
+.jns-card .jns-add-cart{min-height:2.75rem;font-weight:700}
+@media (max-width:991.98px){
+  .jns-cart-popup.jns-cart-has-accessories{--bs-offcanvas-width:min(30rem,100vw)}
+  .jns-cart-layout{flex-direction:column;overflow-y:auto}
+  .jns-cart-main{overflow:visible;order:1;flex:none}
+  .jns-cart-accessories{order:2;flex:none;max-width:none;width:100%;overflow:visible}
+}
+@media (max-width:767.98px){
+  .jns-cart-popup,.jns-cart-popup.jns-cart-has-accessories{--bs-offcanvas-width:100vw;border-radius:0}
+}
+@media (prefers-reduced-motion:reduce){.jns-cart-popup,.jns-cart-accessories{transition:none;animation:none}}
+
+/* One-Page Checkout (Bootstrap 5 integration) */
+#checkoutPayment.opc-base fieldset{background:#fff;box-shadow:0 .125rem .5rem rgba(15,39,69,.06)}
+#checkoutPayment.opc-base .floatingBox{width:49%}
+#checkoutPayment.opc-base input[type=text],#checkoutPayment.opc-base input[type=email],#checkoutPayment.opc-base input[type=tel],#checkoutPayment.opc-base select,#checkoutPayment.opc-base textarea{width:100%}
+#checkoutPayment.opc-base .inputLabel{width:auto;display:block;margin-bottom:.25rem}
+#checkoutPayment.opc-base .opc-error{border-color:#dc3545}
+#checkoutPayment.opc-base .opc-changed{border-color:var(--jns-blue,#1f6fb2)}
+#opc-order-confirm{min-height:3rem;font-size:1.05rem}
+@media (max-width:767.98px){#checkoutPayment.opc-base .floatingBox{width:100%;float:none}}
+
+/* Legacy Zen Cart forms (contact, login, create account, checkout addresses):
+   labels above full-width inputs. The old templates floated .inputLabel left;
+   without that rule labels/inputs stagger and overlap under Bootstrap 5. */
+.centerColumn fieldset label.inputLabel,
+.centerColumn fieldset label.inputLabelPayment,
+#contactUsForm label{display:block;float:none;width:auto;margin:1rem 0 .35rem}
+.centerColumn fieldset label.checkboxLabel,
+.centerColumn fieldset label.radioButtonLabel{display:inline-block;float:none;width:auto;margin:.35rem .75rem .35rem .25rem;vertical-align:middle}
+.centerColumn fieldset input[type=text],.centerColumn fieldset input[type=email],
+.centerColumn fieldset input[type=password],.centerColumn fieldset input[type=tel],
+.centerColumn fieldset input[type=number],.centerColumn fieldset input[type=date],
+.centerColumn fieldset select,.centerColumn fieldset textarea{
+  display:block;width:100%;max-width:38rem;box-sizing:border-box;margin:0}
+.centerColumn fieldset textarea{min-height:10rem;resize:vertical}
+.centerColumn fieldset input[type=checkbox],.centerColumn fieldset input[type=radio]{
+  display:inline-block;width:auto;margin:.35rem .15rem .35rem 0;vertical-align:middle}
+/* Zen Cart .alert is a red asterisk/note, not a Bootstrap alert box */
+.centerColumn span.alert,.centerColumn div.alert.forward{
+  background:none;border:0;padding:0;color:#b02a37;font-weight:700}
+.centerColumn div.alert.forward{float:none;text-align:right;margin:.25rem 0 .5rem}
+.centerColumn .buttonRow{margin:1rem 0}
+.centerColumn .buttonRow.forward{float:right}
+.centerColumn .buttonRow.back{float:left}
+.centerColumn form::after{content:"";display:block;clear:both}
+#loginDefault .floatingBox{width:49%;box-sizing:border-box}
+#loginDefault .floatingBox.back{float:left}
+#loginDefault .floatingBox.forward{float:right}
+@media (max-width:767.98px){
+  #loginDefault .floatingBox{width:100%;float:none}
+  .centerColumn fieldset input[type=text],.centerColumn fieldset input[type=email],
+  .centerColumn fieldset input[type=password],.centerColumn fieldset input[type=tel],
+  .centerColumn fieldset input[type=number],.centerColumn fieldset input[type=date],
+  .centerColumn fieldset select,.centerColumn fieldset textarea{max-width:100%}
+}
+/* reCAPTCHA: in form flow, under the last field and before submit */
+.jns-recaptcha-wrap{clear:both;margin:1.25rem 0}
+.centerColumn .g-recaptcha{clear:both;margin:1.25rem 0;max-width:100%}
+.centerColumn .g-recaptcha iframe{max-width:100%}
+#contactUsDefault .jns-contact-actions{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:1.25rem}
+#contactUsDefault .jns-contact-actions .buttonRow{margin:0;float:none}
+
+/* Site layout: Wide (default, full-width) vs Boxed (centered 1200px) */
+body.jns-layout-wide .container-xl{max-width:none;width:100%;padding-left:clamp(1rem,3vw,3rem);padding-right:clamp(1rem,3vw,3rem)}
+body.jns-layout-boxed{background:#e9edf2}
+body.jns-layout-boxed .jns-topbar,
+body.jns-layout-boxed .jns-utility-bar,
+body.jns-layout-boxed .jns-header,
+body.jns-layout-boxed #jnsMain,
+body.jns-layout-boxed .jns-footer{max-width:1200px;margin-left:auto;margin-right:auto;box-shadow:0 0 24px rgba(15,39,69,.14)}
+body.jns-layout-boxed #jnsMain{background:#fff}
+body.jns-layout-boxed .container-xl{max-width:1200px}
+@media (max-width:767.98px){
+  body.jns-layout-boxed .jns-topbar,body.jns-layout-boxed .jns-utility-bar,body.jns-layout-boxed .jns-header,
+  body.jns-layout-boxed #jnsMain,body.jns-layout-boxed .jns-footer{box-shadow:none}
+}
+
+/* Shopping-cart shipping estimator: form left, rates right (stacked on mobile) */
+.jns-shipping-estimator{margin-top:1.5rem}
+.jns-estimator-card{background:#fff;border:1px solid var(--jns-border);border-radius:var(--jns-radius);padding:1.25rem;box-shadow:0 .125rem .5rem rgba(15,39,69,.06);height:100%}
+.jns-estimator-form-card label{display:block;font-weight:600;color:var(--jns-navy);margin:.9rem 0 .35rem}
+.jns-estimator-form-card label:first-of-type{margin-top:0}
+.jns-estimator-form-card select,.jns-estimator-form-card input[type=text]{display:block;width:100%;max-width:100%;box-sizing:border-box;border:1px solid #ced4da;border-radius:.65rem;padding:.5rem .75rem;background:#fff}
+.jns-estimator-form-card .buttonRow{margin:1.1rem 0 0;float:none;text-align:right}
+.jns-estimator-form-card .buttonRow input[type=image]{max-width:100%}
+.jns-estimator-form-card br.clearBoth{display:none}
+.jns-estimator-rates-card #seQuoteResults{width:100%;border-collapse:separate;border-spacing:0}
+.jns-estimator-rates-card #seQuoteResults th{font-weight:800;color:var(--jns-navy);text-align:left;padding:.6rem .75rem;border-bottom:2px solid var(--jns-border)}
+.jns-estimator-rates-card #seQuoteResults td{padding:.65rem .75rem;border-bottom:1px solid var(--jns-border);vertical-align:middle}
+.jns-estimator-rates-card #seQuoteResults tr:last-child td{border-bottom:0}
+.jns-estimator-rates-card #seQuoteResults .cartTotalDisplay{text-align:right;font-weight:700;white-space:nowrap}
+.jns-estimator-rates-card .seDisplayedAddressLabel{color:#5a6b7d}
+.jns-estimator-rates-card .seDisplayedAddressInfo{font-weight:700;color:var(--jns-navy)}
+@media (max-width:991.98px){
+  .jns-estimator-card{height:auto}
+}
+
+/* Product information tabs: bottom (default), accordion, vertical */
+.jns-product-tabs .nav-tabs{border-bottom:1px solid var(--jns-border)}
+.jns-product-tabs .nav-tabs .nav-link{border-radius:1rem 1rem 0 0;font-weight:700;color:var(--jns-navy);padding:.8rem 1.25rem}
+.jns-product-tabs .nav-tabs .nav-link:hover{border-color:var(--jns-border);background:#f7fafc}
+.jns-product-tabs .nav-tabs .nav-link.active{color:var(--jns-blue,#1f6fb2);border-color:var(--jns-border) var(--jns-border) #fff}
+.jns-product-tabs .tab-content{box-shadow:0 .125rem .5rem rgba(15,39,69,.05)}
+.jns-product-tabs--vertical .nav-pills .nav-link{border:1px solid var(--jns-border);border-radius:1rem;font-weight:700;color:var(--jns-navy);background:#fff;padding:.8rem 1rem}
+.jns-product-tabs--vertical .nav-pills .nav-link.active{background:var(--jns-blue,#1f6fb2);border-color:var(--jns-blue,#1f6fb2);color:#fff}
+.jns-product-tabs--accordion .accordion-item{border:1px solid var(--jns-border);border-radius:1rem!important;margin-bottom:.65rem;overflow:hidden;background:#fff}
+.jns-product-tabs--accordion .accordion-button{font-weight:800;color:var(--jns-navy);border-radius:1rem!important;box-shadow:none}
+.jns-product-tabs--accordion .accordion-button:not(.collapsed){background:#eef4fa;color:var(--jns-blue,#1f6fb2)}
+.jns-product-tabs .content img{max-width:100%;height:auto;border-radius:.75rem}
+.jns-product-tabs .content table{max-width:100%}
+@media (max-width:767.98px){
+  /* Phone (Dec 10 2026, the store owner's screenshot): Specifications was cut off
+     the right edge. Wrap the tab bar into a 2-column grid so every tab
+     is fully visible and tappable — no sideways scrolling, all styles. */
+  .jns-product-tabs--bottom .nav-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;border-bottom:0;overflow:visible}
+  .jns-product-tabs--bottom .nav-tabs .nav-item{min-width:0}
+  .jns-product-tabs--bottom .nav-tabs .nav-link{width:100%;height:100%;white-space:normal!important;text-align:center;padding:.65rem .5rem;font-size:.95rem;line-height:1.25;border:1px solid var(--jns-border);border-radius:1rem;background:#fff}
+  .jns-product-tabs--bottom .nav-tabs .nav-link.active{background:#eef4fa;border-color:var(--jns-blue,#1f6fb2)}
+  .jns-product-tabs--bottom .tab-content{border-top:1px solid var(--jns-border)!important;border-radius:1rem!important;margin-top:.5rem}
+  .jns-product-tabs--vertical .nav-pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+  .jns-product-tabs--vertical .nav-pills .nav-link{width:100%;height:100%;white-space:normal;text-align:center!important;padding:.65rem .5rem;font-size:.95rem;line-height:1.25}
+  .jns-product-tabs--accordion .accordion-button{white-space:normal;text-align:left;padding:.85rem 1rem}
+}
+
+/* Mega menu (Dec 9 2026): full-width or wide dropdown panel, category
+   pictures, subcategory columns, optional side/bottom promo banner. */
+.jns-nav{position:relative}
+/* Mega styles open on hover/focus, so no little dropdown arrow; the simple
+   classic dropdown keeps Bootstrap's caret as its open affordance. */
+.jns-nav .dropdown-toggle.jns-nav-link--mega::after{display:none}
+.jns-nav .dropdown-menu.jns-mega-menu{border:1px solid var(--jns-border);border-radius:var(--jns-radius);box-shadow:0 1rem 2.5rem rgba(15,39,69,.18);padding:1.25rem;margin-top:-1px;max-height:calc(100dvh - 10rem);overflow-x:hidden;overflow-y:auto;overscroll-behavior:auto;scrollbar-gutter:stable;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.jns-mega-menu--full{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(1200px,96vw)}
+/* Wide layout: the nav spans the viewport but the panel is capped at
+   1200px, so centering it (above) puts its left edge well right of the
+   left-hand nav links — moving down from Flooring missed the panel and
+   the menu closed. Boxed worked because header and panel are both
+   1200px and line up. In wide, align the panel's left edge with the nav
+   container's padding (same clamp as .container-xl) so every link sits
+   over the panel and straight-down pointer travel lands inside it. */
+body.jns-layout-wide .jns-mega-menu--full{left:clamp(1rem,3vw,3rem)!important;transform:none;width:min(1200px,calc(100% - 2*clamp(1rem,3vw,3rem)))}
+.jns-mega-menu--dropdown{left:0;right:auto;width:min(58rem,92vw)}
+@media (min-width:992px){
+  /* Hover bridge: the navbar's bottom padding sits between the link and a
+     full-width panel (whose top is the nav's bottom edge). Without this
+     invisible strip the pointer crosses dead space moving down into the
+     panel and the menu vanishes. JS adds .jns-mega-open with a close delay
+     (hover intent); :focus-within keeps keyboard access without JS timing. */
+  .jns-nav .nav-item.jns-nav-item--mega>.nav-link,
+  .jns-nav .nav-item.jns-nav-item--simple>.nav-link{position:relative}
+  .jns-nav .nav-item.jns-nav-item--mega>.nav-link::before,
+  .jns-nav .nav-item.jns-nav-item--simple>.nav-link::before{content:"";position:absolute;left:0;right:0;top:100%;height:1.25rem;z-index:1001}
+  /* The mega bridge is only a travel path once its panel is open. Keeping
+     it inert while closed prevents the strip below the nav (on the way to
+     the breadcrumb) from acting like part of the category link. */
+  .jns-nav .nav-item.jns-nav-item--mega>.nav-link::before{pointer-events:none}
+  .jns-nav .nav-item.jns-nav-item--mega.jns-mega-open>.nav-link::before,
+  .jns-nav .nav-item.jns-nav-item--mega:focus-within>.nav-link::before{pointer-events:auto}
+  .jns-nav .nav-item.jns-nav-item--mega.jns-mega-open>.dropdown-menu.jns-mega-menu,
+  .jns-nav .nav-item.jns-nav-item--mega:focus-within>.dropdown-menu.jns-mega-menu{display:block}
+  .jns-nav .nav-item.dropdown:hover>.nav-link,.jns-nav .nav-item.dropdown:focus-within>.nav-link,
+  .jns-nav .nav-item.jns-nav-item--mega.jns-mega-open>.nav-link{color:var(--jns-blue);background:#fff}
+  /* Simple dropdowns can be tall too (e.g. Installation Materials): cap and
+     scroll inside the menu instead of running off the viewport. */
+  .jns-nav .nav-item.jns-nav-item--simple>.dropdown-menu{max-height:calc(100dvh - 10rem);overflow-x:hidden;overflow-y:auto;overscroll-behavior:auto;scrollbar-gutter:stable;margin-top:-1px}
+}
+.jns-mega-head{position:sticky;top:0;z-index:2;background:#fff;display:flex;align-items:baseline;gap:.75rem;border-bottom:1px solid var(--jns-border);padding:1.25rem 1.25rem .65rem;margin:-1.25rem -1.25rem 1rem}
+.jns-mega-all{font-weight:800;color:var(--jns-navy);text-decoration:none;font-size:1.05rem}
+.jns-mega-all:hover,.jns-mega-all:focus{color:var(--jns-blue);text-decoration:underline}
+.jns-mega-count{color:#6c757d;font-size:.82rem;font-weight:600}
+.jns-mega-layout{display:block}
+.jns-mega-layout--side-banner{display:grid;grid-template-columns:minmax(0,1fr) 15rem;gap:1.25rem;align-items:start}
+.jns-mega-grid{display:grid;grid-template-columns:repeat(var(--jns-mega-cols,4),minmax(0,1fr));gap:1.1rem 1.25rem}
+.jns-mega-col{min-width:0}
+.jns-mega-cat{display:block;font-weight:700;color:var(--jns-navy);text-decoration:none;line-height:1.3}
+.jns-mega-cat:hover,.jns-mega-cat:focus{color:var(--jns-blue)}
+.jns-mega-cat img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--jns-radius);border:1px solid var(--jns-border);margin-bottom:.5rem;background:var(--jns-warm)}
+.jns-mega-kids{list-style:none;margin:.45rem 0 0;padding:0}
+.jns-mega-kids li{margin:.28rem 0}
+.jns-mega-kids a{color:#495057;text-decoration:none;font-size:.92rem}
+.jns-mega-kids a:hover,.jns-mega-kids a:focus{color:var(--jns-blue);text-decoration:underline}
+.jns-mega-kids a.jns-mega-more{font-weight:700;color:var(--jns-blue)}
+.jns-mega-banner{display:block;border-radius:var(--jns-radius);overflow:hidden;background:linear-gradient(135deg,var(--jns-navy-dark),var(--jns-blue));color:#fff;text-decoration:none}
+.jns-mega-banner:hover,.jns-mega-banner:focus{color:#fff;box-shadow:0 .6rem 1.4rem rgba(15,39,69,.25)}
+.jns-mega-banner img{display:block;width:100%;height:auto;object-fit:cover}
+.jns-mega-banner--side img{aspect-ratio:4/3}
+.jns-mega-banner--bottom{margin-top:1.1rem}
+.jns-mega-banner--bottom img{aspect-ratio:6/1;max-height:9rem}
+.jns-mega-banner-copy{display:block;padding:.9rem 1rem}
+.jns-mega-banner-copy strong{display:block;font-size:1.15rem;line-height:1.25}
+.jns-mega-banner-copy span{display:block;margin-top:.3rem;color:#dbe7f3;font-size:.92rem}
+.jns-mega-banner--mobile{margin-top:.75rem}
+.jns-mega-banner--mobile img{aspect-ratio:16/7}
+.jns-mobile-accordion .accordion-button{color:var(--jns-navy);background:#fff;box-shadow:none}
+.jns-mobile-accordion--mega .accordion-button::after,
+.jns-mobile-accordion .accordion-button.jns-mobile-accordion-link::after{display:none}
+.jns-mobile-accordion .accordion-button:not(.collapsed){background:var(--jns-warm);color:var(--jns-navy)}
+.jns-mobile-accordion .accordion-item{border-color:var(--jns-border)}
+.jns-mobile-cat-img{width:3rem;height:2.25rem;object-fit:cover;border-radius:.5rem;border:1px solid var(--jns-border);flex:0 0 auto}
+@media (max-width:1199.98px){.jns-mega-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:991.98px){.jns-mega-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.jns-mega-layout--side-banner{grid-template-columns:1fr}}
+
+
+/* Vertical mega menu (universal option): a Shop Categories button in the
+   horizontal bar opens a left category rail; each category flyouts its
+   mega panel to the right. Mobile keeps the offcanvas accordion. */
+@media (min-width:992px){
+  .jns-nav--vertical{overflow:visible}
+  .jns-nav--vertical .container-xl{position:relative;justify-content:flex-start}
+  .jns-vertical-toggle{font-weight:700;margin:.45rem 0}
+  .jns-nav--vertical .jns-vertical-rail{
+    position:absolute;top:100%;left:clamp(.75rem,1.5vw,1.5rem);z-index:1025;
+    width:18rem;max-height:calc(100dvh - 9rem);overflow-y:auto;overscroll-behavior:contain;
+    background:#fff;border:1px solid var(--jns-border);border-radius:0 0 var(--jns-radius) var(--jns-radius);
+    box-shadow:0 1rem 2.5rem rgba(15,39,69,.18);padding:.5rem;
+    opacity:0;visibility:hidden;transform:translateY(-.35rem);pointer-events:none;
+    transition:opacity .16s ease,transform .16s ease,visibility .16s}
+  .jns-nav--vertical.jns-vertical-open .jns-vertical-rail,
+  .jns-nav--vertical:focus-within .jns-vertical-rail{
+    opacity:1;visibility:visible;transform:none;pointer-events:auto}
+  .jns-nav--vertical .navbar-nav{flex-direction:column;width:100%;margin:0!important}
+  .jns-nav--vertical .nav-item{position:relative;width:100%}
+  .jns-nav--vertical .nav-link{display:flex;align-items:center;justify-content:space-between;gap:1rem;
+    width:100%;padding:.72rem .85rem;border-radius:.55rem}
+  .jns-nav--vertical .nav-item.jns-nav-item--mega>.nav-link::after{
+    display:inline-block;content:"\203A";border:0;font-size:1.35rem;line-height:1;color:var(--jns-blue)}
+  .jns-nav--vertical .dropdown-menu.jns-mega-menu--vertical{
+    left:calc(100% + .5rem)!important;right:auto!important;top:-.5rem;transform:none;
+    width:min(58rem,calc(100vw - 21rem));margin-top:0}
+  /* Horizontal travel bridge from rail link into its flyout. */
+  .jns-nav--vertical .nav-item.jns-nav-item--mega>.nav-link::before{
+    left:100%;right:auto;top:0;width:.75rem;height:100%}
+  .jns-nav--vertical .jns-mega-grid{grid-template-columns:repeat(var(--jns-mega-cols,4),minmax(0,1fr))}
+}
+@media (max-width:1199.98px) and (min-width:992px){
+  .jns-nav--vertical .jns-mega-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){
+  .jns-nav--vertical .jns-vertical-rail{transition:none}
+}
+
+/* Sticky header (Dec 9 2026): header sticks to top on scroll and compacts
+   to a slim bar (logo/nav/search/cart); address/hours/phone hide. Toggle in
+   Tools > zenX Template Settings > Header & Menu. POS has no header. */
+/* No animated header height: transitioning padding/logo while the
+   sticky header is in flow shifts the page under the cursor and feeds
+   back into scrollY (jiggle). Compact instantly; JS hysteresis keeps
+   the state stable. overflow-anchor:none stops scroll anchoring from
+   adjusting scrollY when the header height changes. */
+.jns-header--sticky{position:sticky;top:0;z-index:1030;overflow-anchor:none}
+body.jns-scrolled .jns-header--sticky{box-shadow:0 .5rem 1.25rem rgba(15,39,69,.16)}
+body.jns-scrolled .jns-header--sticky .jns-header-main{padding-top:.45rem!important;padding-bottom:.45rem!important}
+body.jns-scrolled .jns-header--sticky .jns-header-meta,
+body.jns-scrolled .jns-header--sticky .jns-header-phone{display:none}
+body.jns-scrolled .jns-header--sticky .jns-logo-img{max-height:2.6rem;width:auto}
+body.jns-scrolled .jns-header--sticky .jns-logo-mark{font-size:1.05rem;padding:.15rem .45rem}
+body.jns-scrolled .jns-header--sticky .jns-logo-text{font-size:1.05rem}
+body.jns-scrolled .jns-header--sticky .form-control-lg{padding:.4rem .8rem;font-size:1rem}
+body.jns-scrolled .jns-header--sticky .btn-lg{padding:.4rem .9rem;font-size:1rem}
+body.jns-scrolled .jns-header--sticky .jns-nav .nav-link{padding-top:.45rem;padding-bottom:.45rem}
+@media (max-width:991.98px){
+  /* Compact mobile bar: logo + search + cart on one row, menu button below. */
+  body.jns-scrolled .jns-header--sticky .jns-header-main .row{flex-wrap:nowrap;align-items:center}
+  body.jns-scrolled .jns-header--sticky .jns-header-main .row>*{width:auto;flex:0 0 auto}
+  body.jns-scrolled .jns-header--sticky .jns-header-main .row>*:nth-child(2){flex:1 1 auto;min-width:0}
+  body.jns-scrolled .jns-header--sticky .jns-header-actions .btn-outline-secondary{display:none}
+  body.jns-scrolled .jns-header--sticky .jns-logo-text{display:none}
+  body.jns-scrolled .jns-header--sticky .jns-nav .navbar-toggler{padding-top:.35rem;padding-bottom:.35rem}
+}
+@media print{.jns-header--sticky{position:static;box-shadow:none}}
+
+/* Brands page sections + homepage logo scroller (Dec 9 2026).
+   Featured Manufacturers first, then Other Brands; homepage logos scroll
+   with arrows and optional auto-scroll (pause on hover/focus/touch). */
+.jns-brand-scroller{display:flex;flex-wrap:nowrap;align-items:stretch;gap:.6rem;width:100%;min-width:0}
+.jns-brand-scroller-track{display:flex;gap:.85rem;overflow-x:auto;scroll-behavior:smooth;scroll-snap-type:x proximity;padding:.35rem .15rem .8rem;flex:1 1 0;min-width:0;scrollbar-width:thin}
+.jns-brand-scroller-track:focus-visible{outline:3px solid var(--jns-blue);outline-offset:2px}
+.jns-brand-logo-card{flex:0 0 10.5rem;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55rem;min-height:8.25rem;padding:1rem .85rem;background:#fff;border:1px solid var(--jns-border);border-radius:var(--jns-radius);color:var(--jns-navy);text-decoration:none;text-align:center;transition:box-shadow .15s,transform .15s}
+.jns-brand-logo-card:hover,.jns-brand-logo-card:focus-visible{color:var(--jns-navy);box-shadow:0 .5rem 1.25rem rgba(23,54,93,.16);transform:translateY(-2px)}
+.jns-brand-logo-card img{display:block;max-width:100%;max-height:4.25rem;width:auto;height:auto;object-fit:contain}
+.jns-brand-logo-fallback{font-weight:800;font-size:1.05rem;line-height:1.25}
+.jns-brand-logo-name{font-size:.82rem;font-weight:700;line-height:1.25}
+.jns-brand-scroller-btn{flex:0 0 2.75rem;align-self:center;width:2.75rem;height:2.75rem;border-radius:50%;border:1px solid var(--jns-border);background:#fff;color:var(--jns-navy);font-size:1.8rem;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.jns-brand-scroller-btn:hover,.jns-brand-scroller-btn:focus-visible{background:var(--jns-warm);color:var(--jns-blue)}
+.jns-brand-scroller-btn:disabled{opacity:.35;cursor:default}
+@media (max-width:575.98px){
+  .jns-brand-logo-card{flex-basis:8.5rem;min-height:7.25rem}
+  .jns-brand-scroller-btn{flex-basis:2.35rem;width:2.35rem;height:2.35rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .jns-brand-scroller-track{scroll-behavior:auto}
+  .jns-brand-logo-card{transition:none}
+}
+
+/* Page loader (Dec 9 2026): Off / Default spinner / Custom image, logo, or
+   text. Settings in Tools > zenX Template Settings > General. Fades out on
+   DOMContentLoaded with a hard maximum timeout; never on POS/admin. */
+.jns-page-loader{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;background:var(--jns-loader-bg,#fff);color:var(--jns-loader-color,#1f6fb2);opacity:1;transition:opacity .35s ease}
+.jns-page-loader.is-hidden{opacity:0;pointer-events:none}
+.jns-page-loader-inner{display:flex;flex-direction:column;align-items:center;gap:1rem;padding:1.5rem;text-align:center}
+.jns-page-loader-img{display:block;max-width:min(18rem,72vw);max-height:9rem;width:auto;height:auto;object-fit:contain}
+.jns-page-loader-spinner{display:block;width:3rem;height:3rem;border-radius:50%;border:.32rem solid color-mix(in srgb,var(--jns-loader-color,#1f6fb2) 22%,transparent);border-top-color:var(--jns-loader-color,#1f6fb2);animation:jns-loader-spin .8s linear infinite}
+.jns-page-loader-text{font-weight:700;letter-spacing:.02em}
+@keyframes jns-loader-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){
+  .jns-page-loader{transition:none}
+  .jns-page-loader-spinner{animation:none}
+}
+@media print{.jns-page-loader{display:none!important}}
+
+/* Product Quick View modal */
+.jns-card .jns-quickview-btn{min-height:2.75rem;font-weight:700}
+.jns-quickview-modal .modal-content{border-radius:1rem}
+.jns-qv-main{position:relative;aspect-ratio:1/1;background:#fff;border:1px solid var(--jns-border);border-radius:var(--jns-radius);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.jns-qv-main-img{max-width:100%;max-height:100%;object-fit:contain;padding:.75rem}
+.jns-qv-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:2.75rem;height:2.75rem;border-radius:50%;font-size:1.75rem;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 .25rem .75rem rgba(23,54,93,.18)}
+.jns-qv-arrow--prev{left:.75rem}
+.jns-qv-arrow--next{right:.75rem}
+.jns-qv-thumb{width:4.5rem;height:4.5rem;padding:.25rem;background:#fff;border:2px solid var(--jns-border);border-radius:.65rem;overflow:hidden}
+.jns-qv-thumb.active,.jns-qv-thumb:focus-visible{border-color:var(--jns-blue)}
+.jns-qv-thumb img{width:100%;height:100%;object-fit:contain}
+.jns-qv-swatch{background:none;border:0;padding:0;cursor:pointer}
+.jns-qv-swatch-empty{width:3.5rem;height:3.5rem;border-radius:.5rem}
+.jns-qv-qty{width:7rem}
+@media (max-width:575.98px){
+  .jns-quickview-modal .modal-dialog{margin:.5rem}
+  .jns-qv-thumb{width:3.75rem;height:3.75rem}
+}
+
+
+/* Homepage Google reviews (Dec 9-10 2026): Scroller is the default and
+   reuses brand-scroller track/buttons. Grid, List, Cards, Badge, and
+   Carousel are selected in Template Settings > Google Reviews. */
+.jns-review-card{flex:0 0 22rem;max-width:85vw;scroll-snap-align:start;display:flex;flex-direction:column;gap:.6rem;padding:1.1rem 1.15rem;background:#fff;border:1px solid var(--jns-border);border-radius:var(--jns-radius);color:var(--jns-navy)}
+.jns-review-stars{color:#f5a623;letter-spacing:.15em;font-size:1.05rem;line-height:1}
+.jns-review-text{flex:1 1 auto;margin:0;line-height:1.5}
+.jns-review-author{line-height:1.35}
+.jns-google-reviews-grid .jns-review-card{flex:none;max-width:none;height:100%}
+.jns-google-reviews-list{border-top:1px solid var(--jns-border)}
+.jns-review-card--list{flex:none;max-width:none;display:grid;grid-template-columns:minmax(10rem,14rem) 1fr;gap:1rem 2rem;padding:1.15rem .25rem;border:0;border-bottom:1px solid var(--jns-border);border-radius:0;background:transparent}
+.jns-review-card--list .jns-review-meta{display:flex;flex-direction:column;gap:.55rem}
+.jns-google-reviews-cards{column-count:3;column-gap:1rem}
+.jns-google-reviews-cards .jns-review-card{flex:none;max-width:none;width:100%;margin:0 0 1rem;break-inside:avoid;border:0;box-shadow:0 .65rem 1.6rem rgba(23,54,93,.14);position:relative;overflow:hidden}
+.jns-google-reviews-cards .jns-review-card::before{content:"\201C";position:absolute;top:-1.15rem;right:.65rem;font-size:5rem;line-height:1;color:rgba(31,111,178,.13);font-weight:800;pointer-events:none}
+.jns-google-review-badge{display:grid;grid-template-columns:minmax(14rem,18rem) 1fr;gap:1rem;align-items:stretch;padding:1rem;background:linear-gradient(135deg,var(--jns-navy,#17365d),var(--jns-blue,#1f6fb2));border-radius:1rem;color:#fff;box-shadow:0 .65rem 1.6rem rgba(23,54,93,.2)}
+.jns-google-review-badge-score{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.55rem;padding:1rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:.8rem}
+.jns-google-review-badge-score>strong{font-size:2.6rem;line-height:1}
+.jns-google-review-badge-g{display:inline-flex;align-items:center;justify-content:center;width:2.4rem;height:2.4rem;border-radius:50%;background:#fff;color:#4285f4;font-size:1.45rem;font-weight:800}
+.jns-google-review-badge-quotes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.jns-google-review-badge-quote{background:#fff;color:var(--jns-navy);border-radius:.8rem;padding:1rem;display:flex;flex-direction:column;gap:.6rem}
+.jns-google-review-badge-quote p{margin:0;line-height:1.45}
+.jns-google-review-badge-quote p:nth-of-type(1){flex:1 1 auto}
+.jns-carousel--reviews .jns-carousel-track>.jns-carousel-item{flex:0 0 calc((100% - 2rem)/3);scroll-snap-align:start;display:flex}
+.jns-carousel--reviews .jns-review-card{flex:1 1 auto;max-width:none;width:100%}
+@media (max-width:991.98px){
+  .jns-google-reviews-cards{column-count:2}
+  .jns-google-review-badge{grid-template-columns:1fr}
+  .jns-carousel--reviews .jns-carousel-track>.jns-carousel-item{flex-basis:calc((100% - 1rem)/2)}
+}
+@media (max-width:767.98px){
+  .jns-review-card--list{grid-template-columns:1fr;gap:.6rem}
+  .jns-google-review-badge-quotes{grid-template-columns:1fr}
+}
+@media (max-width:575.98px){
+  .jns-review-card{flex-basis:17rem}
+  .jns-google-reviews-cards{column-count:1}
+  .jns-carousel--reviews .jns-carousel-track>.jns-carousel-item{flex-basis:86%}
+}
+@media (prefers-reduced-motion:reduce){.jns-review-scroller-track{scroll-behavior:auto}}
+@media print{.jns-review-scroller .jns-brand-scroller-btn{display:none!important}.jns-review-scroller-track{overflow:visible;flex-wrap:wrap}}
+
+
+/* Homepage catalog downloads (Dec 10 2026): category PDF cards, chunked
+   parts for large categories. Settings: Template Settings > Catalog Downloads. */
+.jns-catalog-card{height:100%;background:#fff;border:1px solid var(--jns-border);border-radius:var(--jns-radius);overflow:hidden;box-shadow:0 .35rem 1rem rgba(23,54,93,.08)}
+.jns-catalog-card>img{display:block;width:100%;height:8.5rem;object-fit:cover}
+.jns-catalog-parts summary{list-style:none;cursor:pointer}
+.jns-catalog-parts summary::-webkit-details-marker{display:none}
+.jns-catalog-part-links{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;margin-top:.6rem;max-height:12rem;overflow-y:auto;padding-right:.15rem}
+.jns-catalog-part-links a{display:block;padding:.35rem .5rem;border:1px solid var(--jns-border);border-radius:.5rem;color:var(--jns-blue);font-size:.85rem;font-weight:700;text-decoration:none;text-align:center}
+.jns-catalog-part-links a:hover,.jns-catalog-part-links a:focus-visible{background:var(--jns-warm)}
+.jns-catalog-part-links a span{font-weight:400;color:#5b6b7c}
+@media (max-width:575.98px){.jns-catalog-card>img{height:7rem}}
+
+/* Buy-box batch (Dec 10 2026): Volume Savings, free-shipping message,
+   Beat-a-Price / Report a Price. */
+.jns-volume-savings{border:1px solid var(--jns-border);border-radius:var(--jns-radius);background:#f4f9f4;padding:.85rem 1rem;margin-bottom:1rem}
+.jns-volume-savings h2{font-size:1rem;font-weight:800;color:var(--jns-navy);margin-bottom:.45rem}
+.jns-volume-savings ul{list-style:none;margin:0;padding:0}
+.jns-volume-savings li{padding:.28rem 0;border-top:1px solid rgba(23,54,93,.12);font-weight:600}
+.jns-volume-savings li:first-child{border-top:0}
+.jns-free-shipping-message{display:flex;align-items:center;gap:.6rem;border-radius:var(--jns-radius);font-weight:700}
+.jns-free-shipping-message svg{flex:0 0 auto}
+.jns-beat-price{border:1px solid var(--jns-border);border-radius:var(--jns-radius);background:#fff8ec;padding:.85rem 1rem;margin-top:1rem}
+.jns-beat-price strong{color:var(--jns-navy)}
+.jns-report-price-form .form-label{font-weight:700}
+
+/* Homepage newsletter pop-up (Dec 10 2026): same own signup/WELCOME5 as
+   footer; delay/exit intent and close memory in Template Settings. */
+.jns-newsletter-popup .modal-content{border:0;box-shadow:0 1.25rem 3rem rgba(15,39,69,.28)}
+.jns-newsletter-popup .modal-header{padding:1.5rem 1.5rem 0}
+.jns-newsletter-popup .modal-body{padding-left:1.5rem;padding-right:1.5rem}
+.jns-newsletter-popup .modal-title{color:var(--jns-navy)}
+.jns-newsletter-popup .form-control{min-height:3rem}
+.jns-newsletter-popup-msg:empty{display:none}
+@media (max-width:575.98px){
+  .jns-newsletter-popup .modal-dialog{margin:.75rem}
+  .jns-newsletter-popup .modal-header{padding:1.25rem 1.25rem 0}
+  .jns-newsletter-popup .modal-body{padding-left:1.25rem;padding-right:1.25rem}
+}
+
+/* Homepage polish (Dec 10 2026): sale countdown, back-to-top, cookie notice.
+   Settings: Template Settings > Homepage Polish. Back-to-top sits above the
+   Chatra button (bottom-right); Google badge is bottom-left. */
+.jns-countdown{background:linear-gradient(120deg,#7a1020,#b01e32 60%,#dc3545);color:#fff;border-radius:1rem;padding:1.1rem 1.25rem;box-shadow:0 .35rem 1rem rgba(122,16,32,.25)}
+.jns-countdown-clock{display:flex;gap:.5rem}
+.jns-countdown-clock span{display:flex;flex-direction:column;align-items:center;min-width:3.4rem;padding:.4rem .5rem;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:.65rem}
+.jns-countdown-clock strong{font-size:1.35rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.jns-countdown-clock small{text-transform:uppercase;letter-spacing:.08em;font-size:.65rem;opacity:.85}
+.jns-countdown--product{padding:.8rem 1rem;border-radius:.85rem}
+.jns-countdown--product .jns-countdown-clock span{min-width:2.9rem;padding:.3rem .4rem}
+.jns-countdown--product .jns-countdown-clock strong{font-size:1.1rem}
+.jns-back-to-top{position:fixed;right:1.1rem;bottom:6.2rem;z-index:1040;width:3rem;height:3rem;border:0;border-radius:50%;background:var(--jns-blue,#1f6fb2);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 .35rem 1rem rgba(23,54,93,.35);cursor:pointer}
+.jns-back-to-top[hidden]{display:none}
+.jns-back-to-top:hover,.jns-back-to-top:focus-visible{background:var(--jns-navy,#17365d)}
+.jns-cookie-notice{position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:1045;max-width:56rem;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 1.25rem;padding:.9rem 1.1rem;background:var(--jns-navy-dark,#0f2745);color:#fff;border-radius:var(--jns-radius,.75rem);box-shadow:0 .5rem 1.5rem rgba(15,39,69,.4)}
+.jns-cookie-notice a{color:#ffd9a0;font-weight:700}
+.jns-cookie-notice .btn{flex:0 0 auto;font-weight:700}
+@media (max-width:575.98px){
+  .jns-countdown-clock span{min-width:2.9rem}
+  .jns-cookie-notice{left:.5rem;right:.5rem;bottom:.5rem}
+  .jns-back-to-top{right:.8rem;bottom:5.6rem}
+}
+@media print{.jns-back-to-top,.jns-cookie-notice{display:none!important}}
+
+/* Listing/search filter chips (Dec 10 2026): filter options are pill
+   buttons, active filters are removable chips with an ×. */
+.jns-filter-chip{font-weight:600;display:inline-flex;align-items:center;gap:.4rem}
+.jns-filter-chip .badge{font-weight:700}
+.jns-active-chip{font-weight:700;display:inline-flex;align-items:center;gap:.35rem}
+.jns-active-chip span{font-size:1rem;line-height:1}
+
+/* Product polish (Dec 10 2026): availability, review stars beside price,
+   short description, Prop 65 warning, prev/next product nav. */
+.jns-availability strong{color:var(--jns-navy)}
+.jns-review-summary{display:inline-flex;align-items:center;gap:.35rem;text-decoration:none;font-weight:600}
+.jns-review-summary:hover,.jns-review-summary:focus-visible{text-decoration:underline}
+.jns-review-stars{color:#e8a100;letter-spacing:.08em;font-size:1.05rem;line-height:1}
+.jns-short-desc{color:#3d4a5a;margin-bottom:1rem}
+.jns-prop65 a{color:#664d03;text-decoration:none}
+.jns-prop65 a:hover,.jns-prop65 a:focus-visible{text-decoration:underline}
+.jns-prop65 img{flex:0 0 auto}
+.jns-prev-next .btn{font-weight:600}
+
+/* Instant search suggestions (Dec 10 2026) */
+.jns-search-suggestions{position:absolute;top:calc(100% + .35rem);left:0;right:0;z-index:1040;max-height:min(70vh,34rem);overflow:auto;background:var(--bs-body-bg,#fff);color:var(--bs-body-color,#212529);border:1px solid var(--bs-border-color,#dee2e6);border-radius:.75rem;box-shadow:0 1rem 2.5rem rgba(15,39,69,.22);padding:.35rem}
+.jns-search-suggestions[hidden]{display:none}
+.jns-suggest-heading{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--bs-secondary-color,#6c757d);padding:.55rem .65rem .25rem}
+.jns-suggest-item{display:flex;align-items:center;gap:.75rem;padding:.5rem .65rem;border-radius:.55rem;color:inherit;text-decoration:none}
+.jns-suggest-item:hover,.jns-suggest-item:focus,.jns-suggest-item.jns-suggest-active{background:var(--bs-tertiary-bg,#f1f3f5);color:inherit;text-decoration:none;outline:none}
+.jns-suggest-thumb{width:3rem;height:3rem;flex:0 0 3rem;object-fit:contain;border-radius:.4rem;background:#fff}
+.jns-suggest-noimg{display:flex;align-items:center;justify-content:center;background:var(--bs-tertiary-bg,#f1f3f5);color:var(--bs-secondary-color,#6c757d);font-size:.65rem;text-align:center}
+.jns-suggest-main{min-width:0;flex:1 1 auto}
+.jns-suggest-name{display:block;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.jns-suggest-meta{display:block;font-size:.82rem;color:var(--bs-secondary-color,#6c757d);overflow-wrap:anywhere}
+.jns-suggest-price{flex:0 0 auto;font-weight:700;text-align:right;max-width:42%}
+.jns-suggest-all{display:block;text-align:center;font-weight:700;padding:.65rem;border-top:1px solid var(--bs-border-color,#dee2e6);margin-top:.35rem}
+@media (max-width:575.98px){.jns-search-suggestions{max-height:65vh}.jns-suggest-thumb{width:2.6rem;height:2.6rem;flex-basis:2.6rem}.jns-suggest-price{font-size:.9rem}}
+
+/* Homepage carousels (Dec 10 2026): grid/carousel per homepage section.
+   Settings: Template Settings > Homepage Carousels. Native scroll-snap
+   track; arrows/dots/autoplay in jscript_jns.js. */
+.jns-carousel{position:relative;display:flex;align-items:stretch;gap:.6rem;flex-wrap:wrap;width:100%;min-width:0}
+.jns-carousel-track{display:flex;gap:1rem;overflow-x:auto;scroll-behavior:smooth;scroll-snap-type:x mandatory;padding:.35rem .15rem .8rem;flex:1 1 0;min-width:0;scrollbar-width:thin}
+.jns-carousel-track:focus-visible{outline:3px solid var(--jns-blue);outline-offset:2px}
+.jns-carousel-track>.col{scroll-snap-align:start;padding:0}
+.jns-carousel--products .jns-carousel-track>.col{flex:0 0 calc((100% - 3rem)/4)}
+.jns-carousel--categories .jns-carousel-track>.col{flex:0 0 calc((100% - 3rem)/4)}
+.jns-carousel--testimonials .jns-carousel-track>.jns-carousel-item{flex:0 0 100%;scroll-snap-align:start;display:flex;justify-content:center}
+.jns-carousel-btn{flex:0 0 2.75rem;align-self:center;width:2.75rem;height:2.75rem;border-radius:50%;border:1px solid var(--jns-border);background:#fff;color:var(--jns-navy);font-size:1.8rem;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.jns-carousel-btn:hover,.jns-carousel-btn:focus-visible{background:var(--jns-warm);color:var(--jns-blue)}
+.jns-carousel-btn:disabled{opacity:.35;cursor:default}
+/* Keep prev/track/next on one row (left/right arrows); only dots wrap below. */
+.jns-carousel>[data-jns-carousel-prev]{order:0}
+.jns-carousel>[data-jns-carousel-track]{order:1}
+.jns-carousel>[data-jns-carousel-next]{order:2}
+.jns-carousel>.jns-carousel-dots{order:3}
+.jns-brand-scroller>[data-jns-brand-prev],.jns-brand-scroller>[data-jns-review-prev]{order:0}
+.jns-brand-scroller>[data-jns-brand-track],.jns-brand-scroller>[data-jns-review-track]{order:1}
+.jns-brand-scroller>[data-jns-brand-next],.jns-brand-scroller>[data-jns-review-next]{order:2}
+.jns-carousel-dots{flex:1 1 100%;display:flex;justify-content:center;gap:.45rem;padding:.15rem 0 .35rem}
+.jns-carousel-dot{width:.7rem;height:.7rem;border-radius:50%;border:1px solid var(--jns-border);background:#fff;padding:0;cursor:pointer}
+.jns-carousel-dot.is-active{background:var(--jns-blue);border-color:var(--jns-blue)}
+.jns-testimonial-card{height:100%;width:100%;max-width:52rem;margin:0;display:flex;flex-direction:column;gap:.7rem;padding:1.4rem 1.5rem;background:#fff;border:1px solid var(--jns-border);border-radius:var(--jns-radius);color:var(--jns-navy);text-align:center;align-items:center}
+.jns-testimonial-quote{flex:1 1 auto;margin:0;font-size:1.12rem;line-height:1.55}
+.jns-testimonial-author{line-height:1.35}
+@media (max-width:1199.98px){
+  .jns-carousel--products .jns-carousel-track>.col{flex-basis:calc((100% - 2rem)/3)}
+  .jns-carousel--categories .jns-carousel-track>.col{flex-basis:calc((100% - 2rem)/3)}
+}
+@media (max-width:767.98px){
+  .jns-carousel--products .jns-carousel-track>.col{flex-basis:calc((100% - 1rem)/2)}
+  .jns-carousel--categories .jns-carousel-track>.col{flex-basis:calc((100% - 1rem)/2)}
+  .jns-carousel-btn{flex-basis:2.35rem;width:2.35rem;height:2.35rem}
+}
+@media (max-width:479.98px){
+  .jns-carousel--products .jns-carousel-track>.col{flex-basis:82%}
+  .jns-carousel--categories .jns-carousel-track>.col{flex-basis:72%}
+  .jns-testimonial-card{padding:1.1rem 1rem}
+  .jns-testimonial-quote{font-size:1.02rem}
+}
+@media (prefers-reduced-motion:reduce){.jns-carousel-track{scroll-behavior:auto}}
+@media print{.jns-carousel-btn,.jns-carousel-dots{display:none!important}.jns-carousel-track{overflow:visible;flex-wrap:wrap}}
+
+/* zenX style variants (Template Settings > Styles). Classic = current look;
+   every non-classic rule is scoped to its body class. */
+.jns-tile{position:relative}
+.jns-tile>span:last-child{position:relative;z-index:2}
+
+/* Header styles */
+body.jns-header-style-centered .jns-header-main{text-align:center}
+body.jns-header-style-centered .jns-logo{justify-content:center}
+body.jns-header-style-centered .jns-search-form{max-width:42rem;margin-left:auto;margin-right:auto}
+body.jns-header-style-centered .jns-header-actions{justify-content:center!important}
+body.jns-header-style-centered .jns-nav .navbar-nav{margin-left:auto!important;margin-right:auto!important}
+body.jns-header-style-compact .jns-header-main{padding-top:.55rem!important;padding-bottom:.55rem!important}
+body.jns-header-style-compact .jns-header-meta,body.jns-header-style-compact .jns-header-phone{font-size:.78rem;margin-top:.15rem!important}
+body.jns-header-style-compact .jns-logo-img{max-height:3rem;width:auto}
+body.jns-header-style-compact .jns-search-form .form-control,body.jns-header-style-compact .jns-search-form .btn{padding-top:.45rem;padding-bottom:.45rem;font-size:1rem}
+body.jns-header-style-compact .jns-nav .nav-link{padding-top:.5rem;padding-bottom:.5rem}
+body.jns-header-style-dark .jns-header{background:var(--jns-navy-dark,#0f2745);color:#fff;border-bottom-color:rgba(255,255,255,.18)!important}
+body.jns-header-style-dark .jns-header-meta,body.jns-header-style-dark .jns-header .text-muted{color:#cbd8e6!important}
+body.jns-header-style-dark .jns-logo-text{color:#fff}
+body.jns-header-style-dark .jns-nav{background:var(--jns-navy,#17365d);border-top-color:rgba(255,255,255,.16)}
+body.jns-header-style-dark .jns-nav .nav-link{color:#fff}
+body.jns-header-style-dark .jns-nav .nav-link:hover,body.jns-header-style-dark .jns-nav .nav-link:focus{background:rgba(255,255,255,.12);color:#fff}
+body.jns-header-style-dark .jns-header-actions .btn-outline-secondary{color:#fff;border-color:rgba(255,255,255,.55)}
+body.jns-header-style-dark .jns-header-actions .btn-outline-secondary:hover{background:#fff;color:var(--jns-navy-dark,#0f2745)}
+body.jns-header-style-minimal .jns-header{border-bottom:0!important;box-shadow:none}
+body.jns-header-style-minimal .jns-nav{background:transparent;border-top:0}
+body.jns-header-style-minimal .jns-nav .nav-link{font-weight:500}
+body.jns-header-style-minimal .jns-search-form .form-control{border-radius:999px;padding-left:1.1rem}
+body.jns-header-style-minimal .jns-search-form .btn{border-radius:999px}
+body.jns-header-style-minimal .jns-header-actions .btn{border-color:transparent;background:transparent;color:var(--jns-navy)}
+body.jns-header-style-minimal .jns-header-actions .btn:hover{background:var(--jns-warm)}
+body.jns-header-style-search-first .jns-search-form .form-control{border-radius:999px;padding-left:1.2rem}
+body.jns-header-style-search-first .jns-search-form .btn{border-radius:999px;padding-left:1.4rem;padding-right:1.4rem}
+body.jns-header-style-search-first .jns-nav .navbar-nav{margin-left:auto!important;margin-right:auto!important}
+body.jns-header-style-search-first .jns-nav .nav-link{text-transform:uppercase;letter-spacing:.04em;font-size:.92rem}
+@media (min-width:992px){
+  body.jns-header-style-search-first .jns-header-main .row>*:nth-child(1){width:24%}
+  body.jns-header-style-search-first .jns-header-main .row>*:nth-child(2){width:52%}
+  body.jns-header-style-search-first .jns-header-main .row>*:nth-child(3){width:24%}
+  body.jns-header-style-centered .jns-header-main .row>*{width:100%}
+}
+
+/* Homepage layouts (home page only) */
+body.jns-home-layout-showcase#indexHomeBody .jns-hero{border-radius:1.5rem;box-shadow:0 1.25rem 3rem rgba(15,39,69,.22)}
+body.jns-home-layout-showcase#indexHomeBody #jnsMain>section{margin-bottom:3.5rem!important}
+body.jns-home-layout-showcase#indexHomeBody #jnsMain>section>h2,body.jns-home-layout-showcase#indexHomeBody #jnsMain>section>.d-flex>h2{text-align:center;font-size:2rem}
+body.jns-home-layout-showcase#indexHomeBody #jnsMain>section>h2:after,body.jns-home-layout-showcase#indexHomeBody #jnsMain>section>.d-flex>h2:after{content:"";display:block;width:4rem;height:.25rem;border-radius:999px;background:var(--jns-accent);margin:.65rem auto 0}
+body.jns-home-layout-compact#indexHomeBody #jnsMain{padding-top:1rem!important}
+body.jns-home-layout-compact#indexHomeBody .jns-hero{border-radius:.6rem;margin-bottom:1.25rem!important}
+body.jns-home-layout-compact#indexHomeBody #jnsMain>section{margin-bottom:1.75rem!important}
+body.jns-home-layout-compact#indexHomeBody #jnsMain>section>h2,body.jns-home-layout-compact#indexHomeBody #jnsMain>section>.d-flex>h2{font-size:1.35rem;margin-bottom:.75rem!important}
+body.jns-home-layout-editorial#indexHomeBody .jns-hero{border-radius:0;border-left:.5rem solid var(--jns-accent)}
+body.jns-home-layout-editorial#indexHomeBody #jnsMain>section{margin-bottom:4rem!important}
+body.jns-home-layout-editorial#indexHomeBody #jnsMain>section>h2,body.jns-home-layout-editorial#indexHomeBody #jnsMain>section>.d-flex>h2{font-family:Georgia,"Times New Roman",serif;font-size:2.1rem;font-weight:600;letter-spacing:.01em}
+body.jns-home-layout-editorial#indexHomeBody .jns-card,body.jns-home-layout-editorial#indexHomeBody .jns-tile{border-radius:0}
+body.jns-home-layout-catalog#indexHomeBody .jns-hero{border-radius:.35rem}
+body.jns-home-layout-catalog#indexHomeBody #jnsMain>section{margin-bottom:2rem!important}
+body.jns-home-layout-catalog#indexHomeBody #jnsMain>section>h2,body.jns-home-layout-catalog#indexHomeBody #jnsMain>section>.d-flex{background:var(--jns-navy);color:#fff;padding:.65rem 1rem;border-radius:.35rem}
+body.jns-home-layout-catalog#indexHomeBody #jnsMain>section>.d-flex>h2{color:#fff;margin-bottom:0!important}
+body.jns-home-layout-catalog#indexHomeBody #jnsMain>section>.d-flex a{color:#fff}
+body.jns-home-layout-centered#indexHomeBody .jns-hero{text-align:center}
+body.jns-home-layout-centered#indexHomeBody .jns-hero .d-flex{justify-content:center}
+body.jns-home-layout-centered#indexHomeBody #jnsMain>section>h2,body.jns-home-layout-centered#indexHomeBody #jnsMain>section>.d-flex>h2{text-align:center}
+body.jns-home-layout-centered#indexHomeBody #jnsMain>section>.d-flex{justify-content:center!important;gap:1rem}
+
+/* Footer styles */
+body.jns-footer-style-centered .jns-footer{text-align:center}
+body.jns-footer-style-centered .jns-footer .jns-logo{justify-content:center}
+body.jns-footer-style-centered .jns-footer-links li{text-align:center}
+body.jns-footer-style-centered .jns-newsletter-form .d-flex{justify-content:center}
+body.jns-footer-style-compact .jns-footer .container-xl{padding-top:1.5rem!important;padding-bottom:1.5rem!important}
+body.jns-footer-style-compact .jns-footer-links li{margin-bottom:.15rem}
+body.jns-footer-style-compact .jns-footer h2{margin-bottom:.45rem}
+body.jns-footer-style-light .jns-footer{background:#f4f6f8;color:#334155;border-top:1px solid var(--jns-border)}
+body.jns-footer-style-light .jns-footer a,body.jns-footer-style-light .jns-footer-links a{color:var(--jns-navy)}
+body.jns-footer-style-light .jns-footer .text-white-50{color:#64748b!important}
+body.jns-footer-style-light .jns-footer hr{border-color:#cbd5e1!important}
+body.jns-footer-style-minimal .jns-footer h2{font-size:.78rem;letter-spacing:.12em;opacity:.75}
+body.jns-footer-style-minimal .jns-footer-links li{margin-bottom:.2rem}
+body.jns-footer-style-minimal .jns-footer .container-xl{padding-top:2rem!important;padding-bottom:2rem!important}
+body.jns-footer-style-mega .jns-footer{border-top:.4rem solid var(--jns-accent)}
+body.jns-footer-style-mega .jns-footer h2{font-size:1rem;letter-spacing:.06em;margin-bottom:1rem}
+body.jns-footer-style-mega .jns-footer-links li{margin-bottom:.65rem}
+body.jns-footer-style-mega .jns-footer-links a{font-size:1.02rem}
+body.jns-footer-style-mega .jns-footer .container-xl{padding-top:4rem!important;padding-bottom:4rem!important}
+
+/* Category tile styles */
+body.jns-category-tile-overlay .jns-tile{border:0}
+body.jns-category-tile-overlay .jns-tile-img{aspect-ratio:4/3}
+body.jns-category-tile-overlay .jns-tile>span:last-child{position:absolute;left:0;right:0;bottom:0;color:#fff;background:linear-gradient(transparent,rgba(15,39,69,.88));padding-top:2.2rem!important}
+body.jns-category-tile-circle .jns-tile{border:0;background:transparent;text-align:center}
+body.jns-category-tile-circle .jns-tile:hover{box-shadow:none;transform:none}
+body.jns-category-tile-circle .jns-tile-img{aspect-ratio:1/1;border-radius:50%;max-width:13rem;margin:0 auto;border:1px solid var(--jns-border)}
+body.jns-category-tile-circle .jns-tile>span:last-child{text-align:center}
+body.jns-category-tile-list .jns-tile{display:flex;align-items:stretch}
+body.jns-category-tile-list .jns-tile-img{flex:0 0 38%;aspect-ratio:auto;min-height:7rem}
+body.jns-category-tile-list .jns-tile>span:last-child{display:flex!important;align-items:center;flex:1 1 auto}
+body.jns-category-tile-minimal .jns-tile{border:0;background:transparent}
+body.jns-category-tile-minimal .jns-tile:hover{box-shadow:none;transform:none}
+body.jns-category-tile-minimal .jns-tile-img{border-radius:.9rem}
+body.jns-category-tile-minimal .jns-tile>span:last-child{padding-left:.25rem!important;padding-right:.25rem!important}
+body.jns-category-tile-editorial .jns-tile{border:0;border-radius:0;background:transparent}
+body.jns-category-tile-editorial .jns-tile:hover{box-shadow:none;transform:none}
+body.jns-category-tile-editorial .jns-tile-img{aspect-ratio:16/10;border-radius:0}
+body.jns-category-tile-editorial .jns-tile>span:last-child{font-family:Georgia,"Times New Roman",serif;font-size:1.25rem;padding-left:0!important}
+
+/* Category label styles (combine with tile styles; label rules come last) */
+body.jns-category-label-centered .jns-tile>span:last-child{text-align:center}
+body.jns-category-label-uppercase .jns-tile>span:last-child{text-transform:uppercase;letter-spacing:.07em;font-size:.92rem}
+body.jns-category-label-pill .jns-tile>span:last-child{display:inline-block!important;width:fit-content;max-width:calc(100% - 1.5rem);margin:.75rem;background:var(--jns-warm);border:1px solid var(--jns-border);border-radius:999px;padding:.45rem .9rem!important}
+body.jns-category-label-bar .jns-tile>span:last-child{background:var(--jns-navy);color:#fff;text-align:center}
+body.jns-category-label-overlay .jns-tile>span:last-child{position:absolute;left:0;right:0;bottom:0;color:#fff;background:linear-gradient(transparent,rgba(15,39,69,.88));padding-top:2.2rem!important}
+body.jns-category-label-accent .jns-tile>span:last-child{box-shadow:inset 0 -.28rem 0 var(--jns-accent)}
+
+/* Product image badge styles */
+body.jns-product-badge-pill .jns-card-badge{border-radius:999px;padding:.45rem .75rem;text-transform:uppercase;letter-spacing:.05em;box-shadow:0 .35rem .9rem rgba(15,39,69,.25)}
+body.jns-product-badge-ribbon .jns-card-badge{top:1rem;left:-.35rem;border-radius:0 .35rem .35rem 0;padding:.45rem .9rem;text-transform:uppercase;letter-spacing:.05em;box-shadow:0 .35rem .8rem rgba(15,39,69,.25)}
+body.jns-product-badge-ribbon .jns-card-badge--cfp{left:auto;right:-.35rem;border-radius:.35rem 0 0 .35rem}
+body.jns-product-badge-circle .jns-card-badge{width:4.4rem;height:4.4rem;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;line-height:1.1;padding:.45rem}
+body.jns-product-badge-corner .jns-card-badge{top:0;left:0;border-radius:0 0 .6rem 0;padding:.5rem .8rem;text-transform:uppercase}
+body.jns-product-badge-corner .jns-card-badge--cfp{left:auto;right:0;border-radius:0 0 0 .6rem}
+body.jns-product-badge-minimal .jns-card-badge{background:#fff!important;color:var(--jns-navy)!important;border:1px solid var(--jns-border);border-radius:999px;padding:.4rem .7rem}
+body.jns-product-badge-bottom .jns-card-badge{top:auto;bottom:.55rem}
+body.jns-product-badge-bottom .jns-card-badge--cfp{bottom:.55rem}
+
+/* Product card / category listing styles */
+body.jns-listing-compact .jns-card{border-radius:.45rem}
+body.jns-listing-compact .jns-card-img{aspect-ratio:4/3}
+body.jns-listing-compact .jns-card .card-body{padding:.7rem}
+body.jns-listing-compact .jns-card-title{font-size:.9rem}
+body.jns-listing-compact .jns-price{font-size:1rem}
+body.jns-listing-borderless .jns-card{border:0;background:transparent}
+body.jns-listing-borderless .jns-card:hover{box-shadow:none}
+body.jns-listing-borderless .jns-card-img{border:1px solid var(--jns-border);border-radius:.9rem}
+body.jns-listing-borderless .jns-card .card-body{padding-left:.25rem;padding-right:.25rem}
+body.jns-listing-shadow .jns-card{border:0;box-shadow:0 .65rem 1.6rem rgba(15,39,69,.13)}
+body.jns-listing-shadow .jns-card:hover{box-shadow:0 1rem 2.2rem rgba(15,39,69,.2);transform:translateY(-2px)}
+body.jns-listing-editorial .jns-card{border-radius:0}
+body.jns-listing-editorial .jns-card-title{font-family:Georgia,"Times New Roman",serif;font-size:1.12rem}
+body.jns-listing-editorial .jns-brand{color:var(--jns-blue)}
+body.jns-listing-list #jnsListingGrid .row>*{width:100%;flex:0 0 100%}
+body.jns-listing-list #jnsListingGrid .jns-card{flex-direction:row}
+body.jns-listing-list #jnsListingGrid .jns-card-img{flex:0 0 15rem;aspect-ratio:auto;min-height:12rem;border-bottom:0;border-right:1px solid var(--jns-border)}
+body.jns-listing-list #jnsListingGrid .jns-card .card-body{flex:1 1 auto}
+@media (max-width:575.98px){
+  body.jns-listing-list #jnsListingGrid .jns-card-img{flex-basis:8.5rem;min-height:9rem}
+  body.jns-product-badge-circle .jns-card-badge{width:3.7rem;height:3.7rem;font-size:.72rem}
+  body.jns-home-layout-showcase#indexHomeBody #jnsMain>section>h2,body.jns-home-layout-editorial#indexHomeBody #jnsMain>section>h2{font-size:1.55rem}
+}
+@media (prefers-reduced-motion:reduce){
+  body.jns-listing-shadow .jns-card:hover{transform:none}
+}
+
+
+/* Mega menu bar colors (Template Settings > Colors). These explicit
+   choices win over header-style presets so the bar can be recolored
+   independently; hover/open states keep the readable white/blue pair. */
+.jns-nav,
+body.jns-header-style-dark .jns-nav,
+body.jns-header-style-minimal .jns-nav{background:var(--jns-mega-menu-bg,#f7f3ec);color:var(--jns-mega-menu-text,#17365d)}
+.jns-nav .nav-link,
+body.jns-header-style-dark .jns-nav .nav-link,
+body.jns-header-style-minimal .jns-nav .nav-link{color:var(--jns-mega-menu-text,#17365d)}
+.jns-nav .navbar-toggler{color:var(--jns-mega-menu-text,#17365d)}
+
+
+/* Specials listing title + More Info tag (Dec 10, 2026 — the store owner: titles too
+   big on See All Specials, "... more info" should read as a tag/label).
+   Scoped to #specialsListing only so category/search listings are unchanged.
+   Core product_listing renders titles as plain Bootstrap h3 (~1.75rem);
+   this brings them down to card-title size. */
+#specialsListing #productListing h3.itemTitle{font-size:1rem;line-height:1.3;font-weight:600;margin:.55rem 0 .35rem}
+#specialsListing #productListing h3.itemTitle a{color:var(--jns-navy,#17365d);text-decoration:none}
+#specialsListing #productListing h3.itemTitle a:hover{color:var(--jns-blue,#1f6fb2);text-decoration:underline}
+#specialsListing #productListing .listingDescription{font-size:.85rem;line-height:1.45;color:#555;margin-bottom:.55rem}
+#specialsListing #productListing a.moreinfoLink.list-more{display:inline-block;padding:.28rem .7rem;border-radius:999px;background:var(--jns-navy,#17365d);color:#fff!important;font-size:.75rem;font-weight:700;line-height:1.2;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+#specialsListing #productListing a.moreinfoLink.list-more:hover{background:var(--jns-blue,#1f6fb2);color:#fff!important;text-decoration:none}
+
+
+/* Empty cart page product boxes (Dec 10, 2026 — the store owner: New Products on the
+   empty cart page overlapped, images truncated).
+   Root cause: the stock columnar boxes render 8 columns at width:12% with
+   280px-wide images (IMAGE_PRODUCT_NEW_WIDTH=280) and no max-width, so
+   each image overflows its narrow cell and overlaps the next one, and long
+   names/prices run together. The boxes use the old float layout, not the
+   template's responsive .jns-card grid.
+   Fix (CSS only, scoped to #shoppingCartDefault so homepage/category boxes
+   are untouched): lay each row out as a 4-column grid, let cells size to
+   the grid, cap images at the cell width. Covers New Products, Featured
+   Products and Specials, which share the same markup. */
+#shoppingCartDefault .centerBoxWrapper{margin-bottom:1.5rem}
+#shoppingCartDefault .centerBoxWrapper > div > div > div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-bottom:1rem}
+#shoppingCartDefault .centerBoxWrapper .centerBoxContentsNew,
+#shoppingCartDefault .centerBoxWrapper .centerBoxContentsFeatured,
+#shoppingCartDefault .centerBoxWrapper .centerBoxContentsSpecials{width:auto!important;float:none!important;margin:0;padding:.75rem;background:#fff;border:1px solid var(--jns-border,#dee2e6);border-radius:var(--jns-radius,.75rem);overflow:hidden;overflow-wrap:break-word}
+#shoppingCartDefault .centerBoxWrapper .centerBoxContentsNew img,
+#shoppingCartDefault .centerBoxWrapper .centerBoxContentsFeatured img,
+#shoppingCartDefault .centerBoxWrapper .centerBoxContentsSpecials img{max-width:100%;height:auto;display:block;margin:0 auto .5rem}
+#shoppingCartDefault .centerBoxWrapper .centerBoxContentsNew a,
+#shoppingCartDefault .centerBoxWrapper .centerBoxContentsFeatured a,
+#shoppingCartDefault .centerBoxWrapper .centerBoxContentsSpecials a{overflow-wrap:break-word}
+#shoppingCartDefault .centerBoxWrapper br.clearBoth{display:none}
+@media (max-width:991.98px){
+  #shoppingCartDefault .centerBoxWrapper > div > div > div{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:575.98px){
+  #shoppingCartDefault .centerBoxWrapper > div > div > div{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

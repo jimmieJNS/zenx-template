@@ -1,0 +1,10 @@
+/* Flexible Returns Authorization (RMA) — Bootstrap 5 adaptation of live returns.css */
+#returnAddressWrapper {
+  border: 1px solid #e9e9e9;
+  background: #ffe573;
+  text-align: center;
+  padding: 1rem;
+}
+#returnSuccess { font-size: 1.1em; padding: 5px; }
+#returnRMA { font-size: 1.5em; font-weight: bold; }
+.rmaRequestButton { margin: 1rem 0; }

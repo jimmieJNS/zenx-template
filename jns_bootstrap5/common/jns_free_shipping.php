@@ -1,0 +1,262 @@
+<?php
+/**
+ * JNS per-product free-shipping message (buy box), Bootstrap 5 template.
+ *
+ * Disjoint include: the product template only needs
+ *   require_once $template->get_template_dir('jns_free_shipping.php',
+ *       DIR_WS_TEMPLATE, $current_page_base, 'common') . '/jns_free_shipping.php';
+ *   echo jns_free_shipping_message_html($jns_p, $jns_calc_mode);
+ *
+ * Semantics audited 2026-12-10 against live (web14) and staging (web16):
+ *  - Live wokiee tpl_product_info_display.php: unit actual price
+ *    (zen_get_products_actual_price(), specials included; quantity and
+ *    order-minimum are NOT multiplied in) >= $100 shows the free-shipping
+ *    icon, under $100 shows "Spend $100 or more and this product qualifies
+ *    for free shipping!". Kill switches: product_is_always_free_shipping
+ *    status 3 (never free), Call for Price, calculator modes 1-6
+ *    (flooring / install materials), flooring tree, literal DropShips.
+ *    NOTE (2026-12-10, the store owner): ships_from_vendor is NOT a kill switch.
+ *    Most eligible tools (BetterTools, Marshalltown, TaylorTools, ...)
+ *    ship from the vendor AND count toward Advanced Shipper method 1
+ *    free-over-$100 in the cart; hiding them left 6,442 of 7,550
+ *    eligible products with no message. Flooring DropShips stay hidden
+ *    via the flooring-tree / calculator-mode switches above.
+ *  - Staging cart eligibility (zcJnsCart::freeShipping(), mirroring live
+ *    Advanced Shipper method 1 "FREE Shipping", 100-* = $0): a line counts
+ *    toward $100 only when its Shipping field value is one of method 1's
+ *    custom-field values (case-insensitive, like Advanced Shipper / the
+ *    utf8mb4_general_ci column -- e.g. D-Cut vs method-1 D-CUT) or the product
+ *    is always-free-shipping (status 1); status 3 never counts, even with a
+ *    method-1 Shipping value.
+ * This helper applies BOTH: it never promises free shipping the cart would
+ * not count, and never shows on flooring/calculator/CFP/status-3
+ * products. Deliberate safety additions over the live block: MAP products
+ * are hidden (the real price is not advertised, so a $100 claim would leak
+ * the hidden price bracket) and a $0/free product is hidden. An always-free
+ * (status 1) product that passes every kill switch shows the free message
+ * at any price, because it does ship free; live shows it the under-$100
+ * upsell instead.
+ */
+if (!defined('IS_ADMIN_FLAG')) { die('Illegal Access'); }
+if (defined('JNS_BS5_FREE_SHIPPING')) { return; }
+define('JNS_BS5_FREE_SHIPPING', true);
+
+/** $100 threshold, same as Advanced Shipper method 1 and the cart bar. */
+function jns_free_shipping_threshold() { return 100.0; }
+
+/**
+ * Shipping field values that count toward free shipping: Advanced Shipper
+ * method 1 custom-field values, exactly as zcJnsCart reads them.
+ * Returns a set: value => true. Empty when the table is absent (fail closed:
+ * only always-free status 1 can then show).
+ */
+function jns_free_shipping_eligible_values() {
+    static $values = null;
+    if ($values !== null) return $values;
+    global $db;
+    $values = [];
+    if (empty($db)) return $values;
+    $table = defined('TABLE_ADVANCED_SHIPPER_METHOD_CUSTOM_PRODUCT_FIELD_VALUES')
+        ? TABLE_ADVANCED_SHIPPER_METHOD_CUSTOM_PRODUCT_FIELD_VALUES
+        : 'advshipper_method_custom_product_field_values';
+    if ($db->Execute("SHOW TABLES LIKE '" . $table . "'")->RecordCount() > 0) {
+        $r = $db->Execute("SELECT field_value FROM " . $table . " WHERE method = 1");
+        while (!$r->EOF) {
+            $values[strtolower(trim((string)$r->fields['field_value']))] = true;
+            $r->MoveNext();
+        }
+    }
+    return $values;
+}
+
+/** Ancestor category ids (itself first), internal so no helper dependency. */
+function jns_fs_category_ancestors($cat_id) {
+    static $cache = [];
+    global $db;
+    $cat_id = (int)$cat_id;
+    if ($cat_id <= 0 || empty($db)) return [];
+    if (isset($cache[$cat_id])) return $cache[$cat_id];
+    $ids = []; $cur = $cat_id; $guard = 0;
+    while ($cur > 0 && $guard++ < 12) {
+        $ids[] = $cur;
+        $r = $db->Execute("SELECT parent_id FROM " . TABLE_CATEGORIES
+            . " WHERE categories_id = " . (int)$cur . " LIMIT 1");
+        if ($r->EOF) break;
+        $cur = (int)$r->fields['parent_id'];
+    }
+    return $cache[$cat_id] = $ids;
+}
+
+/**
+ * Raw calculator mode from categories_description (nearest ancestor with a
+ * mode 1-6), ignoring the template calculator display setting: turning the
+ * calculator display off must not make thinset/flooring look free-shippable.
+ */
+function jns_fs_raw_calculator_mode($master_cat_id) {
+    global $db;
+    $ancestors = jns_fs_category_ancestors($master_cat_id);
+    if (!$ancestors || empty($db)) return 0;
+    if (function_exists('jns_has_column') ? !jns_has_column(TABLE_CATEGORIES_DESCRIPTION, 'calculator_mode')
+        : $db->Execute("SHOW COLUMNS FROM " . TABLE_CATEGORIES_DESCRIPTION . " LIKE 'calculator_mode'")->EOF) return 0;
+    $language_id = max(1, (int)($_SESSION['languages_id'] ?? 1));
+    $r = $db->Execute("SELECT categories_id, calculator_mode FROM "
+        . TABLE_CATEGORIES_DESCRIPTION
+        . " WHERE categories_id IN (" . implode(',', array_map('intval', $ancestors)) . ")"
+        . " AND language_id = " . $language_id);
+    $modes = [];
+    while (!$r->EOF) {
+        $modes[(int)$r->fields['categories_id']] = (int)$r->fields['calculator_mode'];
+        $r->MoveNext();
+    }
+    foreach ($ancestors as $cat_id) {
+        $mode = $modes[$cat_id] ?? 0;
+        if ($mode >= 1 && $mode <= 6) return $mode;
+    }
+    return 0;
+}
+
+/**
+ * Fresh safety fields for a product id. Columns are checked first so a
+ * missing optional column (e.g. MAP on an older schema) cannot fatal.
+ */
+function jns_fs_fetch_row($products_id) {
+    static $columns = null;
+    global $db;
+    $products_id = (int)$products_id;
+    if ($products_id <= 0 || empty($db)) return null;
+    if ($columns === null) {
+        $columns = [];
+        $r = $db->Execute("SHOW COLUMNS FROM " . TABLE_PRODUCTS);
+        while (!$r->EOF) { $columns[$r->fields['Field']] = true; $r->MoveNext(); }
+    }
+    $want = ['products_id', 'products_status', 'products_price', 'product_is_call',
+        'product_is_free', 'product_is_always_free_shipping', 'Shipping',
+        'ships_from_vendor', 'master_categories_id', 'map_enabled', 'map_price',
+        'products_virtual', 'products_quantity_order_min'];
+    $select = [];
+    foreach ($want as $col) {
+        $select[] = isset($columns[$col]) ? 'p.' . $col : "'' AS " . $col;
+    }
+    $r = $db->Execute("SELECT " . implode(', ', $select)
+        . ", s.specials_new_products_price FROM " . TABLE_PRODUCTS . " p"
+        . " LEFT JOIN " . TABLE_SPECIALS . " s ON s.products_id = p.products_id AND s.status = 1"
+        . " WHERE p.products_id = " . $products_id . " LIMIT 1");
+    return $r->EOF ? null : $r->fields;
+}
+
+/**
+ * Decide the message for a product row (e.g. $jns_p) or a bare products_id.
+ * A row carrying products_id is re-fetched so safety fields the buy box did
+ * not select (status, ships_from_vendor, always-free flag) are authoritative.
+ * $calc_mode is the template's displayed calculator mode when known; the raw
+ * category mode is always checked as well.
+ *
+ * Returns ['show' => bool, 'kind' => 'free'|'upsell'|null,
+ *          'reason' => string, 'price' => float, 'threshold' => float].
+ * Price is the unit actual price; quantity/order-minimum never multiply in
+ * (live semantics).
+ */
+function jns_free_shipping_state($row_or_id, $calc_mode = null) {
+    $threshold = jns_free_shipping_threshold();
+    $hide = static function ($reason, $price = 0.0) use ($threshold) {
+        return ['show' => false, 'kind' => null, 'reason' => $reason,
+            'price' => (float)$price, 'threshold' => $threshold];
+    };
+
+    $row = null;
+    if (is_array($row_or_id)) {
+        $row = $row_or_id;
+        if (!empty($row['products_id'])) {
+            $fresh = jns_fs_fetch_row((int)$row['products_id']);
+            if ($fresh === null) return $hide('not_found');
+            $row = array_merge($row, $fresh);
+        }
+    } elseif (is_numeric($row_or_id)) {
+        $row = jns_fs_fetch_row((int)$row_or_id);
+        if ($row === null) return $hide('not_found');
+    }
+    if (!is_array($row) || $row === []) return $hide('not_found');
+
+    $pid = (int)($row['products_id'] ?? 0);
+    $base_price = (float)($row['products_price'] ?? 0);
+    $special = isset($row['specials_new_products_price'])
+        && $row['specials_new_products_price'] !== null
+        && (float)$row['specials_new_products_price'] > 0
+        && (float)$row['specials_new_products_price'] < $base_price
+        ? (float)$row['specials_new_products_price'] : null;
+    $price = $special !== null ? $special : $base_price;
+    if ($pid > 0 && function_exists('zen_get_products_actual_price')) {
+        $actual = (float)zen_get_products_actual_price($pid);
+        if ($actual > 0) $price = $actual;
+    }
+
+    if (isset($row['products_status']) && (string)$row['products_status'] !== ''
+        && (int)$row['products_status'] !== 1) {
+        return $hide('inactive', $price);
+    }
+    $is_cfp = function_exists('jns_is_cfp') ? jns_is_cfp($row)
+        : ((int)($row['product_is_call'] ?? 0) === 1
+            || ($base_price <= 0 && (int)($row['product_is_free'] ?? 0) !== 1));
+    if ($is_cfp) return $hide('call_for_price', $price);
+    if ($price <= 0) return $hide('no_price', $price);
+    $is_map = function_exists('jns_is_map') ? jns_is_map($row)
+        : (int)($row['map_enabled'] ?? 0) === 1;
+    if ($is_map) return $hide('map', $price);
+
+    $always_free = (int)($row['product_is_always_free_shipping'] ?? 0);
+    if ($always_free === 3) return $hide('never_free_status_3', $price);
+
+    $shipping = (string)($row['Shipping'] ?? '');
+    // ships_from_vendor alone does not hide: vendor-shipped eligible tools
+    // count toward free-over-$100. Only a literal DropShips Shipping value
+    // (flooring-style) hides here; flooring/calculator switches below too.
+    if (preg_match('/^drop\s*ships?$/i', trim($shipping))) {
+        return $hide('dropships', $price);
+    }
+
+    $master = (int)($row['master_categories_id'] ?? 0);
+    $mode = (int)($calc_mode ?? 0);
+    if ($mode < 1 || $mode > 6) $mode = jns_fs_raw_calculator_mode($master);
+    if ($mode >= 1 && $mode <= 6) return $hide('calculator_mode_' . $mode, $price);
+    if (in_array(9, jns_fs_category_ancestors($master), true)) {
+        return $hide('flooring', $price);
+    }
+
+    // Cart eligibility: always-free status 1, or a method-1 Shipping value
+    // (case-insensitive, exactly as zcJnsCart and Advanced Shipper match it).
+    $eligible_values = jns_free_shipping_eligible_values();
+    if ($always_free !== 1 && !isset($eligible_values[strtolower(trim($shipping))])) {
+        return $hide('shipping_not_eligible', $price);
+    }
+
+    $kind = ($always_free === 1 || $price >= $threshold) ? 'free' : 'upsell';
+    return ['show' => true, 'kind' => $kind,
+        'reason' => $always_free === 1 ? 'always_free_status_1'
+            : ($kind === 'free' ? 'price_at_or_over_threshold' : 'price_under_threshold'),
+        'price' => $price, 'threshold' => $threshold];
+}
+
+/**
+ * Buy-box HTML, or '' when the message must not show. Bootstrap classes only
+ * (no template CSS dependency); parent may restyle .jns-free-shipping-message.
+ * Ids match the live block (freeShippingOver / freeShippingUnder). The live
+ * icon images are not in this template, so an inline SVG truck is used.
+ */
+function jns_free_shipping_message_html($row_or_id, $calc_mode = null) {
+    $state = jns_free_shipping_state($row_or_id, $calc_mode);
+    if (!$state['show']) return '';
+    $free = $state['kind'] === 'free';
+    $text = $free
+        ? 'This product qualifies for FREE shipping!'
+        : 'Spend $100 or more and this product qualifies for free shipping!';
+    $icon = '<svg class="jns-free-shipping-icon" width="18" height="18" viewBox="0 0 24 24"'
+        . ' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"'
+        . ' stroke-linejoin="round" aria-hidden="true" focusable="false">'
+        . '<path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/>'
+        . '<circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>';
+    return '<div id="' . ($free ? 'freeShippingOver' : 'freeShippingUnder') . '"'
+        . ' class="jns-free-shipping-message jns-free-shipping-message--' . $state['kind']
+        . ' alert ' . ($free ? 'alert-success' : 'alert-info')
+        . ' d-flex align-items-center gap-2 py-2 px-3 small fw-semibold" role="status">'
+        . $icon . '<span>' . htmlspecialchars($text, ENT_QUOTES, 'UTF-8') . '</span></div>';
+}
