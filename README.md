@@ -5,7 +5,7 @@ A universal commerce template for Zen Cart 2.2.2, built on Bootstrap 5.3 (vendor
 - **Version:** v1.0.0
 - **Requires:** Zen Cart 2.2.2
 - **Author:** zenX
-- **Repository:** `JimmyJNS/zenx-template` (to be created — see the setup checklist in the main zenx repo)
+- **Repository:** `jimmieJNS/zenx-template` (to be created — see the setup checklist in the main zenx repo)
 
 ## Install
 
@@ -13,7 +13,7 @@ A universal commerce template for Zen Cart 2.2.2, built on Bootstrap 5.3 (vendor
 2. Copy the `jns_bootstrap5/` folder into your store's `includes/templates/` directory.
 3. Copy the contents of `includes/languages/english/` into your store's `includes/languages/english/` directory, keeping the folder structure.
 4. In Zen Cart admin go to **Tools > Template Selection**, choose **zenX**, and save.
-5. Install the companion [zenX Template Settings](https://github.com/JimmyJNS/zenx-template-settings) plugin to control the template's settings.
+5. Install the companion [zenX Template Settings](https://github.com/jimmieJNS/zenx-template-settings) plugin to control the template's settings.
 6. Full details are in [INSTRUCTIONS.md](INSTRUCTIONS.md).
 
 ## What it does
