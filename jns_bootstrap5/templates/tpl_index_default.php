@@ -37,7 +37,7 @@ if ($jns_home_brands_enabled) {
     $r = $db->Execute("SELECT m.manufacturers_id, m.manufacturers_name, m.manufacturers_image, m.featured, COUNT(p.products_id) AS n
         FROM " . TABLE_MANUFACTURERS . " m
         LEFT JOIN " . TABLE_PRODUCTS . " p ON p.manufacturers_id = m.manufacturers_id AND p.products_status = 1
-        " . ($jns_home_brands_source === 'featured' ? "WHERE m.featured = 1 AND m.manufacturers_id NOT IN (116, 89)" : "WHERE m.manufacturers_id NOT IN (116, 89)") . "
+        " . ($jns_home_brands_source === 'featured' ? "WHERE m.featured = 1" : "") . "
         GROUP BY m.manufacturers_id, m.manufacturers_name, m.manufacturers_image, m.featured
         HAVING n > 0 ORDER BY m.featured DESC, m.manufacturers_name LIMIT " . $jns_home_brands_limit);
     while (!$r->EOF) { $jns_brands[] = $r->fields; $r->MoveNext(); }

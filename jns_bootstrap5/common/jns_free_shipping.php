@@ -42,7 +42,11 @@ if (defined('JNS_BS5_FREE_SHIPPING')) { return; }
 define('JNS_BS5_FREE_SHIPPING', true);
 
 /** $100 threshold, same as Advanced Shipper method 1 and the cart bar. */
-function jns_free_shipping_threshold() { return 100.0; }
+function jns_free_shipping_threshold() {
+    $v = function_exists('jns_tpl_setting')
+        ? (float)jns_tpl_setting('JNS_TPL_FREE_SHIPPING_THRESHOLD', '100') : 100.0;
+    return $v > 0 ? $v : 100.0;
+}
 
 /**
  * Shipping field values that count toward free shipping: Advanced Shipper
@@ -58,7 +62,7 @@ function jns_free_shipping_eligible_values() {
     if (empty($db)) return $values;
     $table = defined('TABLE_ADVANCED_SHIPPER_METHOD_CUSTOM_PRODUCT_FIELD_VALUES')
         ? TABLE_ADVANCED_SHIPPER_METHOD_CUSTOM_PRODUCT_FIELD_VALUES
-        : 'advshipper_method_custom_product_field_values';
+        : (defined('DB_PREFIX') ? DB_PREFIX : '') . 'advshipper_method_custom_product_field_values';
     if ($db->Execute("SHOW TABLES LIKE '" . $table . "'")->RecordCount() > 0) {
         $r = $db->Execute("SELECT field_value FROM " . $table . " WHERE method = 1");
         while (!$r->EOF) {
@@ -248,7 +252,8 @@ function jns_free_shipping_message_html($row_or_id, $calc_mode = null) {
     $free = $state['kind'] === 'free';
     $text = $free
         ? 'This product qualifies for FREE shipping!'
-        : 'Spend $100 or more and this product qualifies for free shipping!';
+        : 'Spend $' . rtrim(rtrim(number_format(jns_free_shipping_threshold(), 2), '0'), '.')
+          . ' or more and this product qualifies for free shipping!';
     $icon = '<svg class="jns-free-shipping-icon" width="18" height="18" viewBox="0 0 24 24"'
         . ' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"'
         . ' stroke-linejoin="round" aria-hidden="true" focusable="false">'

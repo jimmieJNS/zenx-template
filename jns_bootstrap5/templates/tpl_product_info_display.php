@@ -53,9 +53,10 @@ $jns_images = jns_gallery_images($jns_p['products_image'] ?? '', 20, $jns_pid);
 // Product videos: legacy YouTube rows plus uploaded MP4/WebM and Vimeo.
 // Every enabled video gets its own gallery slide, in admin sort order.
 $jns_videos = [];
-if ($db->Execute("SHOW TABLES LIKE 'products_videos'")->RecordCount() > 0) {
+$jns_videos_table = jns_resolved_table('products_videos');
+if ($jns_videos_table !== '') {
     $jns_video_columns = [];
-    $r = $db->Execute("SHOW COLUMNS FROM products_videos");
+    $r = $db->Execute("SHOW COLUMNS FROM " . $jns_videos_table);
     while (!$r->EOF) { $jns_video_columns[$r->fields['Field']] = true; $r->MoveNext(); }
     $jns_video_select = "id, youtube_id";
     foreach (['video_type', 'video_url', 'title', 'poster_image', 'sort_order', 'status', 'mime_type'] as $jns_col) {
@@ -63,7 +64,7 @@ if ($db->Execute("SHOW TABLES LIKE 'products_videos'")->RecordCount() > 0) {
     }
     $jns_video_where = isset($jns_video_columns['status']) ? " AND status = 1" : "";
     $jns_video_order = isset($jns_video_columns['sort_order']) ? "sort_order, id" : "id";
-    $r = $db->Execute("SELECT $jns_video_select FROM products_videos WHERE products_id = $jns_pid$jns_video_where ORDER BY $jns_video_order");
+    $r = $db->Execute("SELECT $jns_video_select FROM " . $jns_videos_table . " WHERE products_id = $jns_pid$jns_video_where ORDER BY $jns_video_order");
     while (!$r->EOF) {
         $row = $r->fields;
         $type = trim((string)($row['video_type'] ?? '')) ?: 'youtube';
@@ -110,8 +111,9 @@ $jns_thumb_position = $jns_image_style === 'elevate-vertical' ? 'left'
 // Flooring only, with pad/molding/adhesive suppression.
 $jns_swatches = [];
 $jns_accessories = [];
-if ($db->Execute("SHOW TABLES LIKE 'products_xsell'")->RecordCount() > 0) {
-    $r = $db->Execute("SELECT xsell_id FROM products_xsell WHERE products_id = $jns_pid ORDER BY sort_order, xsell_id LIMIT 60");
+$jns_xsell_table = jns_resolved_table('products_xsell');
+if ($jns_xsell_table !== '') {
+    $r = $db->Execute("SELECT xsell_id FROM " . $jns_xsell_table . " WHERE products_id = $jns_pid ORDER BY sort_order, xsell_id LIMIT 60");
     $ids = [];
     while (!$r->EOF) { $ids[] = (int)$r->fields['xsell_id']; $r->MoveNext(); }
     $ids = array_values(array_diff(array_unique($ids), [$jns_pid]));
@@ -188,10 +190,11 @@ if ($jns_reviews) {
 // (file_1..4 themselves stay in Product Resources, not duplicated).
 $jns_pdfs = [];
 $jns_more_info = [];
-if ($db->Execute("SHOW TABLES LIKE 'product_extra_fields'")->RecordCount() > 0) {
+$jns_pef_table = jns_resolved_table('product_extra_fields');
+if ($jns_pef_table !== '') {
     $r = $db->Execute("SELECT extra_field, text_1, text_2, text_3, text_4,
             file_1, file_2, file_3, file_4, file_1_title, file_2_title, file_3_title, file_4_title
-        FROM product_extra_fields WHERE products_id = $jns_pid LIMIT 1");
+        FROM " . $jns_pef_table . " WHERE products_id = $jns_pid LIMIT 1");
     if (!$r->EOF) {
         // extra_field also holds calculator JSON ({"calc":...}) — that is
         // machine data for the calculators, never customer copy.
@@ -216,9 +219,10 @@ if ($db->Execute("SHOW TABLES LIKE 'product_extra_fields'")->RecordCount() > 0) 
         }
     }
 }
-if ($db->Execute("SHOW TABLES LIKE 'jns_product_documents'")->RecordCount() > 0) {
+$jns_docs_table = jns_resolved_table('jns_product_documents');
+if ($jns_docs_table !== '') {
     $r = $db->Execute("SELECT title, file_path, original_filename, file_size, sort_order
-        FROM jns_product_documents WHERE products_id = $jns_pid AND status = 1 ORDER BY sort_order, id");
+        FROM " . $jns_docs_table . " WHERE products_id = $jns_pid AND status = 1 ORDER BY sort_order, id");
     while (!$r->EOF) {
         $path = ltrim((string)$r->fields['file_path'], '/');
         if (preg_match('#^product_documents/\d+/[A-Za-z0-9._-]+\.pdf$#i', $path) && is_file(DIR_FS_CATALOG . $path)) {
@@ -251,8 +255,9 @@ if (!$r->EOF) {
     }
     if ($jns_dims) $jns_specs[] = ['Dimensions', implode(' × ', $jns_dims)];
 }
-if ($db->Execute("SHOW TABLES LIKE 'jns_product_specifications'")->RecordCount() > 0) {
-    $r = $db->Execute("SELECT spec_name, spec_value FROM jns_product_specifications
+$jns_specs_table = jns_resolved_table('jns_product_specifications');
+if ($jns_specs_table !== '') {
+    $r = $db->Execute("SELECT spec_name, spec_value FROM " . $jns_specs_table . "
         WHERE products_id = $jns_pid ORDER BY sort_order, id");
     while (!$r->EOF) {
         $jns_specs[] = [$r->fields['spec_name'], $r->fields['spec_value']];

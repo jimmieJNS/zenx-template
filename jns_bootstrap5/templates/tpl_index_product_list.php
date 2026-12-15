@@ -6,7 +6,7 @@ require_once $template->get_template_dir('jns_helpers.php', DIR_WS_TEMPLATE, $cu
 
 $jns_cat_id = (int)($current_category_id ?? 0);
 $jns_mfr_id = (int)($_GET['manufacturers_id'] ?? 0);
-$jns_is_flooring = $jns_cat_id > 0 && jns_in_tree($jns_cat_id, 9);
+$jns_is_flooring = $jns_cat_id > 0 && jns_in_named_tree($jns_cat_id, ['Flooring']);
 $jns_color = $_GET['jns_color'] ?? '';
 if (!isset(jns_color_families()[$jns_color]) || !jns_has_table('jns_product_color_family')) $jns_color = '';
 $jns_brand = (int)($_GET['jns_brand'] ?? 0);
@@ -56,7 +56,7 @@ $jns_base_where = implode(' AND ', $jns_where);
 $jns_color_counts = [];
 if ($jns_is_flooring && jns_has_table('jns_product_color_family')) {
     $r = $db->Execute("SELECT cf.color_family, COUNT(*) AS n FROM " . TABLE_PRODUCTS . " p $jns_join
-        JOIN jns_product_color_family cf ON cf.products_id = p.products_id
+        JOIN " . jns_resolved_table('jns_product_color_family') . " cf ON cf.products_id = p.products_id
         WHERE $jns_base_where GROUP BY cf.color_family");
     while (!$r->EOF) { $jns_color_counts[$r->fields['color_family']] = (int)$r->fields['n']; $r->MoveNext(); }
 }
@@ -70,7 +70,7 @@ if ($jns_cat_id > 0 && $jns_mfr_id === 0) {
 }
 
 if ($jns_color !== '' && jns_has_table('jns_product_color_family')) {
-    $jns_join .= " JOIN jns_product_color_family cf2 ON cf2.products_id = p.products_id AND cf2.color_family = '" . zen_db_input($jns_color) . "'";
+    $jns_join .= " JOIN " . jns_resolved_table('jns_product_color_family') . " cf2 ON cf2.products_id = p.products_id AND cf2.color_family = '" . zen_db_input($jns_color) . "'";
 }
 $jns_order = [
     'name' => 'pd.products_name ASC', 'price_asc' => 'p.products_price ASC, pd.products_name ASC',

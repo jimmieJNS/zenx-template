@@ -30,7 +30,7 @@ function jns_sale_countdown_data() {
             $best = [$ts, 'Specials end soon', zen_href_link(FILENAME_SPECIALS)];
         }
     }
-    // Active coupons expiring soon (long-running WELCOME5 stays hidden).
+    // Active coupons expiring soon.
     if (defined('TABLE_COUPONS')) {
         $r = $db->Execute("SELECT coupon_code, coupon_type, coupon_amount, coupon_expire_date
             FROM " . TABLE_COUPONS . "
@@ -109,33 +109,41 @@ function jns_product_sale_countdown_html($products_id) {
         . '</div></section>';
 }
 
-/** Shop by room: curated rooms mapped to real categories. */
+/** Shop by category: the store's own top-level categories (up to 6). */
 function jns_shop_by_room_html() {
     global $db;
     if (!jns_tpl_enabled('JNS_TPL_SHOP_ROOM_ENABLED', true)) return '';
-    $rooms = [
-        ['Kitchen', 'Cabinets, countertops & sinks', 5748],
-        ['Bathroom', 'Vanities, tubs & faucets', 3592],
-        ['Living Room', 'Flooring for the main space', 9],
-        ['Bedroom', 'Carpet & soft flooring', 12],
-        ['Garage', 'Epoxy floors & coatings', 3647],
-        ['Patio & Outdoor', 'Indoor-outdoor carpet', 9200],
-    ];
+    $rooms = [];
+    if (!empty($db) && defined('TABLE_CATEGORIES') && defined('TABLE_CATEGORIES_DESCRIPTION')) {
+        $r = $db->Execute("SELECT c.categories_id, c.categories_image, cd.categories_name
+            FROM " . TABLE_CATEGORIES . " c
+            LEFT JOIN " . TABLE_CATEGORIES_DESCRIPTION . " cd
+              ON cd.categories_id = c.categories_id AND cd.language_id = " . (int)($_SESSION['languages_id'] ?? 1) . "
+            WHERE c.parent_id = 0 AND c.categories_status = 1
+            ORDER BY c.sort_order, cd.categories_name, c.categories_id LIMIT 6");
+        while (!$r->EOF) {
+            $label = trim((string)($r->fields['categories_name'] ?? ''));
+            if ($label !== '') {
+                $rooms[] = [$label, '', (int)$r->fields['categories_id'],
+                            (string)($r->fields['categories_image'] ?? '')];
+            }
+            $r->MoveNext();
+        }
+    }
+    if (!$rooms) return '';
     $heading = trim(jns_tpl_setting('JNS_TPL_SHOP_ROOM_HEADING', 'Shop by Category'));
     $html = '<section aria-labelledby="jnsShopRoom" class="mb-5">'
         . '<h2 id="jnsShopRoom" class="h3 fw-bold mb-3">' . jns_e($heading !== '' ? $heading : 'Shop by Category') . '</h2>'
         . '<div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3">';
-    foreach ($rooms as [$label, $sub, $cid]) {
-        $r = $db->Execute("SELECT categories_image FROM " . TABLE_CATEGORIES .
-            " WHERE categories_id = " . (int)$cid . " AND categories_status = 1 LIMIT 1");
-        if ($r->EOF) continue;
-        $img = !empty($r->fields['categories_image']) ? DIR_WS_IMAGES . $r->fields['categories_image'] : '';
+    foreach ($rooms as [$label, $sub, $cid, $image]) {
+        $img = $image !== '' ? DIR_WS_IMAGES . $image : '';
         $html .= '<div class="col"><a class="jns-tile d-block text-decoration-none text-dark" href="'
             . jns_e(jns_category_url($cid)) . '"><span class="jns-tile-img">'
             . ($img !== '' ? '<img src="' . jns_e($img) . '" alt="" loading="lazy">'
                            : '<span class="jns-tile-fallback" aria-hidden="true">' . jns_e(substr($label, 0, 1)) . '</span>')
             . '</span><span class="d-block p-3"><span class="fw-semibold d-block">' . jns_e($label)
-            . '</span><span class="small text-muted">' . jns_e($sub) . '</span></span></a></div>';
+            . '</span>' . ($sub !== '' ? '<span class="small text-muted">' . jns_e($sub) . '</span>' : '')
+            . '</span></a></div>';
     }
     return $html . '</div></section>';
 }

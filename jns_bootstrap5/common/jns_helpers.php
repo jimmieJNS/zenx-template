@@ -67,6 +67,30 @@ function jns_category_chain_names($cat_id) {
     while (!$r->EOF) { $names[] = strtolower($r->fields['categories_name']); $r->MoveNext(); }
     return $names;
 }
+/** Category id by exact name (case-insensitive), 0 when absent. Cached. */
+function jns_category_id_by_name($name) {
+    static $cache = [];
+    $key = strtolower(trim((string)$name));
+    if (isset($cache[$key])) return $cache[$key];
+    global $db;
+    $id = 0;
+    if (!empty($db) && defined('TABLE_CATEGORIES_DESCRIPTION')) {
+        $r = $db->Execute("SELECT categories_id FROM " . TABLE_CATEGORIES_DESCRIPTION
+            . " WHERE LOWER(categories_name) = '" . zen_db_input($key) . "'"
+            . " AND language_id = " . (int)($_SESSION['languages_id'] ?? 1)
+            . " ORDER BY categories_id ASC LIMIT 1");
+        if (!$r->EOF) $id = (int)$r->fields['categories_id'];
+    }
+    return $cache[$key] = $id;
+}
+/** True when $cat_id is in the tree of a category with one of $names. */
+function jns_in_named_tree($cat_id, array $names) {
+    foreach ($names as $name) {
+        $root = jns_category_id_by_name($name);
+        if ($root > 0 && jns_in_tree($cat_id, $root)) return true;
+    }
+    return false;
+}
 /**
  * Color-option swatches: optional category module.
  * Suppressed for carpet pad/underlayment (285), moldings, adhesives,
@@ -74,9 +98,11 @@ function jns_category_chain_names($cat_id) {
  */
 function jns_swatches_allowed($master_cat_id, $product_name = '') {
     $master_cat_id = (int)$master_cat_id;
-    if (!jns_in_tree($master_cat_id, 9)) return false;          // Flooring tree only
-    if (jns_in_tree($master_cat_id, 285)) return false;         // Carpet Pad & Underlayment
-    if (jns_in_tree($master_cat_id, 4402)) return false;        // Flooring Moldings root if present
+    // Flooring tree only, resolved by category name so no store-specific
+    // category ids are assumed. With no "Flooring" category the
+    // suppression rules below still apply.
+    if (jns_category_id_by_name('Flooring') > 0
+        && !jns_in_named_tree($master_cat_id, ['Flooring'])) return false;
     foreach (jns_category_chain_names($master_cat_id) as $n) {
         if (preg_match('/molding|underlayment|adhesive|moisture|\bpad\b|trim|coping/', $n)) return false;
     }
@@ -85,9 +111,10 @@ function jns_swatches_allowed($master_cat_id, $product_name = '') {
 }
 /** Unit label from category ancestry: carpet/sheet = sq yd, plank/laminate/hardwood/tile = sq ft. */
 function jns_unit_label($master_cat_id) {
-    if (jns_in_tree($master_cat_id, 285)) return '';            // pad rolls priced per roll
-    if (jns_in_tree($master_cat_id, 12) || jns_in_tree($master_cat_id, 15) || jns_in_tree($master_cat_id, 18)) return '/sq yd';
-    if (jns_in_tree($master_cat_id, 13) || jns_in_tree($master_cat_id, 14) || jns_in_tree($master_cat_id, 16) || jns_in_tree($master_cat_id, 17)) return '/sq ft';
+    $chain = implode(' ', jns_category_chain_names($master_cat_id));
+    if (preg_match('/underlayment|\bpad\b/', $chain)) return ''; // pad rolls priced per roll
+    if (preg_match('/carpet|sheet vinyl|sheet flooring/', $chain)) return '/sq yd';
+    if (preg_match('/plank|laminate|hardwood|vinyl tile|\blvt\b|\blvp\b/', $chain)) return '/sq ft';
     return '';
 }
 function jns_is_cfp($row) {
@@ -100,17 +127,24 @@ function jns_is_cfp($row) {
  * Zen Cart store those do not exist, and selecting them directly would
  * fatal the page. Callers check first and degrade gracefully instead.
  */
-function jns_has_table($table) {
+/** Actual companion-table name honouring DB_PREFIX, '' when absent. */
+function jns_resolved_table($table) {
     static $cache = [];
     if (array_key_exists($table, $cache)) return $cache[$table];
     global $db;
-    $exists = false;
+    $found = '';
     if (!empty($db)) {
-        $r = $db->Execute("SHOW TABLES LIKE '" . zen_db_input($table) . "'");
-        $exists = !$r->EOF;
+        $prefix = defined('DB_PREFIX') ? (string)DB_PREFIX : '';
+        foreach (array_unique([$prefix . $table, $table]) as $candidate) {
+            $like = str_replace(['\\', '_', '%'], ['\\\\', '\\_', '\\%'], $candidate);
+            $r = $db->Execute("SHOW TABLES LIKE '" . zen_db_input($like) . "'");
+            if (!$r->EOF) { $found = $candidate; break; }
+        }
     }
-    $cache[$table] = $exists;
-    return $exists;
+    return $cache[$table] = $found;
+}
+function jns_has_table($table) {
+    return jns_resolved_table($table) !== '';
 }
 function jns_has_column($table, $column) {
     static $cache = [];
@@ -233,13 +267,10 @@ function jns_db_additional_images($products_id, $max = 20) {
     global $db;
     $products_id = (int)$products_id;
     if ($products_id <= 0 || !isset($db)) return [];
-    static $table_exists = null;
-    if ($table_exists === null) {
-        $table_exists = $db->Execute("SHOW TABLES LIKE 'products_additional_images'")->RecordCount() > 0;
-    }
-    if (!$table_exists) return [];
+    $jns_ai_table = jns_resolved_table('products_additional_images');
+    if ($jns_ai_table === '') return [];
     $out = [];
-    $r = $db->Execute("SELECT additional_image FROM products_additional_images
+    $r = $db->Execute("SELECT additional_image FROM " . $jns_ai_table . "
                        WHERE products_id = " . $products_id . "
                        ORDER BY sort_order, id LIMIT " . max(1, (int)$max));
     while (!$r->EOF) {
@@ -372,26 +403,18 @@ function jns_nav_items() {
             $items[] = [$label !== '' ? $label : 'Category #' . $id, $id];
             $r->MoveNext();
         }
+        // A nested "Replacement Parts" category, when the store has one,
+        // also gets a top-level Parts link (resolved by name, not id).
+        $parts_id = jns_category_id_by_name('Replacement Parts');
         $ids = array_map(function ($item) { return (int)$item[1]; }, $items);
-        if (!in_array(220, $ids, true)) {
-            $r = $db->Execute("SELECT c.categories_id, cd.categories_name
-                FROM " . TABLE_CATEGORIES . " c
-                LEFT JOIN " . TABLE_CATEGORIES_DESCRIPTION . " cd
-                  ON cd.categories_id = c.categories_id AND cd.language_id = " . $language_id . "
-                WHERE c.categories_id = 220 AND c.categories_status = 1
-                LIMIT 1");
-            if (!$r->EOF && stripos((string)($r->fields['categories_name'] ?? ''), 'Replacement Parts') !== false) {
-                $items[] = ['Parts', 220];
-            }
+        if ($parts_id > 0 && !in_array($parts_id, $ids, true)) {
+            $r = $db->Execute("SELECT categories_id FROM " . TABLE_CATEGORIES
+                . " WHERE categories_id = " . $parts_id . " AND categories_status = 1 LIMIT 1");
+            if (!$r->EOF) $items[] = ['Parts', $parts_id];
         }
     }
-    if (!$items) {
-        $items = [
-            ['Flooring', 9], ['Cabinets', 5748], ['Cabinet Hardware', 1212],
-            ['Countertops', 1255], ['Fixtures', 3422], ['Installation Materials', 3658],
-            ['Epoxy', 3647], ['Parts', 220],
-        ];
-    }
+    // No fallback category list: a store with no top-level categories
+    // simply shows the Brands link below rather than another store's ids.
     $items[] = ['Brands', 0];
     return $items;
 }
@@ -1065,8 +1088,9 @@ function jns_calculator_mode($row) {
     }
     if ($setting !== 'flooring') return 0;
     if (!jns_swatches_allowed($master, $row['products_name'] ?? '')) return 0;
-    if (jns_in_tree($master, 12)) return 1;
-    if (jns_in_tree($master, 18)) return 6;
+    $chain = implode(' ', jns_category_chain_names($master));
+    if (preg_match('/carpet/', $chain)) return 1;
+    if (preg_match('/sheet vinyl|sheet flooring/', $chain)) return 6;
     return jns_calculator_coverage($row) > 1 ? 2 : 0;
 }
 /**
@@ -1107,11 +1131,8 @@ function jns_roomvo_html($row) {
     if (!jns_tpl_enabled('JNS_TPL_ROOMVO_ENABLED', false)) return '';
     $master = (int)($row['master_categories_id'] ?? 0);
     if (!jns_swatches_allowed($master, $row['products_name'] ?? '')) return '';
-    $flooring_roots = [12, 15, 13, 14, 16, 18, 47, 9258, 49]; // carpet, carpet tile, LVP, laminate, hardwood, sheet, VCT, rubber, turf
-    $is_flooring = false;
-    foreach ($flooring_roots as $root) {
-        if (jns_in_tree($master, $root)) { $is_flooring = true; break; }
-    }
+    $is_flooring = jns_in_named_tree($master, ['Flooring', 'Carpet', 'Carpet Tile',
+        'Vinyl Plank', 'Laminate', 'Hardwood', 'Sheet Vinyl', 'VCT', 'Rubber', 'Turf']);
     if (!$is_flooring) {
         // Fall back to live's gate: category calculator mode 1/2/6.
         global $db;
@@ -1250,7 +1271,7 @@ function jns_google_reviews_url() {
         && in_array($host, ['www.google.com', 'google.com', 'maps.google.com'], true)) return $url;
     $place_id = trim(jns_tpl_setting('JNS_TPL_GREVIEWS_PLACE_ID', ''));
     return $place_id !== ''
-        ? 'https://www.google.com/maps/search/?api=1&query=JNS+Flooring+and+Supplies&query_place_id=' . urlencode($place_id)
+        ? 'https://www.google.com/maps/search/?api=1&query=' . urlencode(jns_store_name()) . '&query_place_id=' . urlencode($place_id)
         : '';
 }
 function jns_google_stars_html($rating) {
@@ -1543,8 +1564,9 @@ function jns_page_loader_html() {
 /** Per-product coverage override (live product_extra_fields JSON calc object). */
 function jns_calculator_override($products_id) {
     global $db;
-    if ($db->Execute("SHOW TABLES LIKE 'product_extra_fields'")->RecordCount() === 0) return null;
-    $r = $db->Execute("SELECT extra_field FROM product_extra_fields WHERE products_id = " . (int)$products_id . " LIMIT 1");
+    $jns_pef_table = jns_resolved_table('product_extra_fields');
+    if ($jns_pef_table === '') return null;
+    $r = $db->Execute("SELECT extra_field FROM " . $jns_pef_table . " WHERE products_id = " . (int)$products_id . " LIMIT 1");
     if ($r->EOF || empty($r->fields['extra_field'])) return null;
     $data = json_decode($r->fields['extra_field'], true);
     return (is_array($data) && isset($data['calc']) && is_array($data['calc'])) ? $data['calc'] : null;

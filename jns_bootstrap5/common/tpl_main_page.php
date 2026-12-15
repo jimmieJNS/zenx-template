@@ -27,8 +27,7 @@ if (!$jns_is_pos) require $template->get_template_dir('tpl_header.php', DIR_WS_T
   <?php
   // Contact map below the breadcrumb, everything else underneath: both the
   // contact_us form page and the Ceon /contact EZ-Page (pages_id 17).
-  $jns_is_contact_page = (($_GET['main_page'] ?? '') === 'contact_us')
-      || ((($_GET['main_page'] ?? '') === 'page') && (int)($_GET['id'] ?? 0) === 17);
+  $jns_is_contact_page = (($_GET['main_page'] ?? '') === 'contact_us');
   if ($jns_is_contact_page && jns_tpl_enabled('JNS_TPL_MAP_ON_CONTACT', true)) {
       $jns_map_html = jns_tpl_map_html();
       if ($jns_map_html !== '') {
@@ -63,11 +62,12 @@ if (!$jns_is_pos && jns_tpl_enabled('JNS_TPL_POPUP_CART', false)) { ?>
     <aside id="jnsCartPopupAccessories" class="jns-cart-accessories d-none" aria-label="You may also need"></aside>
     <div class="jns-cart-main d-flex flex-column">
     <div id="jnsFreeShippingBanner" class="jns-free-shipping" role="status">
-      <div id="jnsFreeShippingText" class="jns-free-shipping-text">FREE shipping on eligible orders over $100</div>
+      <?php $jns_fs_threshold = rtrim(rtrim(number_format((float)jns_tpl_setting('JNS_TPL_FREE_SHIPPING_THRESHOLD', '100'), 2), '0'), '.'); ?>
+      <div id="jnsFreeShippingText" class="jns-free-shipping-text">FREE shipping on eligible orders over $<?= jns_e($jns_fs_threshold) ?></div>
       <div class="progress jns-free-shipping-progress" role="progressbar" aria-label="Progress toward free shipping" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="jnsFreeShippingBarWrap">
         <div id="jnsFreeShippingBar" class="progress-bar" style="width:0%"></div>
       </div>
-      <p class="small text-muted mb-0 mt-2">FREE shipping is for eligible tools &amp; supplies over $100. Flooring, cabinets and other large items don&rsquo;t count toward the $100 &mdash; their shipping is calculated at checkout.</p>
+      <p class="small text-muted mb-0 mt-2">FREE shipping applies to eligible items on orders over $<?= jns_e($jns_fs_threshold) ?>. Items that do not count toward the threshold have their shipping calculated at checkout.</p>
     </div>
     <div id="jnsCartPopupMessage" class="alert alert-success d-none" role="status"></div>
     <div id="jnsCartPopupItems" class="flex-grow-1"></div>

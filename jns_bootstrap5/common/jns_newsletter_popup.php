@@ -1,6 +1,7 @@
 <?php
 /** Homepage newsletter pop-up (Dec 10 2026).
- * Uses the same own signup endpoint/list/WELCOME5 as the footer form.
+ * Uses the same own signup endpoint/list as the footer form.
+ * The welcome coupon code is never shown here - it is emailed only.
  * Settings: Tools > zenX Template Settings > Newsletter.
  */
 if (!defined('IS_ADMIN_FLAG')) { die('Illegal Access'); }
@@ -24,10 +25,12 @@ function jns_newsletter_popup_is_subscriber(): bool
 
     $email = strtolower(trim((string)($customer->fields['customers_email_address'] ?? '')));
     if ($email === '') return false;
-    $table = $db->Execute("SHOW TABLES LIKE 'jns_newsletter_signups'");
+    $signups_table = (defined('DB_PREFIX') ? DB_PREFIX : '') . 'jns_newsletter_signups';
+    $like = str_replace(['\\', '_', '%'], ['\\\\', '\\_', '\\%'], $signups_table);
+    $table = $db->Execute("SHOW TABLES LIKE '" . zen_db_input($like) . "'");
     if ($table->EOF) return false;
     $signup = $db->Execute(
-        "SELECT id FROM jns_newsletter_signups WHERE email = '" . zen_db_input($email)
+        "SELECT id FROM " . $signups_table . " WHERE email = '" . zen_db_input($email)
         . "' AND status = 'subscribed' LIMIT 1"
     );
     return !$signup->EOF;
@@ -48,7 +51,7 @@ function jns_newsletter_popup_html(): string
     if ($headline === '') $headline = 'Join our list and get 5% off';
     $text = trim(jns_tpl_setting(
         'JNS_TPL_NEWSLETTER_POPUP_TEXT',
-        'Get specials and new products by email. New subscribers get 5% off with code WELCOME5.'
+        'Get specials and new products by email. New subscribers get 5% off - your code is sent by email.'
     ));
     $button = trim(jns_tpl_setting('JNS_TPL_NEWSLETTER_POPUP_BUTTON', 'Get My 5% Off'));
     if ($button === '') $button = 'Get My 5% Off';

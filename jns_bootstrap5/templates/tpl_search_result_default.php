@@ -56,7 +56,7 @@ if ($jns_keyword !== '') {
     if (jns_has_table('jns_product_color_family')) {
         $r = $db->Execute("SELECT cf.color_family, COUNT(*) AS n FROM " . TABLE_PRODUCTS . " p
             JOIN " . TABLE_PRODUCTS_DESCRIPTION . " pd ON pd.products_id = p.products_id AND pd.language_id = $lang
-            JOIN jns_product_color_family cf ON cf.products_id = p.products_id
+            JOIN " . jns_resolved_table('jns_product_color_family') . " cf ON cf.products_id = p.products_id
             WHERE $facet_where GROUP BY cf.color_family");
         while (!$r->EOF) { $jns_color_counts[$r->fields['color_family']] = (int)$r->fields['n']; $r->MoveNext(); }
     }
@@ -77,7 +77,7 @@ if ($jns_keyword !== '') {
     $where = $keyword_where . ($extra_where ? ' AND ' . implode(' AND ', $extra_where) : '');
     $join = '';
     if ($jns_color !== '' && jns_has_table('jns_product_color_family')) {
-        $join = " JOIN jns_product_color_family cf2 ON cf2.products_id = p.products_id AND cf2.color_family = '" . zen_db_input($jns_color) . "'";
+        $join = " JOIN " . jns_resolved_table('jns_product_color_family') . " cf2 ON cf2.products_id = p.products_id AND cf2.color_family = '" . zen_db_input($jns_color) . "'";
     }
     $order = [
         'name' => 'pd.products_name ASC', 'price_asc' => 'p.products_price ASC, pd.products_name ASC',

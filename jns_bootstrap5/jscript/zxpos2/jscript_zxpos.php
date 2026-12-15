@@ -7,7 +7,10 @@
 <script src="includes/templates/jns_bootstrap5/jscript/zxpos2/jquery.scannerdetection.js" type="text/javascript"></script>
 <script src="includes/templates/jns_bootstrap5/jscript/zxpos2/jquery.heartbeat.js" type="text/javascript"></script>
 
-<script src="https://kit.fontawesome.com/82846d00fd.js" crossorigin="anonymous"></script>
+<?php $jns_fa_kit = defined('JNS_TPL_FONTAWESOME_KIT_ID') ? trim((string)JNS_TPL_FONTAWESOME_KIT_ID) : '';
+if (preg_match('/^[A-Za-z0-9]+$/', $jns_fa_kit)) { ?>
+<script src="https://kit.fontawesome.com/<?= htmlspecialchars($jns_fa_kit, ENT_QUOTES, 'UTF-8') ?>.js" crossorigin="anonymous"></script>
+<?php } ?>
 
 <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css"
       integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">

@@ -6,7 +6,6 @@ require_once $template->get_template_dir('jns_helpers.php', DIR_WS_TEMPLATE, $cu
 $r = $db->Execute("SELECT m.manufacturers_id, m.manufacturers_name, m.manufacturers_image, m.featured, COUNT(p.products_id) AS n
     FROM " . TABLE_MANUFACTURERS . " m
     LEFT JOIN " . TABLE_PRODUCTS . " p ON p.manufacturers_id = m.manufacturers_id AND p.products_status = 1
-    WHERE m.manufacturers_id NOT IN (116, 89) -- JNS hidden: Ribadao, W.F. Taylor
     GROUP BY m.manufacturers_id, m.manufacturers_name, m.manufacturers_image, m.featured
     HAVING n > 0 ORDER BY m.featured DESC, m.manufacturers_name");
 $jns_featured_brands = [];

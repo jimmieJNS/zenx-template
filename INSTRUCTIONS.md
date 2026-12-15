@@ -27,6 +27,16 @@ What you get in this package:
 5. If you installed the **zenX Template Settings** plugin, go to **Tools > zenX Template Settings** to set your logo, favicon, colours, fonts, labels, and feature toggles. Without that plugin, the template uses its defaults: no uploaded logo (your store name shows as text), navy `#17365d` accents, and the optional features listed below in their default state.
 6. Check the storefront: homepage, a category page, a product page, cart, checkout, login, and My Account. Check on a phone as well as a desktop.
 
+## Upgrade
+
+Back up files and database first. Copy the new `jns_bootstrap5/` folder
+over `includes/templates/jns_bootstrap5/` and the new language files
+over `includes/languages/english/` (keeping structure), then re-check
+homepage, category, product, cart, checkout, login and My Account. Your
+settings are not in these files - they live in the zenX Template
+Settings plugin's `JNS_TPL_*` configuration and survive the upgrade.
+There is no Plugin Manager upgrade step for a template.
+
 ## How to use it
 
 - **Logo and favicon:** upload them in **Tools > zenX Template Settings > Logo** (needs the Template Settings plugin). Logo files must be named `jns-logo-<name>.png` (or .jpg/.svg/.webp) and live in the template's `images/` folder; favicons must be named `jns-favicon-<name>.ico/.png/.svg`. Without an uploaded logo, the header and footer show your store name as text.
@@ -66,12 +76,20 @@ The template was built on a store that has several optional data sources, and it
 
 ## Uninstall
 
-In **Tools > Template Selection**, pick another template, then delete the `includes/templates/jns_bootstrap5/` folder and the `includes/languages/english/jns_bootstrap5/` and `html_includes/jns_bootstrap5/` folders. The template stores nothing in the database itself (settings live in the Template Settings plugin, if installed — uninstall that plugin separately if you remove it).
+In **Tools > Template Selection**, pick another template, then delete
+the `includes/templates/jns_bootstrap5/` folder and the
+`includes/languages/english/jns_bootstrap5/`,
+`html_includes/jns_bootstrap5/` and
+`modules/order_total/jns_bootstrap5/` folders. The template creates no
+database tables and no configuration of its own, so there is no
+database purge; settings live in the Template Settings plugin, if
+installed — uninstall that plugin separately if you remove it. Delete
+`cache/jns_google_reviews.json` if present (cached Google reviews).
 
 ## Notes and conflicts
 
 - The template overrides many core template files; if you have another template or plugin that also overrides the same files, the last one installed wins for that file. Install zenX on a test copy first and compare the pages that matter to you.
-- Bootstrap, Swiper, and GLightbox JavaScript and CSS are vendored inside the template folder — no CDN is used, so the template works without external requests (except optional Google services you enable: Reviews, Maps, reCAPTCHA).
+- Bootstrap, Swiper, and GLightbox JavaScript and CSS are vendored inside the template folder — no CDN is used for the storefront. External services are all optional and off/blank by default: Google Fonts (only when a Google font is chosen), Google Analytics 4 (only with a Measurement ID), Google Places reviews and Google Customer Reviews (only with Place/merchant IDs), Google Maps embed (only with your embed URL), Roomvo (off by default), YouTube/Vimeo embeds for product videos you add, and, only when ZX POS is installed, Bootstrap/jQuery-confirm CDN files plus a FontAwesome kit if `JNS_TPL_FONTAWESOME_KIT_ID` is set. The free-shipping threshold text uses the `JNS_TPL_FREE_SHIPPING_THRESHOLD` setting (default 100); match it to your shipping module.
 - The template does not change your catalog, customers, orders, or prices. Switching templates is reversible.
 
 ---
