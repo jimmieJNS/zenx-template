@@ -1,0 +1,1046 @@
+/* zenX custom styles — loaded after style_bootstrap.css (Bootstrap 5.3.9) */
+:root{
+  --zenx-navy:#17365d; --zenx-navy-dark:#0f2745; --zenx-blue:#1f6fb2; --zenx-accent:#e8871e;
+  --zenx-warm:#f7f3ec; --zenx-border:#e3ddd2; --bs-primary:#1f6fb2; --bs-link-color:#1f6fb2;
+  --bs-body-font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+body{background:#fff;color:#212529}
+a{color:var(--zenx-blue)}
+.btn-primary{background-color:var(--zenx-blue);border-color:var(--zenx-blue)}
+.btn-primary:hover,.btn-primary:focus{background-color:var(--zenx-navy);border-color:var(--zenx-navy)}
+.zenx-topbar{background:var(--zenx-navy);color:#fff;font-weight:600}
+/* Second top utility banner: welcome messages left, Resources / Customer
+   Services dropdowns right . */
+.zenx-utility-bar{background:var(--zenx-utility-bg,#0f2745);color:var(--zenx-utility-text,#fff);border-bottom:3px solid var(--zenx-accent);font-size:.9rem;position:relative;z-index:1031}
+.zenx-utility-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:2.35rem;padding-top:.3rem;padding-bottom:.3rem}
+.zenx-utility-messages{flex:1 1 auto;min-width:0;font-weight:600;line-height:1.3}
+.zenx-utility-message{display:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zenx-utility-message.is-active{display:block}
+.zenx-utility-links{display:flex;align-items:center;justify-content:flex-end;gap:.35rem 1.1rem;flex:0 0 auto;margin-left:auto}
+.zenx-utility-link{color:var(--zenx-utility-text,#fff);font-weight:600;text-decoration:none;padding:.2rem 0;white-space:nowrap}
+.zenx-utility-link:hover,.zenx-utility-link:focus-visible{color:var(--zenx-utility-text,#fff);text-decoration:underline}
+.zenx-utility-hours{white-space:nowrap;opacity:.92}
+.zenx-utility-dropdown .dropdown-menu{border:1px solid var(--zenx-border);border-radius:var(--zenx-radius,.75rem);box-shadow:0 .75rem 1.75rem rgba(15,39,69,.22);padding:.45rem;min-width:13rem;z-index:1032}
+.zenx-utility-dropdown .dropdown-item{border-radius:.5rem;padding:.45rem .65rem;color:var(--zenx-navy);font-weight:600}
+.zenx-utility-dropdown .dropdown-item:hover,.zenx-utility-dropdown .dropdown-item:focus{background:#eef4fa;color:var(--zenx-blue)}
+@media (min-width:992px){
+  .zenx-utility-dropdown:hover>.dropdown-menu,.zenx-utility-dropdown:focus-within>.dropdown-menu{display:block}
+}
+@media (max-width:767.98px){
+  .zenx-utility-inner{flex-wrap:wrap;justify-content:center;gap:.15rem .8rem;padding-top:.45rem;padding-bottom:.45rem;text-align:center}
+  .zenx-utility-messages{flex:1 1 100%;text-align:center}
+  .zenx-utility-message{white-space:normal}
+  .zenx-utility-links{justify-content:center;margin-left:0;flex-wrap:wrap}
+  .zenx-utility-hours{display:none}
+}
+@media print{.zenx-utility-bar{display:none}}
+.zenx-header{background:#fff}
+.zenx-logo{display:inline-flex;align-items:center;gap:.6rem}
+.zenx-logo-img{display:block;max-width:100%}
+.zenx-logo-mark{background:var(--zenx-navy);color:#fff;font-weight:800;font-size:1.6rem;letter-spacing:.04em;padding:.25rem .6rem;border-radius:.4rem;border-bottom:4px solid var(--zenx-accent)}
+.zenx-logo-text{font-size:1.45rem;font-weight:700;color:var(--zenx-navy);line-height:1.1}
+.zenx-logo-text span{color:var(--zenx-accent)}
+.zenx-nav{background:var(--zenx-mega-menu-bg,#f7f3ec);color:var(--zenx-mega-menu-text,#17365d);border-top:1px solid var(--zenx-border)}
+.zenx-nav .nav-link{color:var(--zenx-mega-menu-text,#17365d);font-weight:600;padding:.8rem .9rem}
+.zenx-nav .nav-link:hover,.zenx-nav .nav-link:focus{color:var(--zenx-blue);background:#fff}
+.zenx-nav .dropdown-menu{border-color:var(--zenx-border);box-shadow:0 .5rem 1rem rgba(0,0,0,.12)}
+.zenx-hero{background:linear-gradient(120deg,var(--zenx-navy-dark),var(--zenx-navy) 55%,var(--zenx-blue));color:#fff;border-radius:1rem;overflow:hidden}
+.zenx-hero h1{font-weight:800}
+.zenx-hero .lead{color:#dbe7f3}
+/* Homepage hero slideshow (Template Settings > Homepage). Static mode
+   renders the original .zenx-hero banner above, unchanged. */
+.zenx-hero--slideshow{position:relative}
+.zenx-hero-slide{min-height:clamp(340px,46vw,520px)}
+.zenx-hero-slide-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.zenx-hero-slide-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,39,69,.92) 0%,rgba(23,54,93,.78) 52%,rgba(31,111,178,.28) 100%)}
+.zenx-hero-slide-copy{position:relative;z-index:1;max-width:780px;min-height:clamp(340px,46vw,520px);display:flex;flex-direction:column;justify-content:center;padding:clamp(1.5rem,4vw,3.5rem)}
+.zenx-hero-slide-copy .lead{max-width:680px}
+.zenx-hero--slideshow .carousel-control-prev,.zenx-hero--slideshow .carousel-control-next{width:3.5rem;z-index:2}
+.zenx-hero--slideshow .carousel-indicators{z-index:2;margin-bottom:.75rem}
+@media (max-width:767.98px){
+  .zenx-hero-slide,.zenx-hero-slide-copy{min-height:430px}
+  .zenx-hero-slide-copy{padding:1.5rem 3rem 3rem 1.5rem}
+  .zenx-hero--slideshow .carousel-control-prev,.zenx-hero--slideshow .carousel-control-next{width:2.5rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .zenx-hero--slideshow .carousel-item{transition:none}
+}
+.zenx-tile{border:1px solid var(--zenx-border);border-radius:.75rem;overflow:hidden;height:100%;background:#fff;transition:box-shadow .15s,transform .15s}
+.zenx-tile:hover{box-shadow:0 .5rem 1.25rem rgba(23,54,93,.16);transform:translateY(-2px)}
+.zenx-tile-img{aspect-ratio:4/3;background:var(--zenx-warm);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.zenx-tile-img img{width:100%;height:100%;object-fit:cover}
+.zenx-tile-fallback{font-size:2rem;font-weight:800;color:var(--zenx-navy);opacity:.35}
+.zenx-card{border-color:var(--zenx-border);border-radius:.75rem;overflow:hidden}
+.zenx-card:hover{box-shadow:0 .5rem 1.25rem rgba(23,54,93,.14)}
+.zenx-card-img{position:relative;aspect-ratio:1/1;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid var(--zenx-border)}
+.zenx-card-img img{max-width:100%;max-height:100%;object-fit:contain;padding:.5rem;transition:opacity .25s ease,transform .35s ease}
+.zenx-card-img-hover{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
+.zenx-card-badge{position:absolute;top:.5rem;left:.5rem;z-index:2}
+.zenx-card-badge--cfp{left:auto;right:.5rem}
+@media (hover:hover) and (pointer:fine){
+  .zenx-card:hover .zenx-card-img-main{transform:scale(1.05)}
+  .zenx-card-img--swap:hover .zenx-card-img-main,.zenx-card-img--swap:focus-visible .zenx-card-img-main{opacity:0}
+  .zenx-card-img--swap:hover .zenx-card-img-hover,.zenx-card-img--swap:focus-visible .zenx-card-img-hover{opacity:1;transform:scale(1.03)}
+}
+.zenx-noimg{color:#8a8171;font-weight:600;background:var(--zenx-warm);width:100%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:1rem}
+.zenx-brand{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--zenx-accent)}
+.zenx-card-title{font-size:.98rem;line-height:1.35}
+.zenx-card-title a{color:#212529;text-decoration:none}
+.zenx-card-title a:hover{color:var(--zenx-blue);text-decoration:underline}
+.zenx-price{font-size:1.15rem;font-weight:800;color:var(--zenx-navy)}
+.zenx-unit{color:#6c757d;font-size:.85rem;margin-left:.15rem}
+.zenx-cfp{font-weight:700;color:var(--zenx-accent)}
+/* Extra clearance below the category nav: the breadcrumb was close enough
+   that moving up to click it crossed a mega-menu link/bridge and opened a
+   panel over the breadcrumb. The padding also enlarges its click target. */
+.zenx-breadcrumb{font-size:.9rem;color:#6c757d;margin-top:1rem;padding:.35rem 0;line-height:1.5}
+.zenx-breadcrumb a{color:var(--zenx-blue);text-decoration:none;padding:.35rem 0}
+.zenx-filter{border:1px solid var(--zenx-border);border-radius:.75rem;background:#fff}
+.zenx-filter h2,.zenx-filter h3{font-size:1rem;font-weight:800;color:var(--zenx-navy);text-transform:uppercase;letter-spacing:.05em}
+.zenx-swatch{display:inline-flex;flex-direction:column;align-items:center;gap:.25rem;width:4.5rem;text-decoration:none;color:#212529;font-size:.72rem;text-align:center}
+.zenx-swatch img{width:3.5rem;height:3.5rem;object-fit:cover;border-radius:.5rem;border:2px solid var(--zenx-border)}
+.zenx-swatch:hover img,.zenx-swatch.active img{border-color:var(--zenx-blue)}
+.zenx-swatch.active{font-weight:700}
+/* Product gallery: Swiper slider + GLightbox + hover pan-zoom */
+.zenx-gallery-main{border:1px solid var(--zenx-border);border-radius:.75rem;background:#fff;min-height:320px;--swiper-theme-color:var(--zenx-blue);--swiper-navigation-size:1.6rem}
+.zenx-gallery-main .swiper-slide{display:flex;align-items:center;justify-content:center}
+.zenx-zoom-wrap{width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.zenx-gallery-link{display:flex;align-items:center;justify-content:center;width:100%;height:100%;cursor:zoom-in}
+.zenx-gallery-main img{max-width:100%;max-height:520px;object-fit:contain;padding:1rem;transition:transform .18s ease-out}
+.zenx-gallery-main img.zenx-hover-zoom{transform:scale(2)}
+.zenx-gallery-btn{color:var(--zenx-navy);background:rgba(255,255,255,.9);border:1px solid var(--zenx-border);border-radius:50%;width:2.6rem;height:2.6rem;box-shadow:0 .25rem .75rem rgba(23,54,93,.18)}
+.zenx-gallery-btn:hover,.zenx-gallery-btn:focus-visible{color:var(--zenx-blue);border-color:var(--zenx-blue)}
+/* Swiper sets pointer-events:none on a disabled end arrow; that lets the
+   next click fall through to the image/video link underneath and open the
+   lightbox. Keep the disabled arrow intercepting clicks so arrows only
+   navigate and video opens only on an explicit play/link click. */
+.zenx-gallery-main .zenx-gallery-btn.swiper-button-disabled{pointer-events:auto;cursor:default;opacity:.35}
+.zenx-gallery-btn::after{font-size:1.1rem;font-weight:800}
+.zenx-gallery-pagination .swiper-pagination-bullet-active{background:var(--zenx-blue)}
+.zenx-zoom-hint{position:absolute;left:.6rem;bottom:.6rem;z-index:5;background:rgba(15,39,69,.78);color:#fff;font-size:.72rem;font-weight:600;padding:.25rem .55rem;border-radius:999px;pointer-events:none}
+@media (hover:none){.zenx-zoom-hint{display:none}}
+.zenx-gallery{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem;align-items:stretch}
+.zenx-gallery-main{min-width:0}
+.zenx-gallery-thumbs{margin-top:0;min-width:0}
+.zenx-thumb-slide{width:5rem;height:5rem;border:2px solid var(--zenx-border);border-radius:.5rem;background:#fff;cursor:pointer;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;opacity:.75}
+@media (min-width:768px){
+  .zenx-gallery--thumbs-left{grid-template-columns:5rem minmax(0,1fr)}
+  .zenx-gallery--thumbs-left .zenx-gallery-main{grid-column:2;grid-row:1}
+  .zenx-gallery--thumbs-left .zenx-gallery-thumbs{grid-column:1;grid-row:1}
+  .zenx-gallery--thumbs-right{grid-template-columns:minmax(0,1fr) 5rem}
+  .zenx-gallery--thumbs-right .zenx-gallery-main{grid-column:1;grid-row:1}
+  .zenx-gallery--thumbs-right .zenx-gallery-thumbs{grid-column:2;grid-row:1}
+  .zenx-gallery--thumbs-left .zenx-gallery-thumbs,
+  .zenx-gallery--thumbs-right .zenx-gallery-thumbs{width:5rem;height:100%;max-height:34.5rem;align-self:stretch}
+}
+@media (max-width:767.98px){
+  .zenx-gallery{grid-template-columns:minmax(0,1fr)}
+  .zenx-gallery-main{grid-column:1;grid-row:1}
+  .zenx-gallery-thumbs{grid-column:1;grid-row:2;width:100%;height:auto}
+}
+.zenx-thumb-slide img{width:100%;height:100%;object-fit:contain;padding:.25rem}
+.zenx-thumb-slide.swiper-slide-thumb-active{border-color:var(--zenx-blue);opacity:1}
+.zenx-thumb-slide:hover,.zenx-thumb-slide:focus-visible{border-color:var(--zenx-blue);opacity:1}
+.zenx-gallery{position:relative}
+.zenx-gallery-static{position:relative;overflow:visible}
+.zenx-gallery-static-wrapper{height:100%}
+.zenx-gallery-static-slide{display:none;height:100%;min-height:320px;align-items:center;justify-content:center}
+.zenx-gallery-static-slide.is-active{display:flex}
+.zenx-gallery-thumbs-static-wrapper{display:flex;gap:.5rem;overflow:auto;padding:.15rem;scrollbar-width:thin}
+.zenx-thumb-static{flex:0 0 5rem}
+.zenx-thumb-static.is-active{border-color:var(--zenx-blue);opacity:1}
+@media (min-width:768px){
+  .zenx-gallery--thumbs-left .zenx-gallery-thumbs-static-wrapper,
+  .zenx-gallery--thumbs-right .zenx-gallery-thumbs-static-wrapper{flex-direction:column;height:100%;overflow-y:auto;overflow-x:hidden}
+}
+.zenx-gallery-static-prev,.zenx-gallery-static-next{position:absolute;top:50%;transform:translateY(-50%);z-index:6}
+.zenx-gallery-static-prev{left:.6rem}
+.zenx-gallery-static-next{right:.6rem}
+.zenx-gallery-static-prev::after{content:'‹'}
+.zenx-gallery-static-next::after{content:'›'}
+.zenx-elevate-lens{position:absolute;width:50%;height:50%;border:2px solid var(--zenx-blue);background:rgba(31,111,178,.16);pointer-events:none;display:none;z-index:4}
+.zenx-elevate-pane{position:absolute;left:calc(100% + 1rem);top:0;width:min(36rem,90vw);height:100%;min-height:320px;border:1px solid var(--zenx-border);border-radius:.75rem;background-color:#fff;background-repeat:no-repeat;box-shadow:0 1rem 2.5rem rgba(15,39,69,.22);display:none;z-index:30;pointer-events:none}
+.zenx-elevate-pane.is-visible{display:block}
+@media (max-width:991.98px),(hover:none){.zenx-elevate-pane,.zenx-elevate-lens{display:none!important}}
+.zenx-video-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:4rem;height:4rem;border-radius:50%;background:rgba(15,39,69,.85);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.5rem;padding-left:.3rem;pointer-events:none}
+.zenx-video-play--sm{width:2rem;height:2rem;font-size:.8rem}
+.zenx-video-label{position:absolute;bottom:.8rem;left:50%;transform:translateX(-50%);background:rgba(15,39,69,.85);color:#fff;font-weight:700;font-size:.85rem;padding:.3rem .8rem;border-radius:999px;pointer-events:none}
+.zenx-gallery-empty{display:flex;align-items:center;justify-content:center}
+.glightbox-container .gslide-title{font-weight:700}
+@media (max-width:575.98px){
+  .zenx-gallery-main{min-height:260px}
+  .zenx-gallery-static-slide{min-height:260px}
+  .zenx-gallery-main img{max-height:380px;padding:.5rem}
+  .zenx-thumb-slide{width:4rem;height:4rem}
+  .zenx-thumb-static{flex-basis:4rem}
+  .zenx-gallery-btn{width:2.2rem;height:2.2rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .zenx-card-img img,.zenx-gallery-main img,.zenx-tile{transition:none}
+  .zenx-card:hover .zenx-card-img-main,.zenx-card-img--swap:hover .zenx-card-img-hover{transform:none}
+}
+.zenx-footer{background:var(--zenx-navy-dark);color:#dbe7f3}
+.zenx-footer a{color:#fff}
+.zenx-footer-links li{margin-bottom:.4rem}
+.zenx-footer-links a{color:#dbe7f3;text-decoration:none}
+.zenx-footer-links a:hover{color:#fff;text-decoration:underline}
+/* Legacy Zen Cart markup (fallback pages: cart, checkout, account) */
+.centerColumn h1{font-size:1.8rem;font-weight:800;color:var(--zenx-navy);margin-bottom:1rem}
+.centerColumn h2{font-size:1.3rem;font-weight:700;color:var(--zenx-navy);margin-top:1.5rem}
+.centerColumn table{width:100%}
+.centerColumn input[type=text],.centerColumn input[type=email],.centerColumn input[type=password],
+.centerColumn input[type=tel],.centerColumn input[type=number],.centerColumn select,.centerColumn textarea{
+  border:1px solid #ced4da;border-radius:.375rem;padding:.45rem .75rem;max-width:100%}
+.centerColumn input[type=submit],.centerColumn button[type=submit]{
+  background:var(--zenx-blue);color:#fff;border:1px solid var(--zenx-blue);border-radius:.375rem;padding:.5rem 1.1rem;font-weight:600;cursor:pointer}
+.centerColumn input[type=submit]:hover{background:var(--zenx-navy)}
+.messageStackError,.messageStackWarning{background:#f8d7da;border:1px solid #f1aeb5;color:#58151c;border-radius:.5rem;padding:.75rem 1rem;margin-bottom:1rem}
+.messageStackSuccess{background:#d1e7dd;border:1px solid #a3cfbb;color:#0a3622;border-radius:.5rem;padding:.75rem 1rem;margin-bottom:1rem}
+.messageStackCaution{background:#fff3cd;border:1px solid #ffe69c;color:#664d03;border-radius:.5rem;padding:.75rem 1rem;margin-bottom:1rem}
+.messageStackError.zenx-stock-warning{background:#cfe2ff;border:1px solid #9ec5fe;color:#052c65;border-radius:.5rem;padding:.75rem 1rem;margin-bottom:1rem}
+#cartContentsDisplay table,#checkoutShippingContent table{border-collapse:collapse}
+#cartContentsDisplay th,#cartContentsDisplay td{border-bottom:1px solid var(--zenx-border);padding:.6rem;vertical-align:middle}
+.forward{float:right}.back{float:left}.clearBoth{clear:both}
+.navSplitPagesLinks a{padding:.25rem .5rem}
+fieldset{border:1px solid var(--zenx-border);border-radius:.75rem;padding:1rem;margin-bottom:1rem}
+legend{font-weight:700;color:var(--zenx-navy);float:none;width:auto;padding:0 .5rem}
+label{font-weight:600}
+@media (max-width:991.98px){.zenx-nav .navbar-toggler{border:0;color:var(--zenx-mega-menu-text,#17365d);padding:.7rem .25rem}}
+@media print{.zenx-topbar,.zenx-nav,.zenx-footer{display:none}}
+
+/* Template Settings variables (admin: Tools > zenX Template Settings) */
+body{font-family:var(--zenx-font-body,"Segoe UI",system-ui,sans-serif)}
+h1,h2,h3,h4,h5,h6,.zenx-logo-text{font-family:var(--zenx-font-heading,"Segoe UI",system-ui,sans-serif)}
+.zenx-header{background:var(--zenx-header-bg,#fff);color:var(--zenx-header-text,#17365d)}
+.zenx-footer{background:var(--zenx-footer-bg,#0f2745);color:var(--zenx-footer-text,#dbe7f3)}
+.btn-primary{background-color:var(--zenx-button-bg,#1f6fb2);border-color:var(--zenx-button-bg,#1f6fb2);color:var(--zenx-button-text,#fff)}
+/* Add to Cart / primary buttons follow the Button color setting (Tools > Template
+   Settings > Colors); hover/active darken that same color instead of fixed navy. */
+.btn-primary:hover,.btn-primary:focus{background-color:var(--zenx-navy);border-color:var(--zenx-navy)}
+.btn-primary:hover,.btn-primary:focus{background-color:color-mix(in srgb,var(--zenx-button-bg,#1f6fb2) 82%,#000);border-color:color-mix(in srgb,var(--zenx-button-bg,#1f6fb2) 82%,#000)}
+.btn-primary:active,.btn-primary.active{background-color:color-mix(in srgb,var(--zenx-button-bg,#1f6fb2) 70%,#000);border-color:color-mix(in srgb,var(--zenx-button-bg,#1f6fb2) 70%,#000)}
+a{color:var(--zenx-link,#1f6fb2)}
+/* Sale price is red TEXT on white; only the Sale badge gets the red fill.
+   Bootstrap .text-danger is color !important, so a red background here made
+   red-on-red invisible text. */
+.zenx-price.text-danger{color:var(--zenx-sale,#dc3545)!important;background-color:transparent!important}
+.badge.text-bg-danger{background-color:var(--zenx-sale,#dc3545)!important;color:#fff!important}
+/* Legacy specials/listing price markup (tpl_specials_default etc.) */
+.normalprice{text-decoration:line-through;color:#6c757d}
+.productSpecialPrice{color:var(--zenx-sale,#dc3545);font-weight:800;font-size:1.15rem}
+.productPriceDiscount{color:#146c43;font-weight:600}
+.zenx-map{border-radius:.75rem;overflow:hidden;border:1px solid var(--zenx-border)}
+body.zenx-no-hover-swap .zenx-card-img-hover{display:none!important}
+body.zenx-no-hover-swap .zenx-card:hover .zenx-card-img-main{opacity:1!important}
+body.zenx-no-hover-zoom .zenx-gallery-main img.zenx-hover-zoom{transform:none!important}
+body.zenx-no-hover-zoom .zenx-zoom-hint{display:none!important}
+
+/* Rounded corners site-wide */
+:root{--zenx-radius:.75rem;--bs-border-radius:.75rem;--bs-border-radius-sm:.6rem;--bs-border-radius-lg:1rem}
+.btn,.form-control,.form-select,.input-group-text,.dropdown-menu,.alert,.badge,
+.centerColumn input[type=text],.centerColumn input[type=email],.centerColumn input[type=password],
+.centerColumn input[type=tel],.centerColumn input[type=number],.centerColumn select,.centerColumn textarea,
+.centerColumn input[type=submit],.centerColumn button[type=submit]{border-radius:var(--zenx-radius)}
+.card,.zenx-card,.zenx-tile,.zenx-filter,.zenx-gallery-main,.zenx-map,fieldset{border-radius:var(--zenx-radius)}
+.zenx-swatch img,.zenx-thumb-slide{border-radius:.65rem}
+.dropdown-menu{overflow:hidden}
+.modal-content{border-radius:1rem;overflow:hidden}
+.offcanvas{border-radius:1rem 0 0 1rem}
+.offcanvas-start{border-radius:0 1rem 1rem 0}
+
+/* Ajax pop-up cart: accessories slide out beside the cart (left panel on
+   desktop), stacked under it on mobile. Rounded drawer + cards. */
+.zenx-cart-popup{--bs-offcanvas-width:min(26rem,100vw);border-radius:1rem 0 0 1rem;overflow:hidden;box-shadow:-.5rem 0 2rem rgba(15,39,69,.22)}
+.zenx-cart-popup.zenx-cart-has-accessories{--bs-offcanvas-width:min(47rem,100vw)}
+.zenx-cart-layout{display:flex;gap:1rem;align-items:stretch;overflow:hidden}
+.zenx-cart-main{flex:1 1 auto;min-width:0;overflow-y:auto;padding-right:.15rem}
+.zenx-cart-accessories{flex:0 0 19rem;max-width:19rem;background:var(--zenx-warm);border:1px solid var(--zenx-border);border-radius:var(--zenx-radius);padding:1rem;overflow-y:auto;animation:zenx-accessories-in .3s ease both}
+.zenx-cart-accessories:not(.d-none){display:block}
+@keyframes zenx-accessories-in{from{opacity:0;transform:translateX(1.25rem)}to{opacity:1;transform:none}}
+.zenx-cart-accessory-card{background:#fff;border:1px solid var(--zenx-border);border-radius:var(--zenx-radius);padding:.7rem;margin-bottom:.7rem}
+.zenx-cart-accessory-card .btn{border-radius:.65rem;flex:0 0 auto}
+.zenx-cart-popup-item{border:1px solid var(--zenx-border)!important;border-radius:var(--zenx-radius);padding:.85rem!important;margin-bottom:.75rem;background:#fff}
+.zenx-cart-popup .alert{border-radius:var(--zenx-radius)}
+.zenx-free-shipping{background:var(--zenx-warm);border:1px solid var(--zenx-border);border-radius:var(--zenx-radius);padding:.85rem 1rem;margin-bottom:1rem}
+.zenx-free-shipping-text{font-weight:700;color:var(--zenx-navy);margin-bottom:.55rem}
+.zenx-free-shipping-progress{height:.65rem;border-radius:999px;background:#e9e2d4;overflow:hidden}
+.zenx-free-shipping-progress .progress-bar{background:var(--zenx-accent);border-radius:999px;transition:width .35s ease}
+.zenx-free-shipping--qualified{background:#e6f4ea;border-color:#a3cfbb}
+.zenx-free-shipping--qualified .zenx-free-shipping-text{color:#146c43}
+.zenx-free-shipping--qualified .progress-bar{background:#198754}
+.zenx-cart-popup-img{width:4.5rem;height:4.5rem;object-fit:contain;border:1px solid var(--zenx-border);border-radius:.65rem;background:#fff;padding:.25rem;flex:0 0 auto}
+.zenx-cart-popup-img--sm{width:3rem;height:3rem}
+.zenx-card .zenx-add-cart{min-height:2.75rem;font-weight:700}
+@media (max-width:991.98px){
+  .zenx-cart-popup.zenx-cart-has-accessories{--bs-offcanvas-width:min(30rem,100vw)}
+  .zenx-cart-layout{flex-direction:column;overflow-y:auto}
+  .zenx-cart-main{overflow:visible;order:1;flex:none}
+  .zenx-cart-accessories{order:2;flex:none;max-width:none;width:100%;overflow:visible}
+}
+@media (max-width:767.98px){
+  .zenx-cart-popup,.zenx-cart-popup.zenx-cart-has-accessories{--bs-offcanvas-width:100vw;border-radius:0}
+}
+@media (prefers-reduced-motion:reduce){.zenx-cart-popup,.zenx-cart-accessories{transition:none;animation:none}}
+
+
+/* Legacy Zen Cart forms (contact, login, create account, checkout addresses):
+   labels above full-width inputs. The old templates floated .inputLabel left;
+   without that rule labels/inputs stagger and overlap under Bootstrap 5. */
+.centerColumn fieldset label.inputLabel,
+.centerColumn fieldset label.inputLabelPayment,
+#contactUsForm label{display:block;float:none;width:auto;margin:1rem 0 .35rem}
+.centerColumn fieldset label.checkboxLabel,
+.centerColumn fieldset label.radioButtonLabel{display:inline-block;float:none;width:auto;margin:.35rem .75rem .35rem .25rem;vertical-align:middle}
+.centerColumn fieldset input[type=text],.centerColumn fieldset input[type=email],
+.centerColumn fieldset input[type=password],.centerColumn fieldset input[type=tel],
+.centerColumn fieldset input[type=number],.centerColumn fieldset input[type=date],
+.centerColumn fieldset select,.centerColumn fieldset textarea{
+  display:block;width:100%;max-width:38rem;box-sizing:border-box;margin:0}
+.centerColumn fieldset textarea{min-height:10rem;resize:vertical}
+.centerColumn fieldset input[type=checkbox],.centerColumn fieldset input[type=radio]{
+  display:inline-block;width:auto;margin:.35rem .15rem .35rem 0;vertical-align:middle}
+/* Zen Cart .alert is a red asterisk/note, not a Bootstrap alert box */
+.centerColumn span.alert,.centerColumn div.alert.forward{
+  background:none;border:0;padding:0;color:#b02a37;font-weight:700}
+.centerColumn div.alert.forward{float:none;text-align:right;margin:.25rem 0 .5rem}
+.centerColumn .buttonRow{margin:1rem 0}
+.centerColumn .buttonRow.forward{float:right}
+.centerColumn .buttonRow.back{float:left}
+.centerColumn form::after{content:"";display:block;clear:both}
+#loginDefault .floatingBox{width:49%;box-sizing:border-box}
+#loginDefault .floatingBox.back{float:left}
+#loginDefault .floatingBox.forward{float:right}
+@media (max-width:767.98px){
+  #loginDefault .floatingBox{width:100%;float:none}
+  .centerColumn fieldset input[type=text],.centerColumn fieldset input[type=email],
+  .centerColumn fieldset input[type=password],.centerColumn fieldset input[type=tel],
+  .centerColumn fieldset input[type=number],.centerColumn fieldset input[type=date],
+  .centerColumn fieldset select,.centerColumn fieldset textarea{max-width:100%}
+}
+/* reCAPTCHA: in form flow, under the last field and before submit */
+.zenx-recaptcha-wrap{clear:both;margin:1.25rem 0}
+.centerColumn .g-recaptcha{clear:both;margin:1.25rem 0;max-width:100%}
+.centerColumn .g-recaptcha iframe{max-width:100%}
+#contactUsDefault .zenx-contact-actions{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:1.25rem}
+#contactUsDefault .zenx-contact-actions .buttonRow{margin:0;float:none}
+
+/* Site layout: Wide (default, full-width) vs Boxed (centered 1200px) */
+body.zenx-layout-wide .container-xl{max-width:none;width:100%;padding-left:clamp(1rem,3vw,3rem);padding-right:clamp(1rem,3vw,3rem)}
+body.zenx-layout-boxed{background:#e9edf2}
+body.zenx-layout-boxed .zenx-topbar,
+body.zenx-layout-boxed .zenx-utility-bar,
+body.zenx-layout-boxed .zenx-header,
+body.zenx-layout-boxed #zenxMain,
+body.zenx-layout-boxed .zenx-footer{max-width:1200px;margin-left:auto;margin-right:auto;box-shadow:0 0 24px rgba(15,39,69,.14)}
+body.zenx-layout-boxed #zenxMain{background:#fff}
+body.zenx-layout-boxed .container-xl{max-width:1200px}
+@media (max-width:767.98px){
+  body.zenx-layout-boxed .zenx-topbar,body.zenx-layout-boxed .zenx-utility-bar,body.zenx-layout-boxed .zenx-header,
+  body.zenx-layout-boxed #zenxMain,body.zenx-layout-boxed .zenx-footer{box-shadow:none}
+}
+
+/* Shopping-cart shipping estimator: form left, rates right (stacked on mobile) */
+.zenx-shipping-estimator{margin-top:1.5rem}
+.zenx-estimator-card{background:#fff;border:1px solid var(--zenx-border);border-radius:var(--zenx-radius);padding:1.25rem;box-shadow:0 .125rem .5rem rgba(15,39,69,.06);height:100%}
+.zenx-estimator-form-card label{display:block;font-weight:600;color:var(--zenx-navy);margin:.9rem 0 .35rem}
+.zenx-estimator-form-card label:first-of-type{margin-top:0}
+.zenx-estimator-form-card select,.zenx-estimator-form-card input[type=text]{display:block;width:100%;max-width:100%;box-sizing:border-box;border:1px solid #ced4da;border-radius:.65rem;padding:.5rem .75rem;background:#fff}
+.zenx-estimator-form-card .buttonRow{margin:1.1rem 0 0;float:none;text-align:right}
+.zenx-estimator-form-card .buttonRow input[type=image]{max-width:100%}
+.zenx-estimator-form-card br.clearBoth{display:none}
+.zenx-estimator-rates-card #seQuoteResults{width:100%;border-collapse:separate;border-spacing:0}
+.zenx-estimator-rates-card #seQuoteResults th{font-weight:800;color:var(--zenx-navy);text-align:left;padding:.6rem .75rem;border-bottom:2px solid var(--zenx-border)}
+.zenx-estimator-rates-card #seQuoteResults td{padding:.65rem .75rem;border-bottom:1px solid var(--zenx-border);vertical-align:middle}
+.zenx-estimator-rates-card #seQuoteResults tr:last-child td{border-bottom:0}
+.zenx-estimator-rates-card #seQuoteResults .cartTotalDisplay{text-align:right;font-weight:700;white-space:nowrap}
+.zenx-estimator-rates-card .seDisplayedAddressLabel{color:#5a6b7d}
+.zenx-estimator-rates-card .seDisplayedAddressInfo{font-weight:700;color:var(--zenx-navy)}
+@media (max-width:991.98px){
+  .zenx-estimator-card{height:auto}
+}
+
+/* Product information tabs: bottom (default), accordion, vertical */
+.zenx-product-tabs .nav-tabs{border-bottom:1px solid var(--zenx-border)}
+.zenx-product-tabs .nav-tabs .nav-link{border-radius:1rem 1rem 0 0;font-weight:700;color:var(--zenx-navy);padding:.8rem 1.25rem}
+.zenx-product-tabs .nav-tabs .nav-link:hover{border-color:var(--zenx-border);background:#f7fafc}
+.zenx-product-tabs .nav-tabs .nav-link.active{color:var(--zenx-blue,#1f6fb2);border-color:var(--zenx-border) var(--zenx-border) #fff}
+.zenx-product-tabs .tab-content{box-shadow:0 .125rem .5rem rgba(15,39,69,.05)}
+.zenx-product-tabs--vertical .nav-pills .nav-link{border:1px solid var(--zenx-border);border-radius:1rem;font-weight:700;color:var(--zenx-navy);background:#fff;padding:.8rem 1rem}
+.zenx-product-tabs--vertical .nav-pills .nav-link.active{background:var(--zenx-blue,#1f6fb2);border-color:var(--zenx-blue,#1f6fb2);color:#fff}
+.zenx-product-tabs--accordion .accordion-item{border:1px solid var(--zenx-border);border-radius:1rem!important;margin-bottom:.65rem;overflow:hidden;background:#fff}
+.zenx-product-tabs--accordion .accordion-button{font-weight:800;color:var(--zenx-navy);border-radius:1rem!important;box-shadow:none}
+.zenx-product-tabs--accordion .accordion-button:not(.collapsed){background:#eef4fa;color:var(--zenx-blue,#1f6fb2)}
+.zenx-product-tabs .content img{max-width:100%;height:auto;border-radius:.75rem}
+.zenx-product-tabs .content table{max-width:100%}
+@media (max-width:767.98px){
+  /* Phone: Specifications was cut off
+     the right edge. Wrap the tab bar into a 2-column grid so every tab
+     is fully visible and tappable — no sideways scrolling, all styles. */
+  .zenx-product-tabs--bottom .nav-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;border-bottom:0;overflow:visible}
+  .zenx-product-tabs--bottom .nav-tabs .nav-item{min-width:0}
+  .zenx-product-tabs--bottom .nav-tabs .nav-link{width:100%;height:100%;white-space:normal!important;text-align:center;padding:.65rem .5rem;font-size:.95rem;line-height:1.25;border:1px solid var(--zenx-border);border-radius:1rem;background:#fff}
+  .zenx-product-tabs--bottom .nav-tabs .nav-link.active{background:#eef4fa;border-color:var(--zenx-blue,#1f6fb2)}
+  .zenx-product-tabs--bottom .tab-content{border-top:1px solid var(--zenx-border)!important;border-radius:1rem!important;margin-top:.5rem}
+  .zenx-product-tabs--vertical .nav-pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+  .zenx-product-tabs--vertical .nav-pills .nav-link{width:100%;height:100%;white-space:normal;text-align:center!important;padding:.65rem .5rem;font-size:.95rem;line-height:1.25}
+  .zenx-product-tabs--accordion .accordion-button{white-space:normal;text-align:left;padding:.85rem 1rem}
+}
+
+/* Mega menu: full-width or wide dropdown panel, category
+   pictures, subcategory columns, optional side/bottom promo banner. */
+.zenx-nav{position:relative}
+/* Mega styles open on hover/focus, so no little dropdown arrow; the simple
+   classic dropdown keeps Bootstrap's caret as its open affordance. */
+.zenx-nav .dropdown-toggle.zenx-nav-link--mega::after{display:none}
+.zenx-nav .dropdown-menu.zenx-mega-menu{border:1px solid var(--zenx-border);border-radius:var(--zenx-radius);box-shadow:0 1rem 2.5rem rgba(15,39,69,.18);padding:1.25rem;margin-top:-1px;max-height:calc(100dvh - 10rem);overflow-x:hidden;overflow-y:auto;overscroll-behavior:auto;scrollbar-gutter:stable;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.zenx-mega-menu--full{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(1200px,96vw)}
+/* Wide layout: the nav spans the viewport but the panel is capped at
+   1200px, so centering it (above) puts its left edge well right of the
+   left-hand nav links — moving down from Flooring missed the panel and
+   the menu closed. Boxed worked because header and panel are both
+   1200px and line up. In wide, align the panel's left edge with the nav
+   container's padding (same clamp as .container-xl) so every link sits
+   over the panel and straight-down pointer travel lands inside it. */
+body.zenx-layout-wide .zenx-mega-menu--full{left:clamp(1rem,3vw,3rem)!important;transform:none;width:min(1200px,calc(100% - 2*clamp(1rem,3vw,3rem)))}
+.zenx-mega-menu--dropdown{left:0;right:auto;width:min(58rem,92vw)}
+@media (min-width:992px){
+  /* Hover bridge: the navbar's bottom padding sits between the link and a
+     full-width panel (whose top is the nav's bottom edge). Without this
+     invisible strip the pointer crosses dead space moving down into the
+     panel and the menu vanishes. JS adds .zenx-mega-open with a close delay
+     (hover intent); :focus-within keeps keyboard access without JS timing. */
+  .zenx-nav .nav-item.zenx-nav-item--mega>.nav-link,
+  .zenx-nav .nav-item.zenx-nav-item--simple>.nav-link{position:relative}
+  .zenx-nav .nav-item.zenx-nav-item--mega>.nav-link::before,
+  .zenx-nav .nav-item.zenx-nav-item--simple>.nav-link::before{content:"";position:absolute;left:0;right:0;top:100%;height:1.25rem;z-index:1001}
+  /* The mega bridge is only a travel path once its panel is open. Keeping
+     it inert while closed prevents the strip below the nav (on the way to
+     the breadcrumb) from acting like part of the category link. */
+  .zenx-nav .nav-item.zenx-nav-item--mega>.nav-link::before{pointer-events:none}
+  .zenx-nav .nav-item.zenx-nav-item--mega.zenx-mega-open>.nav-link::before,
+  .zenx-nav .nav-item.zenx-nav-item--mega:focus-within>.nav-link::before{pointer-events:auto}
+  .zenx-nav .nav-item.zenx-nav-item--mega.zenx-mega-open>.dropdown-menu.zenx-mega-menu,
+  .zenx-nav .nav-item.zenx-nav-item--mega:focus-within>.dropdown-menu.zenx-mega-menu{display:block}
+  .zenx-nav .nav-item.dropdown:hover>.nav-link,.zenx-nav .nav-item.dropdown:focus-within>.nav-link,
+  .zenx-nav .nav-item.zenx-nav-item--mega.zenx-mega-open>.nav-link{color:var(--zenx-blue);background:#fff}
+  /* Simple dropdowns can be tall too (e.g. Installation Materials): cap and
+     scroll inside the menu instead of running off the viewport. */
+  .zenx-nav .nav-item.zenx-nav-item--simple>.dropdown-menu{max-height:calc(100dvh - 10rem);overflow-x:hidden;overflow-y:auto;overscroll-behavior:auto;scrollbar-gutter:stable;margin-top:-1px}
+}
+.zenx-mega-head{position:sticky;top:0;z-index:2;background:#fff;display:flex;align-items:baseline;gap:.75rem;border-bottom:1px solid var(--zenx-border);padding:1.25rem 1.25rem .65rem;margin:-1.25rem -1.25rem 1rem}
+.zenx-mega-all{font-weight:800;color:var(--zenx-navy);text-decoration:none;font-size:1.05rem}
+.zenx-mega-all:hover,.zenx-mega-all:focus{color:var(--zenx-blue);text-decoration:underline}
+.zenx-mega-count{color:#6c757d;font-size:.82rem;font-weight:600}
+.zenx-mega-layout{display:block}
+.zenx-mega-layout--side-banner{display:grid;grid-template-columns:minmax(0,1fr) 15rem;gap:1.25rem;align-items:start}
+.zenx-mega-grid{display:grid;grid-template-columns:repeat(var(--zenx-mega-cols,4),minmax(0,1fr));gap:1.1rem 1.25rem}
+.zenx-mega-col{min-width:0}
+.zenx-mega-cat{display:block;font-weight:700;color:var(--zenx-navy);text-decoration:none;line-height:1.3}
+.zenx-mega-cat:hover,.zenx-mega-cat:focus{color:var(--zenx-blue)}
+.zenx-mega-cat img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--zenx-radius);border:1px solid var(--zenx-border);margin-bottom:.5rem;background:var(--zenx-warm)}
+.zenx-mega-kids{list-style:none;margin:.45rem 0 0;padding:0}
+.zenx-mega-kids li{margin:.28rem 0}
+.zenx-mega-kids a{color:#495057;text-decoration:none;font-size:.92rem}
+.zenx-mega-kids a:hover,.zenx-mega-kids a:focus{color:var(--zenx-blue);text-decoration:underline}
+.zenx-mega-kids a.zenx-mega-more{font-weight:700;color:var(--zenx-blue)}
+.zenx-mega-banner{display:block;border-radius:var(--zenx-radius);overflow:hidden;background:linear-gradient(135deg,var(--zenx-navy-dark),var(--zenx-blue));color:#fff;text-decoration:none}
+.zenx-mega-banner:hover,.zenx-mega-banner:focus{color:#fff;box-shadow:0 .6rem 1.4rem rgba(15,39,69,.25)}
+.zenx-mega-banner img{display:block;width:100%;height:auto;object-fit:cover}
+.zenx-mega-banner--side img{aspect-ratio:4/3}
+.zenx-mega-banner--bottom{margin-top:1.1rem}
+.zenx-mega-banner--bottom img{aspect-ratio:6/1;max-height:9rem}
+.zenx-mega-banner-copy{display:block;padding:.9rem 1rem}
+.zenx-mega-banner-copy strong{display:block;font-size:1.15rem;line-height:1.25}
+.zenx-mega-banner-copy span{display:block;margin-top:.3rem;color:#dbe7f3;font-size:.92rem}
+.zenx-mega-banner--mobile{margin-top:.75rem}
+.zenx-mega-banner--mobile img{aspect-ratio:16/7}
+.zenx-mobile-accordion .accordion-button{color:var(--zenx-navy);background:#fff;box-shadow:none}
+.zenx-mobile-accordion--mega .accordion-button::after,
+.zenx-mobile-accordion .accordion-button.zenx-mobile-accordion-link::after{display:none}
+.zenx-mobile-accordion .accordion-button:not(.collapsed){background:var(--zenx-warm);color:var(--zenx-navy)}
+.zenx-mobile-accordion .accordion-item{border-color:var(--zenx-border)}
+.zenx-mobile-cat-img{width:3rem;height:2.25rem;object-fit:cover;border-radius:.5rem;border:1px solid var(--zenx-border);flex:0 0 auto}
+@media (max-width:1199.98px){.zenx-mega-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:991.98px){.zenx-mega-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.zenx-mega-layout--side-banner{grid-template-columns:1fr}}
+
+
+/* Vertical mega menu (universal option): a Shop Categories button in the
+   horizontal bar opens a left category rail; each category flyouts its
+   mega panel to the right. Mobile keeps the offcanvas accordion. */
+@media (min-width:992px){
+  .zenx-nav--vertical{overflow:visible}
+  .zenx-nav--vertical .container-xl{position:relative;justify-content:flex-start}
+  .zenx-vertical-toggle{font-weight:700;margin:.45rem 0}
+  .zenx-nav--vertical .zenx-vertical-rail{
+    position:absolute;top:100%;left:clamp(.75rem,1.5vw,1.5rem);z-index:1025;
+    width:18rem;max-height:calc(100dvh - 9rem);overflow-y:auto;overscroll-behavior:contain;
+    background:#fff;border:1px solid var(--zenx-border);border-radius:0 0 var(--zenx-radius) var(--zenx-radius);
+    box-shadow:0 1rem 2.5rem rgba(15,39,69,.18);padding:.5rem;
+    opacity:0;visibility:hidden;transform:translateY(-.35rem);pointer-events:none;
+    transition:opacity .16s ease,transform .16s ease,visibility .16s}
+  .zenx-nav--vertical.zenx-vertical-open .zenx-vertical-rail,
+  .zenx-nav--vertical:focus-within .zenx-vertical-rail{
+    opacity:1;visibility:visible;transform:none;pointer-events:auto}
+  .zenx-nav--vertical .navbar-nav{flex-direction:column;width:100%;margin:0!important}
+  .zenx-nav--vertical .nav-item{position:relative;width:100%}
+  .zenx-nav--vertical .nav-link{display:flex;align-items:center;justify-content:space-between;gap:1rem;
+    width:100%;padding:.72rem .85rem;border-radius:.55rem}
+  .zenx-nav--vertical .nav-item.zenx-nav-item--mega>.nav-link::after{
+    display:inline-block;content:"\203A";border:0;font-size:1.35rem;line-height:1;color:var(--zenx-blue)}
+  .zenx-nav--vertical .dropdown-menu.zenx-mega-menu--vertical{
+    left:calc(100% + .5rem)!important;right:auto!important;top:-.5rem;transform:none;
+    width:min(58rem,calc(100vw - 21rem));margin-top:0}
+  /* Horizontal travel bridge from rail link into its flyout. */
+  .zenx-nav--vertical .nav-item.zenx-nav-item--mega>.nav-link::before{
+    left:100%;right:auto;top:0;width:.75rem;height:100%}
+  .zenx-nav--vertical .zenx-mega-grid{grid-template-columns:repeat(var(--zenx-mega-cols,4),minmax(0,1fr))}
+}
+@media (max-width:1199.98px) and (min-width:992px){
+  .zenx-nav--vertical .zenx-mega-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){
+  .zenx-nav--vertical .zenx-vertical-rail{transition:none}
+}
+
+/* Sticky header: header sticks to top on scroll and compacts
+   to a slim bar (logo/nav/search/cart); address/hours/phone hide. Toggle in
+   Tools > zenX Template Settings > Header & Menu. POS has no header. */
+/* No animated header height: transitioning padding/logo while the
+   sticky header is in flow shifts the page under the cursor and feeds
+   back into scrollY (jiggle). Compact instantly; JS hysteresis keeps
+   the state stable. overflow-anchor:none stops scroll anchoring from
+   adjusting scrollY when the header height changes. */
+.zenx-header--sticky{position:sticky;top:0;z-index:1030;overflow-anchor:none}
+body.zenx-scrolled .zenx-header--sticky{box-shadow:0 .5rem 1.25rem rgba(15,39,69,.16)}
+body.zenx-scrolled .zenx-header--sticky .zenx-header-main{padding-top:.45rem!important;padding-bottom:.45rem!important}
+body.zenx-scrolled .zenx-header--sticky .zenx-header-meta,
+body.zenx-scrolled .zenx-header--sticky .zenx-header-phone{display:none}
+body.zenx-scrolled .zenx-header--sticky .zenx-logo-img{max-height:2.6rem;width:auto}
+body.zenx-scrolled .zenx-header--sticky .zenx-logo-mark{font-size:1.05rem;padding:.15rem .45rem}
+body.zenx-scrolled .zenx-header--sticky .zenx-logo-text{font-size:1.05rem}
+body.zenx-scrolled .zenx-header--sticky .form-control-lg{padding:.4rem .8rem;font-size:1rem}
+body.zenx-scrolled .zenx-header--sticky .btn-lg{padding:.4rem .9rem;font-size:1rem}
+body.zenx-scrolled .zenx-header--sticky .zenx-nav .nav-link{padding-top:.45rem;padding-bottom:.45rem}
+@media (max-width:991.98px){
+  /* Compact mobile bar: logo + search + cart on one row, menu button below. */
+  body.zenx-scrolled .zenx-header--sticky .zenx-header-main .row{flex-wrap:nowrap;align-items:center}
+  body.zenx-scrolled .zenx-header--sticky .zenx-header-main .row>*{width:auto;flex:0 0 auto}
+  body.zenx-scrolled .zenx-header--sticky .zenx-header-main .row>*:nth-child(2){flex:1 1 auto;min-width:0}
+  body.zenx-scrolled .zenx-header--sticky .zenx-header-actions .btn-outline-secondary{display:none}
+  body.zenx-scrolled .zenx-header--sticky .zenx-logo-text{display:none}
+  body.zenx-scrolled .zenx-header--sticky .zenx-nav .navbar-toggler{padding-top:.35rem;padding-bottom:.35rem}
+}
+@media print{.zenx-header--sticky{position:static;box-shadow:none}}
+
+/* Brands page sections + homepage logo scroller.
+   Featured Manufacturers first, then Other Brands; homepage logos scroll
+   with arrows and optional auto-scroll (pause on hover/focus/touch). */
+.zenx-brand-scroller{display:flex;flex-wrap:nowrap;align-items:stretch;gap:.6rem;width:100%;min-width:0}
+.zenx-brand-scroller-track{display:flex;gap:.85rem;overflow-x:auto;scroll-behavior:smooth;scroll-snap-type:x proximity;padding:.35rem .15rem .8rem;flex:1 1 0;min-width:0;scrollbar-width:thin}
+.zenx-brand-scroller-track:focus-visible{outline:3px solid var(--zenx-blue);outline-offset:2px}
+.zenx-brand-logo-card{flex:0 0 10.5rem;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55rem;min-height:8.25rem;padding:1rem .85rem;background:#fff;border:1px solid var(--zenx-border);border-radius:var(--zenx-radius);color:var(--zenx-navy);text-decoration:none;text-align:center;transition:box-shadow .15s,transform .15s}
+.zenx-brand-logo-card:hover,.zenx-brand-logo-card:focus-visible{color:var(--zenx-navy);box-shadow:0 .5rem 1.25rem rgba(23,54,93,.16);transform:translateY(-2px)}
+.zenx-brand-logo-card img{display:block;max-width:100%;max-height:4.25rem;width:auto;height:auto;object-fit:contain}
+.zenx-brand-logo-fallback{font-weight:800;font-size:1.05rem;line-height:1.25}
+.zenx-brand-logo-name{font-size:.82rem;font-weight:700;line-height:1.25}
+.zenx-brand-scroller-btn{flex:0 0 2.75rem;align-self:center;width:2.75rem;height:2.75rem;border-radius:50%;border:1px solid var(--zenx-border);background:#fff;color:var(--zenx-navy);font-size:1.8rem;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.zenx-brand-scroller-btn:hover,.zenx-brand-scroller-btn:focus-visible{background:var(--zenx-warm);color:var(--zenx-blue)}
+.zenx-brand-scroller-btn:disabled{opacity:.35;cursor:default}
+@media (max-width:575.98px){
+  .zenx-brand-logo-card{flex-basis:8.5rem;min-height:7.25rem}
+  .zenx-brand-scroller-btn{flex-basis:2.35rem;width:2.35rem;height:2.35rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .zenx-brand-scroller-track{scroll-behavior:auto}
+  .zenx-brand-logo-card{transition:none}
+}
+
+/* Page loader: Off / Default spinner / Custom image, logo, or
+   text. Settings in Tools > zenX Template Settings > General. Fades out on
+   DOMContentLoaded with a hard maximum timeout; never on POS/admin. */
+.zenx-page-loader{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;background:var(--zenx-loader-bg,#fff);color:var(--zenx-loader-color,#1f6fb2);opacity:1;transition:opacity .35s ease}
+.zenx-page-loader.is-hidden{opacity:0;pointer-events:none}
+.zenx-page-loader-inner{display:flex;flex-direction:column;align-items:center;gap:1rem;padding:1.5rem;text-align:center}
+.zenx-page-loader-img{display:block;max-width:min(18rem,72vw);max-height:9rem;width:auto;height:auto;object-fit:contain}
+.zenx-page-loader-spinner{display:block;width:3rem;height:3rem;border-radius:50%;border:.32rem solid color-mix(in srgb,var(--zenx-loader-color,#1f6fb2) 22%,transparent);border-top-color:var(--zenx-loader-color,#1f6fb2);animation:zenx-loader-spin .8s linear infinite}
+.zenx-page-loader-text{font-weight:700;letter-spacing:.02em}
+@keyframes zenx-loader-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){
+  .zenx-page-loader{transition:none}
+  .zenx-page-loader-spinner{animation:none}
+}
+@media print{.zenx-page-loader{display:none!important}}
+
+/* Product Quick View modal */
+.zenx-card .zenx-quickview-btn{min-height:2.75rem;font-weight:700}
+.zenx-quickview-modal .modal-content{border-radius:1rem}
+.zenx-qv-main{position:relative;aspect-ratio:1/1;background:#fff;border:1px solid var(--zenx-border);border-radius:var(--zenx-radius);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.zenx-qv-main-img{max-width:100%;max-height:100%;object-fit:contain;padding:.75rem}
+.zenx-qv-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:2.75rem;height:2.75rem;border-radius:50%;font-size:1.75rem;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 .25rem .75rem rgba(23,54,93,.18)}
+.zenx-qv-arrow--prev{left:.75rem}
+.zenx-qv-arrow--next{right:.75rem}
+.zenx-qv-thumb{width:4.5rem;height:4.5rem;padding:.25rem;background:#fff;border:2px solid var(--zenx-border);border-radius:.65rem;overflow:hidden}
+.zenx-qv-thumb.active,.zenx-qv-thumb:focus-visible{border-color:var(--zenx-blue)}
+.zenx-qv-thumb img{width:100%;height:100%;object-fit:contain}
+.zenx-qv-swatch{background:none;border:0;padding:0;cursor:pointer}
+.zenx-qv-swatch-empty{width:3.5rem;height:3.5rem;border-radius:.5rem}
+.zenx-qv-qty{width:7rem}
+@media (max-width:575.98px){
+  .zenx-quickview-modal .modal-dialog{margin:.5rem}
+  .zenx-qv-thumb{width:3.75rem;height:3.75rem}
+}
+
+
+/* Homepage Google reviews: Scroller is the default and
+   reuses brand-scroller track/buttons. Grid, List, Cards, Badge, and
+   Carousel are selected in Template Settings > Google Reviews. */
+.zenx-review-card{flex:0 0 22rem;max-width:85vw;scroll-snap-align:start;display:flex;flex-direction:column;gap:.6rem;padding:1.1rem 1.15rem;background:#fff;border:1px solid var(--zenx-border);border-radius:var(--zenx-radius);color:var(--zenx-navy)}
+.zenx-review-stars{color:#f5a623;letter-spacing:.15em;font-size:1.05rem;line-height:1}
+.zenx-review-text{flex:1 1 auto;margin:0;line-height:1.5}
+.zenx-review-author{line-height:1.35}
+.zenx-google-reviews-grid .zenx-review-card{flex:none;max-width:none;height:100%}
+.zenx-google-reviews-list{border-top:1px solid var(--zenx-border)}
+.zenx-review-card--list{flex:none;max-width:none;display:grid;grid-template-columns:minmax(10rem,14rem) 1fr;gap:1rem 2rem;padding:1.15rem .25rem;border:0;border-bottom:1px solid var(--zenx-border);border-radius:0;background:transparent}
+.zenx-review-card--list .zenx-review-meta{display:flex;flex-direction:column;gap:.55rem}
+.zenx-google-reviews-cards{column-count:3;column-gap:1rem}
+.zenx-google-reviews-cards .zenx-review-card{flex:none;max-width:none;width:100%;margin:0 0 1rem;break-inside:avoid;border:0;box-shadow:0 .65rem 1.6rem rgba(23,54,93,.14);position:relative;overflow:hidden}
+.zenx-google-reviews-cards .zenx-review-card::before{content:"\201C";position:absolute;top:-1.15rem;right:.65rem;font-size:5rem;line-height:1;color:rgba(31,111,178,.13);font-weight:800;pointer-events:none}
+.zenx-google-review-badge{display:grid;grid-template-columns:minmax(14rem,18rem) 1fr;gap:1rem;align-items:stretch;padding:1rem;background:linear-gradient(135deg,var(--zenx-navy,#17365d),var(--zenx-blue,#1f6fb2));border-radius:1rem;color:#fff;box-shadow:0 .65rem 1.6rem rgba(23,54,93,.2)}
+.zenx-google-review-badge-score{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.55rem;padding:1rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:.8rem}
+.zenx-google-review-badge-score>strong{font-size:2.6rem;line-height:1}
+.zenx-google-review-badge-g{display:inline-flex;align-items:center;justify-content:center;width:2.4rem;height:2.4rem;border-radius:50%;background:#fff;color:#4285f4;font-size:1.45rem;font-weight:800}
+.zenx-google-review-badge-quotes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.zenx-google-review-badge-quote{background:#fff;color:var(--zenx-navy);border-radius:.8rem;padding:1rem;display:flex;flex-direction:column;gap:.6rem}
+.zenx-google-review-badge-quote p{margin:0;line-height:1.45}
+.zenx-google-review-badge-quote p:nth-of-type(1){flex:1 1 auto}
+.zenx-carousel--reviews .zenx-carousel-track>.zenx-carousel-item{flex:0 0 calc((100% - 2rem)/3);scroll-snap-align:start;display:flex}
+.zenx-carousel--reviews .zenx-review-card{flex:1 1 auto;max-width:none;width:100%}
+@media (max-width:991.98px){
+  .zenx-google-reviews-cards{column-count:2}
+  .zenx-google-review-badge{grid-template-columns:1fr}
+  .zenx-carousel--reviews .zenx-carousel-track>.zenx-carousel-item{flex-basis:calc((100% - 1rem)/2)}
+}
+@media (max-width:767.98px){
+  .zenx-review-card--list{grid-template-columns:1fr;gap:.6rem}
+  .zenx-google-review-badge-quotes{grid-template-columns:1fr}
+}
+@media (max-width:575.98px){
+  .zenx-review-card{flex-basis:17rem}
+  .zenx-google-reviews-cards{column-count:1}
+  .zenx-carousel--reviews .zenx-carousel-track>.zenx-carousel-item{flex-basis:86%}
+}
+@media (prefers-reduced-motion:reduce){.zenx-review-scroller-track{scroll-behavior:auto}}
+@media print{.zenx-review-scroller .zenx-brand-scroller-btn{display:none!important}.zenx-review-scroller-track{overflow:visible;flex-wrap:wrap}}
+
+
+/* Homepage catalog downloads: category PDF cards, chunked
+   parts for large categories. Settings: Template Settings > Catalog Downloads. */
+.zenx-catalog-card{height:100%;background:#fff;border:1px solid var(--zenx-border);border-radius:var(--zenx-radius);overflow:hidden;box-shadow:0 .35rem 1rem rgba(23,54,93,.08)}
+.zenx-catalog-card>img{display:block;width:100%;height:8.5rem;object-fit:cover}
+.zenx-catalog-parts summary{list-style:none;cursor:pointer}
+.zenx-catalog-parts summary::-webkit-details-marker{display:none}
+.zenx-catalog-part-links{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;margin-top:.6rem;max-height:12rem;overflow-y:auto;padding-right:.15rem}
+.zenx-catalog-part-links a{display:block;padding:.35rem .5rem;border:1px solid var(--zenx-border);border-radius:.5rem;color:var(--zenx-blue);font-size:.85rem;font-weight:700;text-decoration:none;text-align:center}
+.zenx-catalog-part-links a:hover,.zenx-catalog-part-links a:focus-visible{background:var(--zenx-warm)}
+.zenx-catalog-part-links a span{font-weight:400;color:#5b6b7c}
+@media (max-width:575.98px){.zenx-catalog-card>img{height:7rem}}
+
+/* Buy-box batch: Volume Savings, free-shipping message,
+   Beat-a-Price / Report a Price. */
+.zenx-volume-savings{border:1px solid var(--zenx-border);border-radius:var(--zenx-radius);background:#f4f9f4;padding:.85rem 1rem;margin-bottom:1rem}
+.zenx-volume-savings h2{font-size:1rem;font-weight:800;color:var(--zenx-navy);margin-bottom:.45rem}
+.zenx-volume-savings ul{list-style:none;margin:0;padding:0}
+.zenx-volume-savings li{padding:.28rem 0;border-top:1px solid rgba(23,54,93,.12);font-weight:600}
+.zenx-volume-savings li:first-child{border-top:0}
+.zenx-free-shipping-message{display:flex;align-items:center;gap:.6rem;border-radius:var(--zenx-radius);font-weight:700}
+.zenx-free-shipping-message svg{flex:0 0 auto}
+.zenx-beat-price{border:1px solid var(--zenx-border);border-radius:var(--zenx-radius);background:#fff8ec;padding:.85rem 1rem;margin-top:1rem}
+.zenx-beat-price strong{color:var(--zenx-navy)}
+.zenx-report-price-form .form-label{font-weight:700}
+
+/* Homepage newsletter pop-up: same own signup/the welcome coupon as
+   footer; delay/exit intent and close memory in Template Settings. */
+.zenx-newsletter-popup .modal-content{border:0;box-shadow:0 1.25rem 3rem rgba(15,39,69,.28)}
+.zenx-newsletter-popup .modal-header{padding:1.5rem 1.5rem 0}
+.zenx-newsletter-popup .modal-body{padding-left:1.5rem;padding-right:1.5rem}
+.zenx-newsletter-popup .modal-title{color:var(--zenx-navy)}
+.zenx-newsletter-popup .form-control{min-height:3rem}
+.zenx-newsletter-popup-msg:empty{display:none}
+@media (max-width:575.98px){
+  .zenx-newsletter-popup .modal-dialog{margin:.75rem}
+  .zenx-newsletter-popup .modal-header{padding:1.25rem 1.25rem 0}
+  .zenx-newsletter-popup .modal-body{padding-left:1.25rem;padding-right:1.25rem}
+}
+
+/* Homepage polish: sale countdown, back-to-top, cookie notice.
+   Settings: Template Settings > Homepage Polish. Back-to-top sits above the
+   Chatra button (bottom-right); Google badge is bottom-left. */
+.zenx-countdown{background:linear-gradient(120deg,#7a1020,#b01e32 60%,#dc3545);color:#fff;border-radius:1rem;padding:1.1rem 1.25rem;box-shadow:0 .35rem 1rem rgba(122,16,32,.25)}
+.zenx-countdown-clock{display:flex;gap:.5rem}
+.zenx-countdown-clock span{display:flex;flex-direction:column;align-items:center;min-width:3.4rem;padding:.4rem .5rem;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:.65rem}
+.zenx-countdown-clock strong{font-size:1.35rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.zenx-countdown-clock small{text-transform:uppercase;letter-spacing:.08em;font-size:.65rem;opacity:.85}
+.zenx-countdown--product{padding:.8rem 1rem;border-radius:.85rem}
+.zenx-countdown--product .zenx-countdown-clock span{min-width:2.9rem;padding:.3rem .4rem}
+.zenx-countdown--product .zenx-countdown-clock strong{font-size:1.1rem}
+.zenx-back-to-top{position:fixed;right:1.1rem;bottom:6.2rem;z-index:1040;width:3rem;height:3rem;border:0;border-radius:50%;background:var(--zenx-blue,#1f6fb2);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 .35rem 1rem rgba(23,54,93,.35);cursor:pointer}
+.zenx-back-to-top[hidden]{display:none}
+.zenx-back-to-top:hover,.zenx-back-to-top:focus-visible{background:var(--zenx-navy,#17365d)}
+.zenx-cookie-notice{position:fixed;left:1rem;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:1045;box-sizing:border-box;width:auto;max-width:56rem;max-height:calc(100dvh - 2rem);overflow:auto;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 1.25rem;padding:.9rem 1.1rem;background:var(--zenx-navy-dark,#0f2745);color:#fff;border-radius:var(--zenx-radius,.75rem);box-shadow:0 .5rem 1.5rem rgba(15,39,69,.4)}
+.zenx-cookie-notice p{flex:1 1 16rem;min-width:0;overflow-wrap:anywhere}
+.zenx-cookie-notice a{color:#ffd9a0;font-weight:700;overflow-wrap:anywhere}
+.zenx-cookie-notice .btn{flex:0 1 auto;max-width:100%;min-width:0;font-weight:700;white-space:normal}
+@media (max-width:575.98px){
+  .zenx-countdown-clock span{min-width:2.9rem}
+  .zenx-cookie-notice{left:.5rem;right:.5rem;bottom:calc(.5rem + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 1rem);flex-direction:column;align-items:stretch;gap:.65rem;padding:.8rem .9rem}
+  .zenx-cookie-notice p{flex:0 1 auto}
+  .zenx-cookie-notice .btn{align-self:flex-end}
+  .zenx-back-to-top{right:.8rem;bottom:5.6rem}
+}
+@media (max-width:359.98px){
+  .zenx-cookie-notice{left:.35rem;right:.35rem;padding:.7rem .75rem;font-size:.92rem}
+  .zenx-cookie-notice .btn{align-self:stretch}
+}
+@media print{.zenx-back-to-top,.zenx-cookie-notice{display:none!important}}
+
+/* Listing/search filter chips: filter options are pill
+   buttons, active filters are removable chips with an ×. */
+.zenx-filter-chip{font-weight:600;display:inline-flex;align-items:center;gap:.4rem}
+.zenx-filter-chip .badge{font-weight:700}
+.zenx-active-chip{font-weight:700;display:inline-flex;align-items:center;gap:.35rem}
+.zenx-active-chip span{font-size:1rem;line-height:1}
+
+/* Product polish: availability, review stars beside price,
+   short description, Prop 65 warning, prev/next product nav. */
+.zenx-availability strong{color:var(--zenx-navy)}
+.zenx-review-summary{display:inline-flex;align-items:center;gap:.35rem;text-decoration:none;font-weight:600}
+.zenx-review-summary:hover,.zenx-review-summary:focus-visible{text-decoration:underline}
+.zenx-review-stars{color:#e8a100;letter-spacing:.08em;font-size:1.05rem;line-height:1}
+.zenx-short-desc{color:#3d4a5a;margin-bottom:1rem}
+.zenx-prop65 a{color:#664d03;text-decoration:none}
+.zenx-prop65 a:hover,.zenx-prop65 a:focus-visible{text-decoration:underline}
+.zenx-prop65 img{flex:0 0 auto}
+.zenx-prev-next .btn{font-weight:600}
+
+/* Instant search suggestions */
+.zenx-search-suggestions{position:absolute;top:calc(100% + .35rem);left:0;right:0;z-index:1040;max-height:min(70vh,34rem);overflow:auto;background:var(--bs-body-bg,#fff);color:var(--bs-body-color,#212529);border:1px solid var(--bs-border-color,#dee2e6);border-radius:.75rem;box-shadow:0 1rem 2.5rem rgba(15,39,69,.22);padding:.35rem}
+.zenx-search-suggestions[hidden]{display:none}
+.zenx-suggest-heading{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--bs-secondary-color,#6c757d);padding:.55rem .65rem .25rem}
+.zenx-suggest-item{display:flex;align-items:center;gap:.75rem;padding:.5rem .65rem;border-radius:.55rem;color:inherit;text-decoration:none}
+.zenx-suggest-item:hover,.zenx-suggest-item:focus,.zenx-suggest-item.zenx-suggest-active{background:var(--bs-tertiary-bg,#f1f3f5);color:inherit;text-decoration:none;outline:none}
+.zenx-suggest-thumb{width:3rem;height:3rem;flex:0 0 3rem;object-fit:contain;border-radius:.4rem;background:#fff}
+.zenx-suggest-noimg{display:flex;align-items:center;justify-content:center;background:var(--bs-tertiary-bg,#f1f3f5);color:var(--bs-secondary-color,#6c757d);font-size:.65rem;text-align:center}
+.zenx-suggest-main{min-width:0;flex:1 1 auto}
+.zenx-suggest-name{display:block;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.zenx-suggest-meta{display:block;font-size:.82rem;color:var(--bs-secondary-color,#6c757d);overflow-wrap:anywhere}
+.zenx-suggest-price{flex:0 0 auto;font-weight:700;text-align:right;max-width:42%}
+.zenx-suggest-all{display:block;text-align:center;font-weight:700;padding:.65rem;border-top:1px solid var(--bs-border-color,#dee2e6);margin-top:.35rem}
+@media (max-width:575.98px){.zenx-search-suggestions{max-height:65vh}.zenx-suggest-thumb{width:2.6rem;height:2.6rem;flex-basis:2.6rem}.zenx-suggest-price{font-size:.9rem}}
+
+/* Homepage carousels: grid/carousel per homepage section.
+   Settings: Template Settings > Homepage Carousels. Native scroll-snap
+   track; arrows/dots/autoplay in jscript_zenx.js. */
+.zenx-carousel{position:relative;display:flex;align-items:stretch;gap:.6rem;flex-wrap:wrap;width:100%;min-width:0}
+.zenx-carousel-track{display:flex;gap:1rem;overflow-x:auto;scroll-behavior:smooth;scroll-snap-type:x mandatory;padding:.35rem .15rem .8rem;flex:1 1 0;min-width:0;scrollbar-width:thin}
+.zenx-carousel-track:focus-visible{outline:3px solid var(--zenx-blue);outline-offset:2px}
+.zenx-carousel-track>.col{scroll-snap-align:start;padding:0}
+.zenx-carousel--products .zenx-carousel-track>.col{flex:0 0 calc((100% - 3rem)/4)}
+.zenx-carousel--categories .zenx-carousel-track>.col{flex:0 0 calc((100% - 3rem)/4)}
+.zenx-carousel--testimonials .zenx-carousel-track>.zenx-carousel-item{flex:0 0 100%;scroll-snap-align:start;display:flex;justify-content:center}
+.zenx-carousel-btn{flex:0 0 2.75rem;align-self:center;width:2.75rem;height:2.75rem;border-radius:50%;border:1px solid var(--zenx-border);background:#fff;color:var(--zenx-navy);font-size:1.8rem;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.zenx-carousel-btn:hover,.zenx-carousel-btn:focus-visible{background:var(--zenx-warm);color:var(--zenx-blue)}
+.zenx-carousel-btn:disabled{opacity:.35;cursor:default}
+/* Keep prev/track/next on one row (left/right arrows); only dots wrap below. */
+.zenx-carousel>[data-zenx-carousel-prev]{order:0}
+.zenx-carousel>[data-zenx-carousel-track]{order:1}
+.zenx-carousel>[data-zenx-carousel-next]{order:2}
+.zenx-carousel>.zenx-carousel-dots{order:3}
+.zenx-brand-scroller>[data-zenx-brand-prev],.zenx-brand-scroller>[data-zenx-review-prev]{order:0}
+.zenx-brand-scroller>[data-zenx-brand-track],.zenx-brand-scroller>[data-zenx-review-track]{order:1}
+.zenx-brand-scroller>[data-zenx-brand-next],.zenx-brand-scroller>[data-zenx-review-next]{order:2}
+.zenx-carousel-dots{flex:1 1 100%;display:flex;justify-content:center;gap:.45rem;padding:.15rem 0 .35rem}
+.zenx-carousel-dot{width:.7rem;height:.7rem;border-radius:50%;border:1px solid var(--zenx-border);background:#fff;padding:0;cursor:pointer}
+.zenx-carousel-dot.is-active{background:var(--zenx-blue);border-color:var(--zenx-blue)}
+.zenx-testimonial-card{height:100%;width:100%;max-width:52rem;margin:0;display:flex;flex-direction:column;gap:.7rem;padding:1.4rem 1.5rem;background:#fff;border:1px solid var(--zenx-border);border-radius:var(--zenx-radius);color:var(--zenx-navy);text-align:center;align-items:center}
+.zenx-testimonial-quote{flex:1 1 auto;margin:0;font-size:1.12rem;line-height:1.55}
+.zenx-testimonial-author{line-height:1.35}
+@media (max-width:1199.98px){
+  .zenx-carousel--products .zenx-carousel-track>.col{flex-basis:calc((100% - 2rem)/3)}
+  .zenx-carousel--categories .zenx-carousel-track>.col{flex-basis:calc((100% - 2rem)/3)}
+}
+@media (max-width:767.98px){
+  .zenx-carousel--products .zenx-carousel-track>.col{flex-basis:calc((100% - 1rem)/2)}
+  .zenx-carousel--categories .zenx-carousel-track>.col{flex-basis:calc((100% - 1rem)/2)}
+  .zenx-carousel-btn{flex-basis:2.35rem;width:2.35rem;height:2.35rem}
+}
+@media (max-width:479.98px){
+  .zenx-carousel--products .zenx-carousel-track>.col{flex-basis:82%}
+  .zenx-carousel--categories .zenx-carousel-track>.col{flex-basis:72%}
+  .zenx-testimonial-card{padding:1.1rem 1rem}
+  .zenx-testimonial-quote{font-size:1.02rem}
+}
+@media (prefers-reduced-motion:reduce){.zenx-carousel-track{scroll-behavior:auto}}
+@media print{.zenx-carousel-btn,.zenx-carousel-dots{display:none!important}.zenx-carousel-track{overflow:visible;flex-wrap:wrap}}
+
+/* zenX style variants (Template Settings > Styles). Classic = current look;
+   every non-classic rule is scoped to its body class. */
+.zenx-tile{position:relative}
+.zenx-tile>span:last-child{position:relative;z-index:2}
+
+/* Header styles */
+body.zenx-header-style-centered .zenx-header-main{text-align:center}
+body.zenx-header-style-centered .zenx-logo{justify-content:center}
+body.zenx-header-style-centered .zenx-search-form{max-width:42rem;margin-left:auto;margin-right:auto}
+body.zenx-header-style-centered .zenx-header-actions{justify-content:center!important}
+body.zenx-header-style-centered .zenx-nav .navbar-nav{margin-left:auto!important;margin-right:auto!important}
+body.zenx-header-style-compact .zenx-header-main{padding-top:.55rem!important;padding-bottom:.55rem!important}
+body.zenx-header-style-compact .zenx-header-meta,body.zenx-header-style-compact .zenx-header-phone{font-size:.78rem;margin-top:.15rem!important}
+body.zenx-header-style-compact .zenx-logo-img{max-height:3rem;width:auto}
+body.zenx-header-style-compact .zenx-search-form .form-control,body.zenx-header-style-compact .zenx-search-form .btn{padding-top:.45rem;padding-bottom:.45rem;font-size:1rem}
+body.zenx-header-style-compact .zenx-nav .nav-link{padding-top:.5rem;padding-bottom:.5rem}
+body.zenx-header-style-dark .zenx-header{background:var(--zenx-navy-dark,#0f2745);color:#fff;border-bottom-color:rgba(255,255,255,.18)!important}
+body.zenx-header-style-dark .zenx-header-meta,body.zenx-header-style-dark .zenx-header .text-muted{color:#cbd8e6!important}
+body.zenx-header-style-dark .zenx-logo-text{color:#fff}
+body.zenx-header-style-dark .zenx-nav{background:var(--zenx-navy,#17365d);border-top-color:rgba(255,255,255,.16)}
+body.zenx-header-style-dark .zenx-nav .nav-link{color:#fff}
+body.zenx-header-style-dark .zenx-nav .nav-link:hover,body.zenx-header-style-dark .zenx-nav .nav-link:focus{background:rgba(255,255,255,.12);color:#fff}
+body.zenx-header-style-dark .zenx-header-actions .btn-outline-secondary{color:#fff;border-color:rgba(255,255,255,.55)}
+body.zenx-header-style-dark .zenx-header-actions .btn-outline-secondary:hover{background:#fff;color:var(--zenx-navy-dark,#0f2745)}
+body.zenx-header-style-minimal .zenx-header{border-bottom:0!important;box-shadow:none}
+body.zenx-header-style-minimal .zenx-nav{background:transparent;border-top:0}
+body.zenx-header-style-minimal .zenx-nav .nav-link{font-weight:500}
+body.zenx-header-style-minimal .zenx-search-form .form-control{border-radius:999px;padding-left:1.1rem}
+body.zenx-header-style-minimal .zenx-search-form .btn{border-radius:999px}
+body.zenx-header-style-minimal .zenx-header-actions .btn{border-color:transparent;background:transparent;color:var(--zenx-navy)}
+body.zenx-header-style-minimal .zenx-header-actions .btn:hover{background:var(--zenx-warm)}
+body.zenx-header-style-search-first .zenx-search-form .form-control{border-radius:999px;padding-left:1.2rem}
+body.zenx-header-style-search-first .zenx-search-form .btn{border-radius:999px;padding-left:1.4rem;padding-right:1.4rem}
+body.zenx-header-style-search-first .zenx-nav .navbar-nav{margin-left:auto!important;margin-right:auto!important}
+body.zenx-header-style-search-first .zenx-nav .nav-link{text-transform:uppercase;letter-spacing:.04em;font-size:.92rem}
+@media (min-width:992px){
+  body.zenx-header-style-search-first .zenx-header-main .row>*:nth-child(1){width:24%}
+  body.zenx-header-style-search-first .zenx-header-main .row>*:nth-child(2){width:52%}
+  body.zenx-header-style-search-first .zenx-header-main .row>*:nth-child(3){width:24%}
+  body.zenx-header-style-centered .zenx-header-main .row>*{width:100%}
+}
+
+/* Homepage layouts (home page only) */
+body.zenx-home-layout-showcase#indexHomeBody .zenx-hero{border-radius:1.5rem;box-shadow:0 1.25rem 3rem rgba(15,39,69,.22)}
+body.zenx-home-layout-showcase#indexHomeBody #zenxMain>section{margin-bottom:3.5rem!important}
+body.zenx-home-layout-showcase#indexHomeBody #zenxMain>section>h2,body.zenx-home-layout-showcase#indexHomeBody #zenxMain>section>.d-flex>h2{text-align:center;font-size:2rem}
+body.zenx-home-layout-showcase#indexHomeBody #zenxMain>section>h2:after,body.zenx-home-layout-showcase#indexHomeBody #zenxMain>section>.d-flex>h2:after{content:"";display:block;width:4rem;height:.25rem;border-radius:999px;background:var(--zenx-accent);margin:.65rem auto 0}
+body.zenx-home-layout-compact#indexHomeBody #zenxMain{padding-top:1rem!important}
+body.zenx-home-layout-compact#indexHomeBody .zenx-hero{border-radius:.6rem;margin-bottom:1.25rem!important}
+body.zenx-home-layout-compact#indexHomeBody #zenxMain>section{margin-bottom:1.75rem!important}
+body.zenx-home-layout-compact#indexHomeBody #zenxMain>section>h2,body.zenx-home-layout-compact#indexHomeBody #zenxMain>section>.d-flex>h2{font-size:1.35rem;margin-bottom:.75rem!important}
+body.zenx-home-layout-editorial#indexHomeBody .zenx-hero{border-radius:0;border-left:.5rem solid var(--zenx-accent)}
+body.zenx-home-layout-editorial#indexHomeBody #zenxMain>section{margin-bottom:4rem!important}
+body.zenx-home-layout-editorial#indexHomeBody #zenxMain>section>h2,body.zenx-home-layout-editorial#indexHomeBody #zenxMain>section>.d-flex>h2{font-family:Georgia,"Times New Roman",serif;font-size:2.1rem;font-weight:600;letter-spacing:.01em}
+body.zenx-home-layout-editorial#indexHomeBody .zenx-card,body.zenx-home-layout-editorial#indexHomeBody .zenx-tile{border-radius:0}
+body.zenx-home-layout-catalog#indexHomeBody .zenx-hero{border-radius:.35rem}
+body.zenx-home-layout-catalog#indexHomeBody #zenxMain>section{margin-bottom:2rem!important}
+body.zenx-home-layout-catalog#indexHomeBody #zenxMain>section>h2,body.zenx-home-layout-catalog#indexHomeBody #zenxMain>section>.d-flex{background:var(--zenx-navy);color:#fff;padding:.65rem 1rem;border-radius:.35rem}
+body.zenx-home-layout-catalog#indexHomeBody #zenxMain>section>.d-flex>h2{color:#fff;margin-bottom:0!important}
+body.zenx-home-layout-catalog#indexHomeBody #zenxMain>section>.d-flex a{color:#fff}
+body.zenx-home-layout-centered#indexHomeBody .zenx-hero{text-align:center}
+body.zenx-home-layout-centered#indexHomeBody .zenx-hero .d-flex{justify-content:center}
+body.zenx-home-layout-centered#indexHomeBody #zenxMain>section>h2,body.zenx-home-layout-centered#indexHomeBody #zenxMain>section>.d-flex>h2{text-align:center}
+body.zenx-home-layout-centered#indexHomeBody #zenxMain>section>.d-flex{justify-content:center!important;gap:1rem}
+
+/* Footer styles */
+body.zenx-footer-style-centered .zenx-footer{text-align:center}
+body.zenx-footer-style-centered .zenx-footer .zenx-logo{justify-content:center}
+body.zenx-footer-style-centered .zenx-footer-links li{text-align:center}
+body.zenx-footer-style-centered .zenx-newsletter-form .d-flex{justify-content:center}
+body.zenx-footer-style-compact .zenx-footer .container-xl{padding-top:1.5rem!important;padding-bottom:1.5rem!important}
+body.zenx-footer-style-compact .zenx-footer-links li{margin-bottom:.15rem}
+body.zenx-footer-style-compact .zenx-footer h2{margin-bottom:.45rem}
+body.zenx-footer-style-light .zenx-footer{background:#f4f6f8;color:#334155;border-top:1px solid var(--zenx-border)}
+body.zenx-footer-style-light .zenx-footer a,body.zenx-footer-style-light .zenx-footer-links a{color:var(--zenx-navy)}
+body.zenx-footer-style-light .zenx-footer .text-white-50{color:#64748b!important}
+body.zenx-footer-style-light .zenx-footer hr{border-color:#cbd5e1!important}
+body.zenx-footer-style-minimal .zenx-footer h2{font-size:.78rem;letter-spacing:.12em;opacity:.75}
+body.zenx-footer-style-minimal .zenx-footer-links li{margin-bottom:.2rem}
+body.zenx-footer-style-minimal .zenx-footer .container-xl{padding-top:2rem!important;padding-bottom:2rem!important}
+body.zenx-footer-style-mega .zenx-footer{border-top:.4rem solid var(--zenx-accent)}
+body.zenx-footer-style-mega .zenx-footer h2{font-size:1rem;letter-spacing:.06em;margin-bottom:1rem}
+body.zenx-footer-style-mega .zenx-footer-links li{margin-bottom:.65rem}
+body.zenx-footer-style-mega .zenx-footer-links a{font-size:1.02rem}
+body.zenx-footer-style-mega .zenx-footer .container-xl{padding-top:4rem!important;padding-bottom:4rem!important}
+
+/* Category tile styles */
+body.zenx-category-tile-overlay .zenx-tile{border:0}
+body.zenx-category-tile-overlay .zenx-tile-img{aspect-ratio:4/3}
+body.zenx-category-tile-overlay .zenx-tile>span:last-child{position:absolute;left:0;right:0;bottom:0;color:#fff;background:linear-gradient(transparent,rgba(15,39,69,.88));padding-top:2.2rem!important}
+body.zenx-category-tile-circle .zenx-tile{border:0;background:transparent;text-align:center}
+body.zenx-category-tile-circle .zenx-tile:hover{box-shadow:none;transform:none}
+body.zenx-category-tile-circle .zenx-tile-img{aspect-ratio:1/1;border-radius:50%;max-width:13rem;margin:0 auto;border:1px solid var(--zenx-border)}
+body.zenx-category-tile-circle .zenx-tile>span:last-child{text-align:center}
+body.zenx-category-tile-list .zenx-tile{display:flex;align-items:stretch}
+body.zenx-category-tile-list .zenx-tile-img{flex:0 0 38%;aspect-ratio:auto;min-height:7rem}
+body.zenx-category-tile-list .zenx-tile>span:last-child{display:flex!important;align-items:center;flex:1 1 auto}
+body.zenx-category-tile-minimal .zenx-tile{border:0;background:transparent}
+body.zenx-category-tile-minimal .zenx-tile:hover{box-shadow:none;transform:none}
+body.zenx-category-tile-minimal .zenx-tile-img{border-radius:.9rem}
+body.zenx-category-tile-minimal .zenx-tile>span:last-child{padding-left:.25rem!important;padding-right:.25rem!important}
+body.zenx-category-tile-editorial .zenx-tile{border:0;border-radius:0;background:transparent}
+body.zenx-category-tile-editorial .zenx-tile:hover{box-shadow:none;transform:none}
+body.zenx-category-tile-editorial .zenx-tile-img{aspect-ratio:16/10;border-radius:0}
+body.zenx-category-tile-editorial .zenx-tile>span:last-child{font-family:Georgia,"Times New Roman",serif;font-size:1.25rem;padding-left:0!important}
+
+/* Category label styles (combine with tile styles; label rules come last) */
+body.zenx-category-label-centered .zenx-tile>span:last-child{text-align:center}
+body.zenx-category-label-uppercase .zenx-tile>span:last-child{text-transform:uppercase;letter-spacing:.07em;font-size:.92rem}
+body.zenx-category-label-pill .zenx-tile>span:last-child{display:inline-block!important;width:fit-content;max-width:calc(100% - 1.5rem);margin:.75rem;background:var(--zenx-warm);border:1px solid var(--zenx-border);border-radius:999px;padding:.45rem .9rem!important}
+body.zenx-category-label-bar .zenx-tile>span:last-child{background:var(--zenx-navy);color:#fff;text-align:center}
+body.zenx-category-label-overlay .zenx-tile>span:last-child{position:absolute;left:0;right:0;bottom:0;color:#fff;background:linear-gradient(transparent,rgba(15,39,69,.88));padding-top:2.2rem!important}
+body.zenx-category-label-accent .zenx-tile>span:last-child{box-shadow:inset 0 -.28rem 0 var(--zenx-accent)}
+
+/* Product image badge styles */
+body.zenx-product-badge-pill .zenx-card-badge{border-radius:999px;padding:.45rem .75rem;text-transform:uppercase;letter-spacing:.05em;box-shadow:0 .35rem .9rem rgba(15,39,69,.25)}
+body.zenx-product-badge-ribbon .zenx-card-badge{top:1rem;left:-.35rem;border-radius:0 .35rem .35rem 0;padding:.45rem .9rem;text-transform:uppercase;letter-spacing:.05em;box-shadow:0 .35rem .8rem rgba(15,39,69,.25)}
+body.zenx-product-badge-ribbon .zenx-card-badge--cfp{left:auto;right:-.35rem;border-radius:.35rem 0 0 .35rem}
+body.zenx-product-badge-circle .zenx-card-badge{width:4.4rem;height:4.4rem;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;line-height:1.1;padding:.45rem}
+body.zenx-product-badge-corner .zenx-card-badge{top:0;left:0;border-radius:0 0 .6rem 0;padding:.5rem .8rem;text-transform:uppercase}
+body.zenx-product-badge-corner .zenx-card-badge--cfp{left:auto;right:0;border-radius:0 0 0 .6rem}
+body.zenx-product-badge-minimal .zenx-card-badge{background:#fff!important;color:var(--zenx-navy)!important;border:1px solid var(--zenx-border);border-radius:999px;padding:.4rem .7rem}
+body.zenx-product-badge-bottom .zenx-card-badge{top:auto;bottom:.55rem}
+body.zenx-product-badge-bottom .zenx-card-badge--cfp{bottom:.55rem}
+
+/* Product card / category listing styles */
+body.zenx-listing-compact .zenx-card{border-radius:.45rem}
+body.zenx-listing-compact .zenx-card-img{aspect-ratio:4/3}
+body.zenx-listing-compact .zenx-card .card-body{padding:.7rem}
+body.zenx-listing-compact .zenx-card-title{font-size:.9rem}
+body.zenx-listing-compact .zenx-price{font-size:1rem}
+body.zenx-listing-borderless .zenx-card{border:0;background:transparent}
+body.zenx-listing-borderless .zenx-card:hover{box-shadow:none}
+body.zenx-listing-borderless .zenx-card-img{border:1px solid var(--zenx-border);border-radius:.9rem}
+body.zenx-listing-borderless .zenx-card .card-body{padding-left:.25rem;padding-right:.25rem}
+body.zenx-listing-shadow .zenx-card{border:0;box-shadow:0 .65rem 1.6rem rgba(15,39,69,.13)}
+body.zenx-listing-shadow .zenx-card:hover{box-shadow:0 1rem 2.2rem rgba(15,39,69,.2);transform:translateY(-2px)}
+body.zenx-listing-editorial .zenx-card{border-radius:0}
+body.zenx-listing-editorial .zenx-card-title{font-family:Georgia,"Times New Roman",serif;font-size:1.12rem}
+body.zenx-listing-editorial .zenx-brand{color:var(--zenx-blue)}
+body.zenx-listing-list #zenxListingGrid .row>*{width:100%;flex:0 0 100%}
+body.zenx-listing-list #zenxListingGrid .zenx-card{flex-direction:row}
+body.zenx-listing-list #zenxListingGrid .zenx-card-img{flex:0 0 15rem;aspect-ratio:auto;min-height:12rem;border-bottom:0;border-right:1px solid var(--zenx-border)}
+body.zenx-listing-list #zenxListingGrid .zenx-card .card-body{flex:1 1 auto}
+@media (max-width:575.98px){
+  body.zenx-listing-list #zenxListingGrid .zenx-card-img{flex-basis:8.5rem;min-height:9rem}
+  body.zenx-product-badge-circle .zenx-card-badge{width:3.7rem;height:3.7rem;font-size:.72rem}
+  body.zenx-home-layout-showcase#indexHomeBody #zenxMain>section>h2,body.zenx-home-layout-editorial#indexHomeBody #zenxMain>section>h2{font-size:1.55rem}
+}
+@media (prefers-reduced-motion:reduce){
+  body.zenx-listing-shadow .zenx-card:hover{transform:none}
+}
+
+
+/* Mega menu bar colors (Template Settings > Colors). These explicit
+   choices win over header-style presets so the bar can be recolored
+   independently; hover/open states keep the readable white/blue pair. */
+.zenx-nav,
+body.zenx-header-style-dark .zenx-nav,
+body.zenx-header-style-minimal .zenx-nav{background:var(--zenx-mega-menu-bg,#f7f3ec);color:var(--zenx-mega-menu-text,#17365d)}
+.zenx-nav .nav-link,
+body.zenx-header-style-dark .zenx-nav .nav-link,
+body.zenx-header-style-minimal .zenx-nav .nav-link{color:var(--zenx-mega-menu-text,#17365d)}
+.zenx-nav .navbar-toggler{color:var(--zenx-mega-menu-text,#17365d)}
+
+
+/* Specials listing title + More Info tag.
+   Scoped to #specialsListing only so category/search listings are unchanged.
+   Core product_listing renders titles as plain Bootstrap h3 (~1.75rem);
+   this brings them down to card-title size. */
+#specialsListing #productListing h3.itemTitle{font-size:1rem;line-height:1.3;font-weight:600;margin:.55rem 0 .35rem}
+#specialsListing #productListing h3.itemTitle a{color:var(--zenx-navy,#17365d);text-decoration:none}
+#specialsListing #productListing h3.itemTitle a:hover{color:var(--zenx-blue,#1f6fb2);text-decoration:underline}
+#specialsListing #productListing .listingDescription{font-size:.85rem;line-height:1.45;color:#555;margin-bottom:.55rem}
+#specialsListing #productListing a.moreinfoLink.list-more{display:inline-block;padding:.28rem .7rem;border-radius:999px;background:var(--zenx-navy,#17365d);color:#fff!important;font-size:.75rem;font-weight:700;line-height:1.2;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+#specialsListing #productListing a.moreinfoLink.list-more:hover{background:var(--zenx-blue,#1f6fb2);color:#fff!important;text-decoration:none}
+
+
+/* Empty cart page product boxes.
+   Root cause: the stock columnar boxes render 8 columns at width:12% with
+   280px-wide images (IMAGE_PRODUCT_NEW_WIDTH=280) and no max-width, so
+   each image overflows its narrow cell and overlaps the next one, and long
+   names/prices run together. The boxes use the old float layout, not the
+   template's responsive .zenx-card grid.
+   Fix (CSS only, scoped to #shoppingCartDefault so homepage/category boxes
+   are untouched): lay each row out as a 4-column grid, let cells size to
+   the grid, cap images at the cell width. Covers New Products, Featured
+   Products and Specials, which share the same markup. */
+#shoppingCartDefault .centerBoxWrapper{margin-bottom:1.5rem}
+#shoppingCartDefault .centerBoxWrapper > div > div > div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-bottom:1rem}
+#shoppingCartDefault .centerBoxWrapper .centerBoxContentsNew,
+#shoppingCartDefault .centerBoxWrapper .centerBoxContentsFeatured,
+#shoppingCartDefault .centerBoxWrapper .centerBoxContentsSpecials{width:auto!important;float:none!important;margin:0;padding:.75rem;background:#fff;border:1px solid var(--zenx-border,#dee2e6);border-radius:var(--zenx-radius,.75rem);overflow:hidden;overflow-wrap:break-word}
+#shoppingCartDefault .centerBoxWrapper .centerBoxContentsNew img,
+#shoppingCartDefault .centerBoxWrapper .centerBoxContentsFeatured img,
+#shoppingCartDefault .centerBoxWrapper .centerBoxContentsSpecials img{max-width:100%;height:auto;display:block;margin:0 auto .5rem}
+#shoppingCartDefault .centerBoxWrapper .centerBoxContentsNew a,
+#shoppingCartDefault .centerBoxWrapper .centerBoxContentsFeatured a,
+#shoppingCartDefault .centerBoxWrapper .centerBoxContentsSpecials a{overflow-wrap:break-word}
+#shoppingCartDefault .centerBoxWrapper br.clearBoth{display:none}
+@media (max-width:991.98px){
+  #shoppingCartDefault .centerBoxWrapper > div > div > div{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:575.98px){
+  #shoppingCartDefault .centerBoxWrapper > div > div > div{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Header category nav: single row, never wraps. Labels stay on one line;
+   categories that do not fit move into a "More" dropdown (jscript_zenx.js).
+   Without JS the row scrolls sideways instead of wrapping. */
+@media (min-width:992px){
+  .zenx-nav:not(.zenx-nav--vertical) .navbar-collapse{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  .zenx-nav:not(.zenx-nav--vertical) .navbar-collapse::-webkit-scrollbar{display:none}
+  .zenx-nav:not(.zenx-nav--vertical) .navbar-collapse.zenx-nav--more-ready{overflow:visible}
+  .zenx-nav:not(.zenx-nav--vertical) .navbar-nav{flex-wrap:nowrap}
+  .zenx-nav:not(.zenx-nav--vertical) .navbar-nav>.nav-item{flex:0 0 auto}
+  .zenx-nav:not(.zenx-nav--vertical) .navbar-nav>.nav-item>.nav-link{white-space:nowrap}
+  /* "More" overflow dropdown */
+  .zenx-nav .zenx-nav-more-menu{min-width:14rem;padding:.4rem}
+  .zenx-nav .zenx-nav-more-menu>.nav-item{position:static;list-style:none}
+  .zenx-nav .zenx-nav-more-menu>.nav-item>.nav-link{display:flex;align-items:center;justify-content:space-between;gap:1rem;
+    padding:.55rem .75rem;border-radius:.5rem;white-space:nowrap}
+  .zenx-nav .zenx-nav-more-menu>.nav-item>.nav-link:hover,
+  .zenx-nav .zenx-nav-more-menu>.nav-item>.nav-link:focus{background:var(--zenx-warm,#f7f3ec);color:var(--zenx-blue)}
+  /* A moved category's own menu opens from the More row: mega panel drops
+     below the bar aligned to the More button; simple list expands inline. */
+  .zenx-nav .zenx-nav-more-menu>.nav-item>.dropdown-menu.zenx-mega-menu{left:auto!important;right:0;transform:none;
+    width:min(58rem,92vw)}
+  .zenx-nav .zenx-nav-more-menu>.nav-item.zenx-nav-item--simple>.dropdown-menu{position:static;float:none;
+    box-shadow:none;border:0;margin:0 0 .35rem;padding:.15rem 0 .15rem .75rem;max-height:50dvh}
+  .zenx-nav .zenx-nav-more-menu>.nav-item.zenx-nav-item--simple:hover>.dropdown-menu,
+  .zenx-nav .zenx-nav-more-menu>.nav-item.zenx-nav-item--simple:focus-within>.dropdown-menu{display:block}
+}
+
+/* Card action buttons (Quick View / Add to Cart): flex items default to
+   min-width:auto, so on narrow 2-column mobile cards the pair overflowed
+   the card edge and Add to Cart was cut off. Let them shrink and wrap,
+   and stack them full-width on small phones. */
+.zenx-card-actions>.btn{flex:1 1 0;min-width:0;padding:.55rem .4rem;font-size:.92rem;line-height:1.2;white-space:normal;overflow-wrap:break-word}
+.zenx-quickview-modal .btn-lg{min-width:0;white-space:normal}
+@media (max-width:575.98px){
+  .zenx-card-actions{flex-direction:column}
+  .zenx-card-actions>.btn{width:100%}
+}
+
+/* Nav contrast guard scope (v1.0.11): the guard may turn bar text white
+   on a dark/blue bar, but the "More" dropdown, the vertical category
+   rail and mega-menu panels sit on white. Their links must stay dark
+   navy regardless of the bar colours, never white-on-white. */
+.zenx-nav .dropdown-menu{color:#17365d}
+.zenx-nav .zenx-nav-more-menu>.nav-item>.nav-link,
+.zenx-nav--vertical .zenx-vertical-rail .nav-link,
+.zenx-nav .dropdown-menu .dropdown-item,
+.zenx-mega-cat,.zenx-mega-all{color:#17365d}
+.zenx-nav .zenx-nav-more-menu>.nav-item>.nav-link:hover,
+.zenx-nav .zenx-nav-more-menu>.nav-item>.nav-link:focus,
+.zenx-nav--vertical .zenx-vertical-rail .nav-link:hover,
+.zenx-nav--vertical .zenx-vertical-rail .nav-link:focus,
+.zenx-nav .dropdown-menu .dropdown-item:hover,
+.zenx-nav .dropdown-menu .dropdown-item:focus{background:#eef4fa;color:#1f6fb2}
+.zenx-mega-cat:hover,.zenx-mega-cat:focus,
+.zenx-mega-all:hover,.zenx-mega-all:focus{color:#1f6fb2}

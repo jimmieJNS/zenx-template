@@ -1,0 +1,10 @@
+/* Flexible Returns Authorization (RMA) printable label popup.
+   Adapted from Flexible Return Authorization (RMA) by divavocals (with
+   rbarbour), based on the original Returns Authorization by Clyde Jones. */
+body {
+  margin: 0;
+  font-family: verdana, arial, helvetica, sans-serif;
+  font-size: 24px;
+  color: #000;
+  background-color: #fff;
+}

@@ -1,78 +1,279 @@
-# zenX Template v1.0
+# zenX Template v1.0.11
 
-Universal commerce template for Zen Cart 2.2.2, built on Bootstrap 5.3 (vendored locally, no CDN). Mobile-first, accessible, override-based, no core edits.
+A universal commerce template for Zen Cart 2.2.2, built on Bootstrap 5.3
+(vendored locally — no CDN). Mobile-first, accessible, override-based, and
+with no core-file edits. It works for any retail or service business: your
+own catalog, categories, and store name supply the content, and nothing in
+the package assumes a particular store.
 
-## Contents
+This is a **template, not an encapsulated plugin** — there is no
+`zc_plugins/` folder, manifest, or Plugin Manager entry.
 
-- `jns_bootstrap5/` — the template folder (display name in Zen Cart: **zenX**; the folder keeps its original internal name `jns_bootstrap5`).
-- `includes/languages/english/` — template-specific language files (define pages + order-total overrides).
-- `INSTRUCTIONS.md` — install and use instructions.
+## Features
+
+- Bootstrap 5.3 responsive layout: sticky header, mega menu, utility
+  banner, category tiles, brand scroller, and a configurable footer.
+- Product listings and search results with chip filters (brand, price,
+  availability, and color families when that data exists in your store).
+- Product pages with a Swiper image slider, GLightbox gallery, hover zoom,
+  attribute swatches, price/stock badges, and optional quantity
+  calculators.
+- Homepage sections drawn from your own catalog: hero, new products,
+  specials, featured products, categories, and brands.
+- Cart, checkout payment, account, contact, brands, returns, and
+  order-status pages restyled to match.
+- Works on a stock store: optional data sources (MAP price columns, a
+  barcode column, color-family tables, calculator columns) are only read
+  when they exist, and the template degrades gracefully without them.
+- Optional integrations are off or blank by default and only load when you
+  configure them: Google Fonts, Google Analytics 4, Google reviews,
+  Google Maps embed, and the Roomvo visualizer.
+- Features that need a companion plugin — footer newsletter form and
+  homepage newsletter pop-up, Product Quick View, instant search
+  suggestions, catalog PDF downloads, and the product-page
+  "Report a Price" button with its Beat-a-Price Guarantee text — are
+  **off by default** and only render when you explicitly turn them on
+  *and* the plugin that serves them is installed. A stock store never
+  shows a form, button, or link that points at a missing endpoint.
+- Product options are shown whenever a product has them, including
+  options that do not change the price, and a Call for Price product
+  cannot be added to the cart — its product page shows a call prompt
+  instead of the quantity box and Add to Cart button.
+- Stock labels follow your store's own data: on a stock Zen Cart store
+  they come from quantity on hand alone (In Stock / Special Order).
+
+## Changelog
+
+- **v1.0.11** — nav contrast guard scoped to the bar: when the guard
+  turns bar text white on a dark/blue bar, the "More" dropdown, the
+  vertical category rail and mega-menu panels (all on white) now keep
+  dark navy links instead of inheriting white-on-white. Listing cards
+  for calculator and attribute products show Choose Options (linking to
+  the product page, calculator anchor for calculator products) instead
+  of Add to Cart, so options/calculations cannot be bypassed from a
+  card. Shipping estimator gains a City field and shows the city in
+  the quote summary. Includes v1.0.10 (estimator rates on a stock
+  store), v1.0.9, v1.0.8 and v1.0.7 below.
+
+- **v1.0.10** — shipping estimator rates now show on a stock store.
+  The estimator template waited for a ZIP-entered flag that only a
+  customized `shipping_estimator.php` sets; it now derives that flag
+  itself (logged-in shoppers, or a postcode entered in the estimator),
+  so entering a ZIP shows the rates table instead of the ZIP prompt
+  forever.
+
+- **v1.0.9** — cart / checkout stock notice is now a pale-blue
+  information notice (`zenx-stock-warning`) instead of the pink
+  error bar. Real payment/message errors stay red. The notice text
+  itself comes from your store language files
+  (`OUT_OF_STOCK_CAN_CHECKOUT`), so drop-ship stores can word it as
+  ship-direct instead of backorder.
+
+- **v1.0.8** — cookie notice is fully responsive: its text can shrink
+  and wrap inside the fixed footer block, the accept button cannot force
+  horizontal overflow, and on small phones the message and button stack
+  within the viewport (including safe-area spacing).
+
+- **v1.0.7** — mobile product-card buttons fixed: Quick View / Add to
+  Cart could overflow narrow 2-column cards and get cut off at the card
+  edge; they now shrink/wrap and stack full-width on small phones. Nav
+  contrast guard: if the configured mega-menu text/background colours
+  fail WCAG 4.5:1, the text swaps to white or navy, whichever reads
+  best (dark text on a blue nav bar was hard to read).
+
+- **v1.0.6** — support routing only, no storefront changes: the template
+  description in `template_info.php` (what Tools > Template Selection
+  shows) now names the Zen Cart Plugin Library as the download source
+  and links the support thread
+  https://www.zen-cart.com/threads/207553 — support is in that forum
+  thread. README/INSTRUCTIONS version bumped to match.
+
+- **v1.0.5** — products priced by attributes (base price 0, options carry
+  the price) are no longer treated as Call for Price: they show core's
+  "Starting at: ..." price and keep their Add to Cart button, on cards,
+  the product page, and catalog PDFs. Call for Price now means the
+  product is flagged Call for Price, or has no price at all (base price
+  0, not free, no priced attributes). The two message files now also
+  ship in `includes/languages/english/html_includes/` itself, so they
+  appear in **Tools > Define Pages Editor** as the instructions say
+  (the `zenx_bootstrap5/` copies remain the template overrides the
+  editor edits). Read-only product options are shown again, and the
+  "Product not found" phone link is drawn.
+
+- **v1.0.4** — header category menu stays on one row: labels no longer
+  wrap when a store has many top-level categories. Categories that do
+  not fit move into a trailing "More" dropdown (their own mega/simple
+  menus still open from there) and move back when there is room; without
+  JavaScript the row scrolls sideways instead of wrapping.
+
+- **v1.0.2** — single-popup guard: when the zenX Newsletter Signup
+  plugin's own popup is enabled, the template no longer renders a second
+  newsletter pop-up on top of it (the plugin popup is the one that
+  shows). Fixes two stacked pop-ups when both were turned on.
+
+- **v1.0.1** — everything renamed from the old `jns` prefix to `zenX`:
+  template folder `zenx_bootstrap5`, `zenx_*` functions and files,
+  `ZENX_TPL_*` settings, `zenx-` CSS classes. Settings, companion
+  plugins, tables, and files from before the rename are still read
+  (dual-read), so an existing store keeps its configuration; see
+  "Upgrade" below. Product options that do not change the price are shown
+  again; Call for Price products can no longer be added to the cart;
+  the "Report a Price" button and Beat-a-Price text only appear when
+  the zenX Beat-a-Price / Report a Price plugin is installed and
+  enabled; stock labels fall back to quantity on hand (In Stock /
+  Special Order) on stores without a Shipping column, and the mobile
+  menu heading uses your store name; Flexible Return Authorization and
+  Dynamic Price Updater authors credited; double-escaped links fixed.
+- **v1.0.0** — first Library release.
+
+## Requirements
+
+- Zen Cart **2.2.2** (built and tested on 2.2.2; earlier versions are not
+  tested).
+- PHP 8.2 or later (the same as Zen Cart 2.2.2).
+- No other plugin is required for the template to display.
 
 ## Install
 
-This is a **template, not an encapsulated plugin** - there is no
-`zc_plugins/` folder, manifest or Plugin Manager entry. Copy
-`jns_bootstrap5/` into `includes/templates/` and the
-`includes/languages/english/` contents into your store's
-`includes/languages/english/` (keeping structure), then Admin > Tools >
-Template Selection > **zenX**. Full steps in INSTRUCTIONS.md.
+1. **Back up your store** — files and database — and test on a copy first
+   if you can.
+2. Copy the `includes/` folder from this package into your store root,
+   keeping the structure. You should end up with
+   `includes/templates/zenx_bootstrap5/` (the template folder; its display
+   name in Zen Cart is **zenX**) and the template language files under
+   `includes/languages/english/`.
+3. In admin, go to **Tools > Template Selection**, pick **zenX**, and
+   save.
+4. Check the storefront: homepage, a category page, a product page, cart,
+   checkout, login, and My Account — on a phone as well as a desktop.
+
+Full steps, upgrade, and uninstall instructions are in `INSTRUCTIONS.md`.
+
+## Settings
+
+The template runs on sensible built-in defaults by itself: your store name
+shows as text until you add a logo, accents are navy `#17365d`, and the
+optional features above stay off.
+
+For a settings panel — logo and favicon upload, colours, fonts, labels,
+feature toggles, calculators, map, and more — install the companion
+**zenX Template Settings** plugin (separate package). Settings live in
+that plugin's `ZENX_TPL_*` configuration, so they survive template-file
+upgrades.
+
+The footer message and the product-page help message are editable in
+**Tools > Define Pages Editor** (`define_zenx_footer_message.php` and
+`define_zenx_product_help.php`); use `{phone}` to insert your linked header
+phone number, or leave a message blank to hide it.
+
+## Companion plugins (all optional)
+
+These zenX plugins were built alongside this template. Each is a separate
+package; the template works without them and simply does not show the
+related feature.
+
+- **zenX Template Settings** — the settings panel described above; also
+  provides the Ajax endpoints for Product Quick View and instant search
+  suggestions.
+- **zenX Newsletter Signup** — serves the footer newsletter form and the
+  homepage newsletter pop-up.
+- **zenX Product Tabs** and **zenX Product Videos** — their tabs and video
+  gallery are drawn by this template on product pages.
+- **zenX Additional Images** — admin gallery image manager; the template
+  displays the gallery images it manages.
+- **zenX Printable Catalog** — catalog PDF downloads.
+- **zenX Beat-a-Price / Report a Price** — serves the product-page
+  "Report a Price" button and Beat-a-Price Guarantee text. Without this
+  plugin installed and enabled, neither the button nor the guarantee
+  text is shown.
+- **zenX Structured Data** — JSON-LD structured data.
+- **zenX Chatra Live Chat** — manages the Chatra widget; the template
+  positions its own buttons clear of the Chatra button.
 
 ## Upgrade
 
-Back up first, copy the new `jns_bootstrap5/` and language files over
-the old ones, then re-check homepage/category/product/cart/checkout.
-Settings live in the separate zenX Template Settings plugin (its
-`JNS_TPL_*` configuration), so they survive a template-file upgrade.
+Back up first, copy the new `includes/` folder over your store's
+`includes/` (keeping structure), then re-check homepage, category,
+product, cart, checkout, login, and My Account. There is no Plugin Manager
+upgrade step for a template, and your Template Settings configuration is
+not stored in these files.
 
-## Uninstall / purge
+**Upgrading from v1.0.0 (the `jns_bootstrap5` folder):** v1.0.1 renamed
+the template folder to `zenx_bootstrap5`, so copying the new files does
+not overwrite the old template — both folders sit side by side. After
+copying, go to **Tools > Template Selection**, pick **zenX** (the
+`zenx_bootstrap5` folder), and save; also re-check **Tools > Layout
+Boxes Controller** for the new template if you use sideboxes. Your
+settings carry over: the template reads `ZENX_TPL_*` settings first and
+falls back to the pre-rename `JNS_TPL_*` values your companion plugins
+stored, and older companion plugins (Ajax endpoints, newsletter and
+catalog endpoints, define-page files, logo/favicon files) keep working
+through the same dual-read. Keep the old `jns_bootstrap5` folder until
+you have checked the storefront — switching Template Selection back to
+it is the rollback — then delete it and the matching old language
+folders (`includes/languages/english/jns_bootstrap5/`,
+`html_includes/jns_bootstrap5/`, `modules/order_total/jns_bootstrap5/`).
 
-Tools > Template Selection > pick another template, then delete
-`includes/templates/jns_bootstrap5/` and the
-`includes/languages/english/jns_bootstrap5/` +
-`html_includes/jns_bootstrap5/` + `modules/order_total/jns_bootstrap5/`
-folders. The template creates no database tables and no configuration
-of its own, so there is nothing to purge in the database; uninstall
-Template Settings separately if you also remove it. A cached Google
-reviews file may exist at `cache/jns_google_reviews.json` - delete it
-for a complete removal.
+## Uninstall
 
-## External services (all optional, off/blank by default)
+In **Tools > Template Selection**, pick another template, then delete
+`includes/templates/zenx_bootstrap5/` and the
+`includes/languages/english/zenx_bootstrap5/`,
+`includes/languages/english/html_includes/zenx_bootstrap5/`, and
+`includes/languages/english/modules/order_total/zenx_bootstrap5/` folders,
+and the two message files in `includes/languages/english/html_includes/`
+(`define_zenx_footer_message.php` and `define_zenx_product_help.php`).
+The template creates no database tables and no configuration of its own,
+so there is nothing to purge in the database. If you also remove the
+Template Settings plugin, uninstall it separately. A cached Google
+reviews file may exist at `cache/zenx_google_reviews.json` — delete it for
+a complete removal. If you used the zenX Printable Catalog plugin, the
+template may also have written a `catalog-downloads/` folder in your
+store root (generated catalog PDFs) — delete that folder too. Switching templates is reversible; your previous
+template's files are untouched.
 
-Google Fonts (only when a Google font is chosen in Template Settings),
-Google Analytics 4 (only with a Measurement ID), Google Places reviews
-+ Google Customer Reviews (only with Place/merchant IDs), Google Maps
-embed (only with your embed URL), Roomvo visualizer (off by default,
-needs a Roomvo account), YouTube/Vimeo embeds for product videos you
-add, and - only when ZX POS is installed - Bootstrap/jQuery-confirm CDN
-files plus a FontAwesome kit if you set `JNS_TPL_FONTAWESOME_KIT_ID`.
-Bootstrap/Swiper/GLightbox for the storefront are vendored locally.
+## Support
 
-## What was cleaned for the community package
+- Download: the Zen Cart Plugin Library listing for **zenX Template**
+  is the download source for this package — get the current release
+  there, not from any other site or repository.
+- Zen Cart forum support thread:
+  https://www.zen-cart.com/threads/207553
+  ("zenX — Bootstrap 5 template + 20 plugins, built for a real store")
 
-Source: the `jns_bootstrap5` template from the zenX staging store, plus its three template-specific language-file trees. Staging and live were not changed.
+Please include your Zen Cart and PHP versions and the page where you see
+the problem when asking for help.
 
-- Removed 15 leftover `.bak` development backup files.
-- Removed the store's logo image (`images/jns-logo-20261210-wide.png`). Without an uploaded logo the header/footer show the store name as text.
-- Logo text fallback no longer says "JNS / Flooring & Supplies" — it now shows the store's own name (`STORE_NAME`).
-- Map embed default no longer points at the original store's address — it is blank until the store owner pastes their own Google Map embed URL.
-- Roomvo visualizer default changed from on to **off** (the template-side default; the Template Settings plugin's own default is on — turn it off there too unless the store has a Roomvo account).
-- Admin-directory fallback in the catalog-downloads helper changed from the original store's admin folder name to the standard `admin/`.
-- Comments naming the original store owner reworded to neutral wording.
-- Kept, and documented in INSTRUCTIONS.md: the inert vapor-barrier (Visqueen) blocks (only render if a `visqueen_optout_needed()` helper exists), the ZX POS template overrides (only load when ZX POS is installed), and the generic navy "S" favicon (`jns-favicon-default.svg`).
-- **Vanilla fixes Dec 14, 2026:** removed remaining store-specific defaults - hidden manufacturer ids on the brands page/homepage scroller, a hardcoded store name in the Google Reviews link (now `STORE_NAME`), a coupon code in the newsletter-popup default text (codes are emailed only), hardcoded category/manufacturer ids (flooring, carpet, shop-by-room, nav fallback and Parts now resolve by category name or use the store's own top categories), a hardcoded FontAwesome kit id (now the optional `JNS_TPL_FONTAWESOME_KIT_ID` setting, blank = none), and the $100 free-shipping text (now the `JNS_TPL_FREE_SHIPPING_THRESHOLD` setting, default 100). Companion-plugin tables are resolved honouring `DB_PREFIX`.
-- **Robustness fixes found by test-installing on a clean Zen Cart 2.2.2 store (Dec 11, 2026):** the template fatally assumed the Numinix Product Fields MAP columns, the store's own `Shipping` product column, the `products_barcode` column, the `calculator_mode` category column, and the `jns_product_color_family` table all exist. Each is now guarded (column/table existence checks with harmless stand-ins), so the template loads cleanly on a stock store and keeps its full behavior where those data sources exist. The store-specific hidden-brand exclusions (manufacturers 116 and 89) were also removed from search/listings. These fixes were applied to the packaged template only — the staging copy was not changed and should get the same fixes before cutover, since they make the template safer there too.
-- **Test result:** after the fixes, homepage, categories, product pages, cart, search (including the availability filters), login, create-account, new-products, specials, and contact pages all return 200 with no errors on the clean test store.
+## License and credits
 
-## Companion plugins
+Licensed under the GNU General Public License v2.0 — see `LICENSE`.
 
-- zenX Template Settings (settings panel for this template — strongly recommended)
-- zenX Product Tabs and zenX Product Videos (their storefront display is drawn by this template)
-- zenX Additional Images, zenX Structured Data, zenX Chatra Live Chat
+Vendored third-party libraries, each under its own MIT license:
 
-## Decisions still open
+- **Bootstrap 5.3.9** — Copyright 2011–2026 The Bootstrap Authors (MIT).
+- **jQuery 3.7.1** — Copyright OpenJS Foundation and other contributors
+  (MIT).
+- **Swiper 14.5.0** — Copyright 2014–2026 Vladimir Kharlampidi (MIT).
+- **GLightbox** — Copyright 2018–2026 Biati Digital (MIT).
 
-Author name (manifests say `zenX`), license (GPL-2.0, matching Zen Cart), support URL/contact, and whether to rename the `jns_bootstrap5` folder and the `JNS_`/`Jns` configuration prefix before publishing. Renaming the template folder is a bigger change — every template-path reference assumes the current folder name — so it should be decided before the first upload, not after.
+The order-total language files under
+`includes/languages/english/modules/order_total/zenx_bootstrap5/` are
+generic coupon/gift-voucher instruction text, guarded so they only apply
+when a one-page checkout is enabled; the original attribution (lat9,
+One-Page Checkout) is retained in those files.
 
-## License
+Other third-party code adapted in this template, credited in the files
+themselves:
 
-Licensed under the GNU General Public License v2.0 — see LICENSE.
+- **Flexible Return Authorization (RMA)** by **divavocals** (with
+  **rbarbour**), based on the original **Returns Authorization** by
+  **Clyde Jones** (Zen Cart Plugin Library #1692) — the returns
+  templates (`tpl_returns_default.php`,
+  `tpl_returns_request_default.php`, `popup_returns/tpl_main_page.php`)
+  and their style sheets are Bootstrap 5 adaptations of that plugin's
+  templates.
+- **Dynamic Price Updater** by **Dan Parry** (Chrome), **Erik
+  Kerkhoven** (Design75), **mc12345678**, and **torvista** —
+  `jscript/jscript_dynamic_price_updater.php` is that plugin's script,
+  kept with its original header; it only runs when Dynamic Price
+  Updater is installed and enabled.
