@@ -90,11 +90,24 @@ a{color:var(--zenx-blue)}
 .zenx-price{font-size:1.15rem;font-weight:800;color:var(--zenx-navy)}
 .zenx-unit{color:#6c757d;font-size:.85rem;margin-left:.15rem}
 .zenx-cfp{font-weight:700;color:var(--zenx-accent)}
-/* Extra clearance below the category nav: the breadcrumb was close enough
+/* Breadcrumb trail (Template Settings > Styles > Breadcrumb style).
+   Extra clearance below the category nav: the breadcrumb was close enough
    that moving up to click it crossed a mega-menu link/bridge and opened a
    panel over the breadcrumb. The padding also enlarges its click target. */
-.zenx-breadcrumb{font-size:.9rem;color:#6c757d;margin-top:1rem;padding:.35rem 0;line-height:1.5}
-.zenx-breadcrumb a{color:var(--zenx-blue);text-decoration:none;padding:.35rem 0}
+.zenx-breadcrumb{--zenx-crumb-link:#1f6fb2;--zenx-crumb-text:#6c757d;--zenx-crumb-bg:#eef4fa;--zenx-crumb-sep:#adb5bd;--zenx-crumb-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;font-size:var(--zenx-crumb-size);color:var(--zenx-crumb-text);margin-top:1rem;padding:.35rem 0;line-height:1.5}
+.zenx-breadcrumb a{color:var(--zenx-crumb-link);text-decoration:none;padding:.35rem 0}
+.zenx-breadcrumb a:hover,.zenx-breadcrumb a:focus-visible{text-decoration:underline}
+.zenx-crumb-sep{color:var(--zenx-crumb-sep)}
+.zenx-crumb[aria-current="page"]{color:var(--zenx-crumb-text);font-weight:600}
+.zenx-crumb-home{display:inline-flex;vertical-align:-.12em;margin-right:.3em}
+.zenx-breadcrumb--pill .zenx-crumb{background:var(--zenx-crumb-bg);border-radius:99px;padding:.22em .8em}
+.zenx-breadcrumb--pill .zenx-crumb a{padding:0}
+.zenx-breadcrumb--chevron{gap:2px}
+.zenx-breadcrumb--chevron .zenx-crumb{background:var(--zenx-crumb-bg);padding:.3em 1em .3em 1.35em;clip-path:polygon(0 0,calc(100% - .65em) 0,100% 50%,calc(100% - .65em) 100%,0 100%,.65em 50%)}
+.zenx-breadcrumb--chevron .zenx-crumb:first-child{padding-left:.9em;clip-path:polygon(0 0,calc(100% - .65em) 0,100% 50%,calc(100% - .65em) 100%,0 100%)}
+.zenx-breadcrumb--chevron .zenx-crumb a{padding:0}
+.zenx-breadcrumb--slash{text-transform:uppercase;letter-spacing:.06em}
+@media print{.zenx-breadcrumb{display:none}}
 .zenx-filter{border:1px solid var(--zenx-border);border-radius:.75rem;background:#fff}
 .zenx-filter h2,.zenx-filter h3{font-size:1rem;font-weight:800;color:var(--zenx-navy);text-transform:uppercase;letter-spacing:.05em}
 .zenx-swatch{display:inline-flex;flex-direction:column;align-items:center;gap:.25rem;width:4.5rem;text-decoration:none;color:#212529;font-size:.72rem;text-align:center}

@@ -1,4 +1,4 @@
-# zenX Template v1.0.14
+# zenX Template v1.0.15
 
 A universal commerce template for Zen Cart 2.2.2, built on Bootstrap 5.3
 (vendored locally — no CDN). Mobile-first, accessible, override-based, and
@@ -43,6 +43,14 @@ This is a **template, not an encapsulated plugin** — there is no
   they come from quantity on hand alone (In Stock / Special Order).
 
 ## Changelog
+
+- **v1.0.15** — breadcrumb styles: Simple (default, unchanged look),
+  Pill, Chevron, and Slash, with link / current-page / background /
+  separator colors, text size, separator character, and an optional
+  home icon, all set in zenX Template Settings > Styles (with a live
+  preview there). Styling is visual only — the SEO BreadcrumbList
+  structured data (zenX Structured Data) is unchanged. Without the
+  settings plugin the breadcrumb keeps its classic Simple look.
 
 - **v1.0.14** — legacy product PDF links (`product_extra_fields`
   file_1..file_4) now resolve from `product_documents/`, the same

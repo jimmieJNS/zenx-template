@@ -972,6 +972,57 @@ function zenx_tpl_style_classes() {
     }
     return implode(' ', $classes);
 }
+/** Breadcrumb style settings, validated. Defaults = the classic simple trail. */
+function zenx_breadcrumb_style() {
+    $style = zenx_tpl_setting('ZENX_TPL_BREADCRUMB_STYLE', 'simple');
+    return in_array($style, ['simple', 'pill', 'chevron', 'slash'], true) ? $style : 'simple';
+}
+function zenx_breadcrumb_separator() {
+    $choice = zenx_tpl_setting('ZENX_TPL_BREADCRUMB_SEPARATOR', 'auto');
+    if (zenx_breadcrumb_style() === 'chevron') return '';
+    $map = ['chevron' => '›', 'slash' => '/', 'arrow' => '→', 'dot' => '•', 'pipe' => '|', 'none' => ''];
+    if (isset($map[$choice])) return $map[$choice];
+    return zenx_breadcrumb_style() === 'slash' ? '/' : '›';
+}
+/**
+ * Breadcrumb trail HTML in the chosen style. Visual only: the SEO
+ * BreadcrumbList JSON-LD is built separately by zenX Structured Data
+ * from the same trail data and is not affected by styling.
+ */
+function zenx_breadcrumb_html($breadcrumb) {
+    $style = zenx_breadcrumb_style();
+    $sep = zenx_breadcrumb_separator();
+    $sepHtml = $sep === '' ? '' : '<span class="zenx-crumb-sep" aria-hidden="true">' . zenx_e($sep) . '</span>';
+    $trail = $breadcrumb->trail($sepHtml, '<span class="zenx-crumb">', '</span>');
+    // Mark the final crumb as the current page for assistive tech.
+    $pos = strrpos($trail, '<span class="zenx-crumb">');
+    if ($pos !== false) {
+        $trail = substr_replace($trail, '<span class="zenx-crumb" aria-current="page">', $pos, strlen('<span class="zenx-crumb">'));
+    }
+    if (zenx_tpl_enabled('ZENX_TPL_BREADCRUMB_HOME_ICON', false)) {
+        $icon = '<span class="zenx-crumb-home" aria-hidden="true"><svg viewBox="0 0 16 16" width="1em" height="1em" fill="currentColor" focusable="false"><path d="M8 1 1 7h2v7h4V9h2v5h4V7h2z"/></svg></span>';
+        $linkPos = strpos($trail, '<a ');
+        $textPos = $linkPos === false ? false : strpos($trail, '>', $linkPos);
+        if ($textPos !== false) {
+            $trail = substr_replace($trail, $icon, $textPos + 1, 0);
+        } else {
+            $trail = str_replace('<span class="zenx-crumb">', '<span class="zenx-crumb">' . $icon, $trail);
+        }
+    }
+    $color = static function ($key, $default) {
+        $value = strtolower(trim(zenx_tpl_setting($key, $default)));
+        return preg_match('/^#[0-9a-f]{6}$/', $value) ? $value : $default;
+    };
+    $size = (int)zenx_tpl_setting('ZENX_TPL_BREADCRUMB_SIZE', '14');
+    $size = max(11, min(20, $size));
+    $vars = '--zenx-crumb-link:' . $color('ZENX_TPL_BREADCRUMB_COLOR_LINK', '#1f6fb2')
+        . ';--zenx-crumb-text:' . $color('ZENX_TPL_BREADCRUMB_COLOR_TEXT', '#6c757d')
+        . ';--zenx-crumb-bg:' . $color('ZENX_TPL_BREADCRUMB_COLOR_BG', '#eef4fa')
+        . ';--zenx-crumb-sep:' . $color('ZENX_TPL_BREADCRUMB_COLOR_SEPARATOR', '#adb5bd')
+        . ';--zenx-crumb-size:' . $size . 'px';
+    return '<nav aria-label="Breadcrumb" class="zenx-breadcrumb zenx-breadcrumb--' . $style
+        . ' mb-3" style="' . $vars . '">' . $trail . '</nav>';
+}
 function zenx_tpl_enabled($key, $default = false) {
     [$found, $value] = zenx_setting_value($key);
     if (!$found) return (bool)$default;

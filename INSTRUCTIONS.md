@@ -1,6 +1,6 @@
 # zenX Template — Instructions
 
-Version 1.0.14 · Requires Zen Cart 2.2.2 · Author: zenX · License: GPL-2.0
+Version 1.0.15 · Requires Zen Cart 2.2.2 · Author: zenX · License: GPL-2.0
 (the same license as Zen Cart)
 
 ## What it is
@@ -91,6 +91,7 @@ to the old folder; once the storefront checks out, delete the old
   must be named `zenx-favicon-<name>.ico/.png/.svg`. Without an uploaded
   logo, the header and footer show your store name as text; without an
   uploaded favicon, a generic zenX "X" favicon is used.
+- **Breadcrumb style:** Tools > zenX Template Settings > Styles > Breadcrumb style — Simple (default), Pill, Chevron, or Slash, with colors, text size, separator, optional home icon, and a live preview. Visual only; SEO BreadcrumbList structured data is unaffected.
 - **Colours, fonts, labels:** also in Template Settings. The template
   reads the `ZENX_TPL_*` settings; if the plugin is not installed, the
   built-in defaults apply. Note the nav contrast guard: if your chosen
@@ -254,5 +255,5 @@ files keep lat9's One-Page Checkout attribution.
 
 ---
 
-*zenX Template v1.0.14 for Zen Cart 2.2.2. Install on a test copy of your
+*zenX Template v1.0.15 for Zen Cart 2.2.2. Install on a test copy of your
 store first, and keep a backup.*

@@ -23,7 +23,7 @@ if (!$zenx_is_pos) require $template->get_template_dir('tpl_header.php', DIR_WS_
 ?>
 <main id="zenxMain" class="<?= $zenx_is_pos ? 'container-fluid px-3 py-2' : 'container-xl py-4' ?>">
   <?php if (!$zenx_is_pos && !$this_is_home_page && (DEFINE_BREADCRUMB_STATUS == '1' || DEFINE_BREADCRUMB_STATUS == '2')) { ?>
-  <nav aria-label="Breadcrumb" class="zenx-breadcrumb mb-3"><?= $breadcrumb->trail(' <span aria-hidden="true">›</span> ') ?></nav>
+  <?= zenx_breadcrumb_html($breadcrumb) ?>
   <?php } ?>
   <?php
   // Contact map below the breadcrumb, everything else underneath: both the
