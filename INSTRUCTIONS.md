@@ -1,6 +1,6 @@
 # zenX Template — Instructions
 
-Version 1.0.11 · Requires Zen Cart 2.2.2 · Author: zenX · License: GPL-2.0
+Version 1.0.14 · Requires Zen Cart 2.2.2 · Author: zenX · License: GPL-2.0
 (the same license as Zen Cart)
 
 ## What it is
@@ -65,6 +65,12 @@ are not in these files — they live in the zenX Template Settings plugin's
 `ZENX_TPL_*` configuration and survive the upgrade. There is no Plugin
 Manager upgrade step for a template.
 
+**Product PDFs (v1.0.14):** legacy `product_extra_fields` file_1..file_4
+PDFs are now read from `product_documents/` (the same folder uploaded
+Product Tabs PDFs use), not `product_extra_files/`. If your store kept
+those PDFs in `product_extra_files/`, move/merge its contents into
+`product_documents/` when upgrading.
+
 **From v1.0.0 (`jns_bootstrap5`) to v1.0.1 (`zenx_bootstrap5`):** the
 rename means the new files land beside the old template instead of
 overwriting it. Copy the package in, then **Tools > Template
@@ -87,7 +93,12 @@ to the old folder; once the storefront checks out, delete the old
   uploaded favicon, a generic zenX "X" favicon is used.
 - **Colours, fonts, labels:** also in Template Settings. The template
   reads the `ZENX_TPL_*` settings; if the plugin is not installed, the
-  built-in defaults apply.
+  built-in defaults apply. Note the nav contrast guard: if your chosen
+  mega-menu text colour would be unreadable on your chosen bar colour
+  (below the WCAG 4.5:1 minimum), the template keeps your bar colour
+  and swaps the bar text to white or navy, whichever reads best. The
+  "More" dropdown, vertical category rail and mega-menu panels always
+  keep dark links on their white background.
 - **Homepage:** the template shows your store's New Products, Specials,
   Featured Products, and categories from your catalog — nothing is
   hardcoded. There are no sample pictures or demo categories in this
@@ -243,5 +254,5 @@ files keep lat9's One-Page Checkout attribution.
 
 ---
 
-*zenX Template v1.0.11 for Zen Cart 2.2.2. Install on a test copy of your
+*zenX Template v1.0.14 for Zen Cart 2.2.2. Install on a test copy of your
 store first, and keep a backup.*

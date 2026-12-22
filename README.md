@@ -1,4 +1,4 @@
-# zenX Template v1.0.11
+# zenX Template v1.0.14
 
 A universal commerce template for Zen Cart 2.2.2, built on Bootstrap 5.3
 (vendored locally — no CDN). Mobile-first, accessible, override-based, and
@@ -43,6 +43,36 @@ This is a **template, not an encapsulated plugin** — there is no
   they come from quantity on hand alone (In Stock / Special Order).
 
 ## Changelog
+
+- **v1.0.14** — legacy product PDF links (`product_extra_fields`
+  file_1..file_4) now resolve from `product_documents/`, the same
+  folder uploaded Product Tabs PDFs use, instead of the retired
+  `product_extra_files/` folder. If you upgrade a store that kept
+  those PDFs in `product_extra_files/`, move/merge that folder's
+  contents into `product_documents/`.
+
+- **v1.0.13** — horizontal category bar links stay readable on hover
+  and keyboard focus under the Dark and Minimal header styles: the
+  Dark preset's white hover text (drawn for a navy bar) and the
+  Minimal bar-text colour outranked the base hover rule once the bar
+  took its colour from the settings (default cream), so the link
+  could disappear; hover/focus now keep the readable blue-on-white
+  pair under every header style. Shipping estimator: a city value
+  sent as a list (`zone_city[]`) is now ignored instead of logging
+  an "Array to string conversion" PHP warning and being kept as the
+  visitor's city.
+
+- **v1.0.12** — vertical category rail readable under every header
+  style: the v1.0.11 navy-link rule for the rail was less specific
+  than the Dark and Minimal header-style bar rules, so under those two
+  styles the rail links still took the bar text colour and could be
+  white-on-white; the rail, "More" menu and mega-menu panel rules
+  (hover and keyboard focus included) now outrank the bar rules.
+  Shipping estimator City field works on a stock store: stock Zen
+  Cart never stores the typed city, so the template now remembers it
+  itself, keeps it in the field and shows it in the quote summary.
+  Estimator rates also show when the store does not require a
+  postcode. Card action buttons are at least 44px tall.
 
 - **v1.0.11** — nav contrast guard scoped to the bar: when the guard
   turns bar text white on a dark/blue bar, the "More" dropdown, the

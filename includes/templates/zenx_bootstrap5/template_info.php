@@ -5,7 +5,7 @@
  * structured to port to Zen Cart 3.0 encapsulated/child templates.
  */
 $template_name = 'zenX';
-$template_version = 'Version 1.0.11';
+$template_version = 'Version 1.0.14';
 $template_author = 'zenX';
 $template_description = 'zenX universal commerce template (Bootstrap 5.3) for any retail or service business. Mobile-first, accessible, vendored Bootstrap (no CDN), configurable labels, optional quantity calculators and visualizer modules. Download from the Zen Cart Plugin Library (zenX Template). Support thread: https://www.zen-cart.com/threads/207553';
 $template_screenshot = 'screenshot.png';

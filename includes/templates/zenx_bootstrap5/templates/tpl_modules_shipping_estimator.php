@@ -11,6 +11,26 @@ if ($_SESSION['cart']->count_contents() === 0) {
     return;
 }
 
+// City field (v1.0.12): stock Zen Cart 2.2.2 never reads zone_city or
+// sets cart_city, so on a stock store the typed city was dropped, the
+// field came back empty and the quote summary never showed it. Handle
+// it here in the template: remember it in the session (shipping
+// modules that look for cart_city find it on the next quote) and put
+// it on the delivery address the summary prints. A customized
+// shipping_estimator.php that already sets either one is respected —
+// a posted value only replaces it when the shopper actually submitted
+// the estimator form.
+if (isset($_POST['zone_city']) && is_string($_POST['zone_city'])) {
+    $zenx_estimator_city = trim(strip_tags((string)$_POST['zone_city']));
+    $zenx_estimator_city = function_exists('mb_substr')
+        ? mb_substr($zenx_estimator_city, 0, 64)
+        : substr($zenx_estimator_city, 0, 64);
+    $_SESSION['cart_city'] = $zenx_estimator_city;
+}
+if (!empty($_SESSION['cart_city']) && empty($order->delivery['city'])) {
+    $order->delivery['city'] = $_SESSION['cart_city'];
+}
+
 if (empty($extra)) {
     $extra = '';
 } else {
@@ -107,6 +127,8 @@ if (!isset($zenx_estimator_zip_entered)) {
     // rates table never shows on a stock store.
     $zenx_estimator_postcode = trim((string)($postcode ?? ($_SESSION['cart_postcode'] ?? '')));
     $zenx_estimator_zip_entered = (zen_is_logged_in() && !zen_in_guest_checkout())
+        || (defined('CART_SHIPPING_METHOD_ZIP_REQUIRED')
+            && CART_SHIPPING_METHOD_ZIP_REQUIRED !== 'true')
         || ($zenx_estimator_postcode !== ''
             && preg_match('/^[A-Za-z0-9][A-Za-z0-9 -]{2,11}$/', $zenx_estimator_postcode));
 }

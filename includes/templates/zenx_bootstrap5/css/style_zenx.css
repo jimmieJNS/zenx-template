@@ -945,6 +945,20 @@ body.zenx-header-style-minimal .zenx-nav{background:var(--zenx-mega-menu-bg,#f7f
 .zenx-nav .nav-link,
 body.zenx-header-style-dark .zenx-nav .nav-link,
 body.zenx-header-style-minimal .zenx-nav .nav-link{color:var(--zenx-mega-menu-text,#17365d)}
+/* v1.0.13: horizontal-bar hover/focus must keep the readable white/blue
+   pair under Dark and Minimal too. The Dark preset's white-on-translucent
+   hover (drawn for a navy bar) and the Minimal bar-text colour otherwise
+   outrank the base hover rule once the bar takes its colour from the
+   settings (default cream), so the link disappeared on hover/focus.
+   These selectors match the Dark hover rule's specificity and come later,
+   and outrank the Minimal bar-text rule; the vertical-rail / "More" /
+   mega-panel guard at the end of this file is more specific still, so
+   those white panels keep their own readable pair. */
+.zenx-nav .nav-link:hover,.zenx-nav .nav-link:focus,
+body.zenx-header-style-dark .zenx-nav .nav-link:hover,
+body.zenx-header-style-dark .zenx-nav .nav-link:focus,
+body.zenx-header-style-minimal .zenx-nav .nav-link:hover,
+body.zenx-header-style-minimal .zenx-nav .nav-link:focus{color:var(--zenx-blue,#1f6fb2);background:#fff}
 .zenx-nav .navbar-toggler{color:var(--zenx-mega-menu-text,#17365d)}
 
 
@@ -1020,27 +1034,35 @@ body.zenx-header-style-minimal .zenx-nav .nav-link{color:var(--zenx-mega-menu-te
    min-width:auto, so on narrow 2-column mobile cards the pair overflowed
    the card edge and Add to Cart was cut off. Let them shrink and wrap,
    and stack them full-width on small phones. */
-.zenx-card-actions>.btn{flex:1 1 0;min-width:0;padding:.55rem .4rem;font-size:.92rem;line-height:1.2;white-space:normal;overflow-wrap:break-word}
+.zenx-card-actions>.btn{flex:1 1 0;min-width:0;min-height:44px;padding:.55rem .4rem;font-size:.92rem;line-height:1.2;white-space:normal;overflow-wrap:break-word}
 .zenx-quickview-modal .btn-lg{min-width:0;white-space:normal}
 @media (max-width:575.98px){
   .zenx-card-actions{flex-direction:column}
   .zenx-card-actions>.btn{width:100%}
 }
 
-/* Nav contrast guard scope (v1.0.11): the guard may turn bar text white
-   on a dark/blue bar, but the "More" dropdown, the vertical category
-   rail and mega-menu panels sit on white. Their links must stay dark
-   navy regardless of the bar colours, never white-on-white. */
-.zenx-nav .dropdown-menu{color:#17365d}
-.zenx-nav .zenx-nav-more-menu>.nav-item>.nav-link,
-.zenx-nav--vertical .zenx-vertical-rail .nav-link,
-.zenx-nav .dropdown-menu .dropdown-item,
-.zenx-mega-cat,.zenx-mega-all{color:#17365d}
-.zenx-nav .zenx-nav-more-menu>.nav-item>.nav-link:hover,
-.zenx-nav .zenx-nav-more-menu>.nav-item>.nav-link:focus,
-.zenx-nav--vertical .zenx-vertical-rail .nav-link:hover,
-.zenx-nav--vertical .zenx-vertical-rail .nav-link:focus,
-.zenx-nav .dropdown-menu .dropdown-item:hover,
-.zenx-nav .dropdown-menu .dropdown-item:focus{background:#eef4fa;color:#1f6fb2}
-.zenx-mega-cat:hover,.zenx-mega-cat:focus,
-.zenx-mega-all:hover,.zenx-mega-all:focus{color:#1f6fb2}
+/* Nav contrast guard scope (v1.0.11, specificity completed v1.0.12):
+   the guard may turn bar text white on a dark/blue bar, but the "More"
+   dropdown, the vertical category rail and mega-menu panels sit on
+   white. Their links must stay dark navy regardless of the bar colours,
+   never white-on-white. The body + doubled-class selectors below are
+   deliberately more specific than the header-style bar rules
+   (body.zenx-header-style-dark/minimal .zenx-nav .nav-link, including
+   its :hover/:focus form), which otherwise win inside the vertical
+   rail under the Dark and Minimal header styles. */
+body .zenx-nav.zenx-nav .dropdown-menu{color:#17365d}
+body .zenx-nav.zenx-nav .zenx-nav-more-menu>.nav-item>.nav-link,
+body .zenx-nav.zenx-nav--vertical .zenx-vertical-rail .nav-link,
+body .zenx-nav.zenx-nav .dropdown-menu .dropdown-item,
+body .zenx-nav.zenx-nav .zenx-mega-cat,
+body .zenx-nav.zenx-nav .zenx-mega-all{color:#17365d}
+body .zenx-nav.zenx-nav .zenx-nav-more-menu>.nav-item>.nav-link:hover,
+body .zenx-nav.zenx-nav .zenx-nav-more-menu>.nav-item>.nav-link:focus,
+body .zenx-nav.zenx-nav--vertical .zenx-vertical-rail .nav-link:hover,
+body .zenx-nav.zenx-nav--vertical .zenx-vertical-rail .nav-link:focus,
+body .zenx-nav.zenx-nav .dropdown-menu .dropdown-item:hover,
+body .zenx-nav.zenx-nav .dropdown-menu .dropdown-item:focus{background:#eef4fa;color:#1f6fb2}
+body .zenx-nav.zenx-nav .zenx-mega-cat:hover,
+body .zenx-nav.zenx-nav .zenx-mega-cat:focus,
+body .zenx-nav.zenx-nav .zenx-mega-all:hover,
+body .zenx-nav.zenx-nav .zenx-mega-all:focus{color:#1f6fb2}

@@ -221,10 +221,10 @@ if ($zenx_pef_table !== '') {
         }
         for ($i = 1; $i <= 4; $i++) {
             $file = trim((string)($r->fields['file_' . $i] ?? ''));
-            if ($file === '' || !is_file(DIR_FS_CATALOG . 'product_extra_files/' . basename($file))) continue;
+            if ($file === '' || !is_file(DIR_FS_CATALOG . 'product_documents/' . basename($file))) continue;
             $title = trim(rtrim(trim(strip_tags((string)($r->fields['file_' . $i . '_title'] ?? ''))), ':'));
             if ($title === '') $title = trim(str_replace(['_', '-'], ' ', pathinfo($file, PATHINFO_FILENAME)));
-            $zenx_pdfs[] = ['title' => $title, 'url' => DIR_WS_CATALOG . 'product_extra_files/' . rawurlencode(basename($file)),
+            $zenx_pdfs[] = ['title' => $title, 'url' => DIR_WS_CATALOG . 'product_documents/' . rawurlencode(basename($file)),
                 'meta' => 'PDF', 'sort' => $i];
         }
     }
