@@ -61,9 +61,22 @@ function zenx_free_shipping_eligible_values() {
     global $db;
     $values = [];
     if (empty($db)) return $values;
+    // zenX Shipping owns the tag-to-method map now: method_ref 1 is the
+    // FREE Shipping method. Stores still on Advanced Shipper (no zenX
+    // Shipping tables) fall back to its method 1 custom-field values.
+    $prefix = defined('DB_PREFIX') ? DB_PREFIX : '';
+    $zenxTable = $prefix . 'zenx_shipping_tag_methods';
+    if ($db->Execute("SHOW TABLES LIKE '" . str_replace('_', '\\_', $zenxTable) . "'")->RecordCount() > 0) {
+        $r = $db->Execute("SELECT tag AS field_value FROM " . $zenxTable . " WHERE method_ref = 1");
+        while (!$r->EOF) {
+            $values[strtolower(trim((string)$r->fields['field_value']))] = true;
+            $r->MoveNext();
+        }
+        return $values;
+    }
     $table = defined('TABLE_ADVANCED_SHIPPER_METHOD_CUSTOM_PRODUCT_FIELD_VALUES')
         ? TABLE_ADVANCED_SHIPPER_METHOD_CUSTOM_PRODUCT_FIELD_VALUES
-        : (defined('DB_PREFIX') ? DB_PREFIX : '') . 'advshipper_method_custom_product_field_values';
+        : $prefix . 'advshipper_method_custom_product_field_values';
     if ($db->Execute("SHOW TABLES LIKE '" . $table . "'")->RecordCount() > 0) {
         $r = $db->Execute("SELECT field_value FROM " . $table . " WHERE method = 1");
         while (!$r->EOF) {

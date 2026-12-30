@@ -1,4 +1,4 @@
-# zenX Template v1.0.29
+# zenX Template v1.0.30
 
 A universal commerce template for Zen Cart 2.0.0-2.2.3, built on Bootstrap 5.3
 (vendored locally). Mobile-first, accessible, and override-based.
@@ -47,6 +47,7 @@ This is a **template, not an encapsulated plugin** — there is no
 
 ## Changelog
 
+- **v1.0.30** — free-shipping eligibility now reads the zenX Shipping tag map (method 1) when zenX Shipping is installed, falling back to Advanced Shipper method 1 values on stores still using it. Upgrade with Template Settings v1.0.14.
 - **v1.0.29** — category names, keywords, the extra menu link and the free shipping message exclusions come from zenX Template Settings v1.0.13 (Store Rules). Upgrade both together.
 - **v1.0.28** — advice fixes: phone links, store currency in template messages, free shipping amount 0, readable banners, message `class`/`lang`/`dir` kept, and clearer upgrade warnings. Plain file copy.
 - **v1.0.27** — the pop-up cart's free shipping message now says "eligible items" instead of "eligible tools & supplies", so it suits any kind of store.

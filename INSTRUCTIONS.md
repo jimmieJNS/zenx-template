@@ -1,6 +1,6 @@
 # zenX Template — Instructions
 
-Version 1.0.29 · Requires Zen Cart 2.0.0-2.2.3 · Author: zenX · License: GPL-2.0
+Version 1.0.30 · Requires Zen Cart 2.0.0-2.2.3 · Author: zenX · License: GPL-2.0
 (the same license as Zen Cart)
 
 ## What it is
@@ -73,6 +73,8 @@ category, product, cart, checkout, login, and My Account. Apart from those two m
 are not in these files — they live in the zenX Template Settings plugin's
 `ZENX_TPL_*` configuration and survive the upgrade. There is no Plugin
 Manager upgrade step for a template.
+
+**v1.0.30:** free-shipping eligibility reads the zenX Shipping tag map (method 1) when zenX Shipping is installed, with Advanced Shipper method 1 as fallback. Upgrade with Template Settings v1.0.14.
 
 **v1.0.29:** category names, keywords, the extra menu link and the free shipping message exclusions are settings in zenX Template Settings v1.0.13 (Store Rules tab). Upgrade both together.
 
@@ -398,5 +400,5 @@ files keep lat9's One-Page Checkout attribution.
 
 ---
 
-*zenX Template v1.0.29 for Zen Cart 2.0.0-2.2.3. Install on a test copy of your
+*zenX Template v1.0.30 for Zen Cart 2.0.0-2.2.3. Install on a test copy of your
 store first, and keep a backup.*
