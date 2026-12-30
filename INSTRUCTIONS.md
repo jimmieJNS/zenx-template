@@ -1,6 +1,6 @@
 # zenX Template — Instructions
 
-Version 1.0.27 · Requires Zen Cart 2.0.0-2.2.3 · Author: zenX · License: GPL-2.0
+Version 1.0.29 · Requires Zen Cart 2.0.0-2.2.3 · Author: zenX · License: GPL-2.0
 (the same license as Zen Cart)
 
 ## What it is
@@ -36,7 +36,7 @@ This is a template, not an encapsulated plugin: there is no
 - No other plugin is required for the template to display. The zenX
   Template Settings plugin is strongly recommended — without it, the
   template runs on its built-in defaults and you cannot change its
-  colours, fonts, labels, or feature toggles from admin. **Availability:** Template Settings v1.0.11 is a separate submission from this template and is not yet in the Zen Cart Plugin Library. Until it is, the shipping-note settings cannot be changed; the template still works, using your My Store telephone and the default shipping note.
+  colours, fonts, labels, or feature toggles from admin. **Availability:** Template Settings v1.0.13 is a separate submission from this template and is not yet in the Zen Cart Plugin Library. Until it is, the shipping-note settings cannot be changed; the template still works, using your My Store telephone and the default shipping note.
 
 ## Install
 
@@ -61,22 +61,26 @@ This is a template, not an encapsulated plugin: there is no
 
 ## Upgrade
 
-Back up files and database first. Copy the new `includes/` folder over
-your store's `includes/` (keeping structure), then re-check homepage,
-category, product, cart, checkout, login, and My Account. Your settings
-are not in these files — they live in the zenX Template Settings plugin's
-`ZENX_TPL_*` configuration and survive the upgrade. There is no Plugin
-Manager upgrade step for a template.
-
-**v1.0.27:** the pop-up cart's free shipping message now says "eligible items" instead of "eligible tools & supplies", so it suits any kind of store.
-
-**v1.0.26:** made the footer and product help message files plain text so they open correctly in every admin editor; ordinary words such as "online = ..." in a message are no longer removed; the shipped product help message is still recognised after an editor saves it; automatic text colors prefer white or navy before black.
-
 **Before upgrading:** the copy replaces the footer and product help
 message files. If you edited either message, save a copy of
 `define_zenx_footer_message.php` and `define_zenx_product_help.php` first,
 then paste your wording back with the Define Pages Editor. Leave out any
 `<?php ... ?>` block from your old copy.
+
+Back up files and database first. Copy the new `includes/` folder over
+your store's `includes/` (keeping structure), then re-check homepage,
+category, product, cart, checkout, login, and My Account. Apart from those two messages, your settings
+are not in these files — they live in the zenX Template Settings plugin's
+`ZENX_TPL_*` configuration and survive the upgrade. There is no Plugin
+Manager upgrade step for a template.
+
+**v1.0.29:** category names, keywords, the extra menu link and the free shipping message exclusions are settings in zenX Template Settings v1.0.13 (Store Rules tab). Upgrade both together.
+
+**v1.0.28:** phone links handle more ways of writing a number; prices in template messages use your store's currency; a free shipping amount of 0 hides the free shipping message; banners stay readable with a light main color; messages keep `class`, `lang` and `dir`; the call-us line no longer shows for a mistyped search date or price. Plain file copy.
+
+**v1.0.27:** the pop-up cart's free shipping message now says "eligible items" instead of "eligible tools & supplies", so it suits any kind of store.
+
+**v1.0.26:** made the footer and product help message files plain text so they open correctly in every admin editor; ordinary words such as "online = ..." in a message are no longer removed; the shipped product help message is still recognised after an editor saves it; automatic text colors prefer white or navy before black.
 
 **v1.0.25:** added the standard direct-access guard to the template PHP files, made the preview picture smaller, and removed repeated changelog entries.
 
@@ -311,6 +315,9 @@ there. All are optional:
 - **zenX Structured Data** — JSON-LD structured data; works with any
   template, but was built alongside zenX.
 
+**zenX Google Reviews** (separate plugin): where you enter the Google
+Place and merchant IDs for reviews.
+
 ## Works on a stock store
 
 The template degrades gracefully when optional data sources are absent
@@ -391,5 +398,5 @@ files keep lat9's One-Page Checkout attribution.
 
 ---
 
-*zenX Template v1.0.27 for Zen Cart 2.0.0-2.2.3. Install on a test copy of your
+*zenX Template v1.0.29 for Zen Cart 2.0.0-2.2.3. Install on a test copy of your
 store first, and keep a backup.*

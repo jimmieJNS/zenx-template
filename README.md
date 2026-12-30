@@ -1,4 +1,4 @@
-# zenX Template v1.0.27
+# zenX Template v1.0.29
 
 A universal commerce template for Zen Cart 2.0.0-2.2.3, built on Bootstrap 5.3
 (vendored locally). Mobile-first, accessible, and override-based.
@@ -47,6 +47,8 @@ This is a **template, not an encapsulated plugin** — there is no
 
 ## Changelog
 
+- **v1.0.29** — category names, keywords, the extra menu link and the free shipping message exclusions come from zenX Template Settings v1.0.13 (Store Rules). Upgrade both together.
+- **v1.0.28** — advice fixes: phone links, store currency in template messages, free shipping amount 0, readable banners, message `class`/`lang`/`dir` kept, and clearer upgrade warnings. Plain file copy.
 - **v1.0.27** — the pop-up cart's free shipping message now says "eligible items" instead of "eligible tools & supplies", so it suits any kind of store.
 - **v1.0.26** — made the footer and product help message files plain text so they open correctly in every admin editor; ordinary words such as "online = ..." in a message are no longer removed; the shipped product help message is still recognised after an editor saves it; automatic text colors prefer white or navy before black.
 
@@ -351,9 +353,8 @@ optional features above stay off.
 
 For a settings panel — logo and favicon upload, colours, fonts, labels,
 feature toggles, calculators, map, and more — install the companion
-**zenX Template Settings** plugin (separate package; **v1.0.10 or
-later** for the shipping-note settings below, v1.0.9 or later for the
-call-us phone). **Availability:** Template Settings v1.0.11 is a separate submission from this template and is not yet in the Zen Cart Plugin Library. Until it is, the shipping-note settings cannot be changed; the template still works, using your My Store telephone and the default shipping note.
+**zenX Template Settings** plugin (separate package; **v1.0.11 or
+later**). **Availability:** Template Settings v1.0.13 is a separate submission from this template and is not yet in the Zen Cart Plugin Library. Until it is, the shipping-note settings cannot be changed; the template still works, using your My Store telephone and the default shipping note.
 Settings live in that plugin's `ZENX_TPL_*` configuration, so they
 survive template-file upgrades. In that plugin, under **Tools > zenX
 Template Settings**:
@@ -431,6 +432,10 @@ Zen Cart Plugin Library listings as they are published there.
 - **zenX Structured Data** — JSON-LD structured data.
 
 ## Upgrade
+
+**Save your messages first.** The copy replaces `define_zenx_footer_message.php`
+and `define_zenx_product_help.php`. If you edited either, keep a copy and paste
+your wording back with the Define Pages Editor.
 
 Back up first, copy the new `includes/` folder over your store's
 `includes/` (keeping structure), then re-check homepage, category,

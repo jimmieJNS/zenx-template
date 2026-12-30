@@ -22,7 +22,11 @@
       if (el) el.textContent = value;
     }
     function money(value) {
-      return '$' + value.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      var c = {left: '$', right: '', point: '.', thousands: ',', places: 2, rate: 1};
+      try { c = JSON.parse(box.getAttribute('data-calc-currency')) || c; } catch (e) {}
+      var parts = (value * c.rate).toFixed(c.places).split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, c.thousands);
+      return c.left + parts.join(c.point) + c.right;
     }
     function trimQty(value) {
       return String(Math.round(value * 100) / 100);

@@ -44,8 +44,9 @@ define('ZENX_BS5_FREE_SHIPPING', true);
 /** $100 threshold, same as the free-shipping method and the cart bar. */
 function zenx_free_shipping_threshold() {
     $v = function_exists('zenx_tpl_setting')
-        ? (float)zenx_tpl_setting('ZENX_TPL_FREE_SHIPPING_THRESHOLD', '100') : 100.0;
-    return $v > 0 ? $v : 100.0;
+        ? trim((string)zenx_tpl_setting('ZENX_TPL_FREE_SHIPPING_THRESHOLD', '100')) : '100';
+    // 0 means no free shipping amount; blank or junk means the usual 100.
+    return is_numeric($v) && (float)$v >= 0 ? (float)$v : 100.0;
 }
 
 /**
@@ -214,7 +215,7 @@ function zenx_free_shipping_state($row_or_id, $calc_mode = null) {
     // ships_from_vendor alone does not hide: vendor-shipped eligible tools
     // count toward free-over-$100. Only a literal DropShips Shipping value
     // (flooring-style) hides here; flooring/calculator switches below too.
-    if (preg_match('/^drop\s*ships?$/i', trim($shipping))) {
+    if (function_exists('zenx_is_dropship_value') && zenx_is_dropship_value($shipping)) {
         return $hide('dropships', $price);
     }
 
@@ -222,8 +223,10 @@ function zenx_free_shipping_state($row_or_id, $calc_mode = null) {
     $mode = (int)($calc_mode ?? 0);
     if ($mode < 1 || $mode > 6) $mode = zenx_fs_raw_calculator_mode($master);
     if ($mode >= 1 && $mode <= 6) return $hide('calculator_mode_' . $mode, $price);
-    if (in_array(9, zenx_fs_category_ancestors($master), true)) {
-        return $hide('flooring', $price);
+    $excluded = function_exists('zenx_tpl_setting')
+        ? array_filter(array_map('intval', explode(',', (string)zenx_tpl_setting('ZENX_TPL_NO_FREE_SHIP_CATEGORIES', '')))) : [];
+    if (array_intersect($excluded, zenx_fs_category_ancestors($master))) {
+        return $hide('excluded_category', $price);
     }
 
     // Cart eligibility: always-free status 1, or a method-1 Shipping value
@@ -233,6 +236,7 @@ function zenx_free_shipping_state($row_or_id, $calc_mode = null) {
         return $hide('shipping_not_eligible', $price);
     }
 
+    if ($always_free !== 1 && $threshold <= 0) return $hide('threshold_off', $price);
     $kind = ($always_free === 1 || $price >= $threshold) ? 'free' : 'upsell';
     return ['show' => true, 'kind' => $kind,
         'reason' => $always_free === 1 ? 'always_free_status_1'
@@ -252,7 +256,9 @@ function zenx_free_shipping_message_html($row_or_id, $calc_mode = null) {
     $free = $state['kind'] === 'free';
     $text = $free
         ? 'This product qualifies for FREE shipping!'
-        : 'Spend $' . rtrim(rtrim(number_format(zenx_free_shipping_threshold(), 2), '0'), '.')
+        : 'Spend ' . (function_exists('zenx_money')
+            ? preg_replace('/[.,]00(?!\d)/', '', zenx_money(zenx_free_shipping_threshold()))
+            : '$' . number_format(zenx_free_shipping_threshold(), 2))
           . ' or more and this product qualifies for free shipping!';
     $icon = '<svg class="zenx-free-shipping-icon" width="18" height="18" viewBox="0 0 24 24"'
         . ' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"'

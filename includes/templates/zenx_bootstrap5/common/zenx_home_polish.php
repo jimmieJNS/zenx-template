@@ -3,6 +3,7 @@
  *  recently viewed, back-to-top, cookie notice.
  *  Settings: Tools > zenX Template Settings > Homepage Polish. */
 if (!defined('IS_ADMIN_FLAG')) { die('Illegal Access'); }
+require_once __DIR__ . '/zenx_helpers.php';
 
 /** Nearest real sale end: manual override, else active special/coupon
  *  expiring within the configured window. Returns [timestamp,label,url] or null. */
@@ -41,7 +42,7 @@ function zenx_sale_countdown_data() {
             if ($ts > $now && $ts - $now <= $window && ($best === null || $ts < $best[0])) {
                 $amount = ($r->fields['coupon_type'] === 'P')
                     ? rtrim(rtrim(number_format((float)$r->fields['coupon_amount'], 2), '0'), '.') . '% off'
-                    : '$' . number_format((float)$r->fields['coupon_amount'], 2) . ' off';
+                    : zenx_money($r->fields['coupon_amount']) . ' off';
                 $best = [$ts, $amount . ' with code ' . $r->fields['coupon_code'] . ' ends soon',
                     zen_href_link(FILENAME_SPECIALS)];
             }

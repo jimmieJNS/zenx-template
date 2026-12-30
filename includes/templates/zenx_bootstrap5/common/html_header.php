@@ -121,6 +121,12 @@ $zenx_guard_text = function ($bg, $text) use ($zenx_ratio) {
     return $zenx_ratio($bg, '#000000') > $zenx_ratio($bg, $best) ? '#000000' : $best;
 };
 $zenx_mega_text = $zenx_guard_text($zenx_mega_bg, $zenx_mega_text);
+// Banners put white text on the main colour: darken a light one until it reads.
+$zenx_banner_blue = $zenx_color('ZENX_TPL_COLOR_PRIMARY', '#1f6fb2');
+for ($zenx_i = 0; $zenx_i < 30 && $zenx_ratio($zenx_banner_blue, '#ffffff') < 4.5; $zenx_i++) {
+    $zenx_banner_blue = sprintf('#%02x%02x%02x', (int)(hexdec(substr($zenx_banner_blue, 1, 2)) * 0.9),
+        (int)(hexdec(substr($zenx_banner_blue, 3, 2)) * 0.9), (int)(hexdec(substr($zenx_banner_blue, 5, 2)) * 0.9));
+}
 // Same guard for the other configured bg/text pairs (mid-gray bars and
 // buttons were falling short of 4.5:1 with some colour choices).
 $zenx_header_bg = $zenx_color('ZENX_TPL_COLOR_HEADER_BG', '#ffffff');
@@ -150,6 +156,7 @@ $zenx_footer_link = $zenx_guard_text($zenx_footer_bg, '#ffffff');
 echo '<style id="zenx-tpl-settings">:root{'
     . '--zenx-primary:' . $zenx_color('ZENX_TPL_COLOR_PRIMARY', '#1f6fb2') . ';'
     . '--zenx-blue:' . $zenx_color('ZENX_TPL_COLOR_PRIMARY', '#1f6fb2') . ';'
+    . '--zenx-blue-banner:' . $zenx_banner_blue . ';'
     . '--zenx-accent:' . $zenx_color('ZENX_TPL_COLOR_ACCENT', '#e8871e') . ';'
     . '--zenx-header-bg:' . $zenx_header_bg . ';'
     . '--zenx-header-text:' . $zenx_header_text . ';'

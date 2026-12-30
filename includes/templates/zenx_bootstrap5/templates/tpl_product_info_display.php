@@ -31,12 +31,12 @@ if (!zenx_has_shipping_column()) {
     // same fallback as the stock badge — never "Ships from Vendor".
     $zenx_availability = (float)($zenx_p['products_quantity'] ?? 0) > 0
         ? zenx_label('ZENX_TPL_LABEL_IN_STOCK', 'In Stock') : zenx_label('ZENX_TPL_LABEL_SPECIAL_ORDER', 'Special Order');
-} elseif (strcasecmp(trim((string)($zenx_p['Shipping'] ?? '')), 'Stock') === 0) {
+} elseif (strcasecmp(trim((string)($zenx_p['Shipping'] ?? '')), zenx_stock_value()) === 0) {
     $zenx_availability = (float)($zenx_p['products_quantity'] ?? 0) > 0
-        ? 'In Store — Ships from our store'
+        ? zenx_label('ZENX_TPL_LABEL_IN_STORE', 'In Store — Ships from our store')
         : zenx_label('ZENX_TPL_LABEL_SHIPS_FROM_VENDOR', 'Ships from Vendor');
 } elseif (trim((string)($zenx_p['Shipping'] ?? '')) !== '' || !empty($zenx_p['ships_from_vendor'])
-    || zenx_in_named_tree((int)($zenx_p['master_categories_id'] ?? 0), ['Flooring'])) {
+    || zenx_in_named_tree((int)($zenx_p['master_categories_id'] ?? 0), [zenx_flooring_name()])) {
     $zenx_availability = zenx_label('ZENX_TPL_LABEL_SHIPS_FROM_VENDOR', 'Ships from Vendor');
 } else {
     $zenx_availability = zenx_label('ZENX_TPL_LABEL_SPECIAL_ORDER', 'Special Order');
@@ -153,6 +153,15 @@ if ($zenx_min <= 0) $zenx_min = 1;
 // 5 patch/leveler). Product Page setting: Auto / Flooring only / None.
 $zenx_calc_mode = zenx_calculator_mode($zenx_p);
 $zenx_calc_coverage = zenx_calculator_coverage($zenx_p);
+$zenx_currency = $currencies->currencies[$_SESSION['currency'] ?? DEFAULT_CURRENCY] ?? [];
+$zenx_calc_currency = [
+    'left' => html_entity_decode($zenx_currency['symbol_left'] ?? '$', ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+    'right' => html_entity_decode($zenx_currency['symbol_right'] ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+    'point' => $zenx_currency['decimal_point'] ?? '.',
+    'thousands' => $zenx_currency['thousands_point'] ?? ',',
+    'places' => (int)($zenx_currency['decimal_places'] ?? 2),
+    'rate' => (float)($zenx_currency['value'] ?? 1),
+];
 $zenx_calc_price = function_exists('zen_get_products_actual_price')
     ? (float)zen_get_products_actual_price($zenx_pid) : (float)($zenx_p['products_price'] ?? 0);
 // MAP/CFP: never advertise the real price (incl. calculator data attributes).
@@ -174,7 +183,7 @@ $zenx_qty_on_hand = (float)($zenx_p['products_quantity'] ?? 0);
 // With a Shipping column only 'Stock' items carry an on-hand number;
 // without one (stock store) quantity on hand is the in-stock truth.
 $zenx_is_stock_item = zenx_has_shipping_column()
-    ? strcasecmp(trim((string)($zenx_p['Shipping'] ?? '')), 'Stock') === 0
+    ? strcasecmp(trim((string)($zenx_p['Shipping'] ?? '')), zenx_stock_value()) === 0
     : $zenx_qty_on_hand > 0;
 $zenx_show_qty_on_hand = $zenx_is_stock_item && $zenx_qty_on_hand > 0 && $zenx_qty_on_hand <= 10000;
 $zenx_qty_on_hand_text = $zenx_show_qty_on_hand
@@ -594,7 +603,7 @@ $zenx_render_tabs = static function () use ($zenx_tabs, $zenx_tabs_style, $zenx_
           ? zenx_label('ZENX_TPL_LABEL_IN_STOCK', 'In Stock')
           : $zenx_availability;
       $zenx_stock_class = $zenx_stock_is_in ? 'text-success'
-          : (stripos($zenx_availability, 'vendor') !== false ? 'text-body-secondary' : 'text-warning-emphasis');
+          : ($zenx_availability === zenx_label('ZENX_TPL_LABEL_SHIPS_FROM_VENDOR', 'Ships from Vendor') ? 'text-body-secondary' : 'text-warning-emphasis');
       $zenx_stock_segments = [];
       // Product label badge in place of an "Availability:" label
       // (Dec 26 2026, Jimmie) — badge only, no duplicate stock text.
@@ -676,6 +685,7 @@ $zenx_render_tabs = static function () use ($zenx_tabs, $zenx_tabs_style, $zenx_
         <section class="card rounded-4 bg-light border mb-3" aria-labelledby="zenxCalcHeading"
                  data-zenx-calculator data-calc-mode="<?= $zenx_calc_mode ?>"
                  data-calc-price="<?= zenx_e(number_format($zenx_hide_price ? 0 : $zenx_calc_price, 4, '.', '')) ?>"
+                 data-calc-currency="<?= zenx_e(json_encode($zenx_calc_currency)) ?>"
                  data-calc-min="<?= zenx_e(number_format($zenx_min, 2, '.', '')) ?>"
                  data-calc-cfp="<?= $zenx_hide_price ? '1' : '0' ?>"
                  data-calc-override="<?= zenx_e(json_encode($zenx_calc_override)) ?>">
@@ -724,6 +734,7 @@ $zenx_render_tabs = static function () use ($zenx_tabs, $zenx_tabs_style, $zenx_
                  data-zenx-calculator data-calc-mode="<?= $zenx_calc_mode ?>"
                  data-calc-coverage="<?= zenx_e(number_format($zenx_calc_coverage, 2, '.', '')) ?>"
                  data-calc-price="<?= zenx_e(number_format($zenx_hide_price ? 0 : $zenx_calc_price, 4, '.', '')) ?>"
+                 data-calc-currency="<?= zenx_e(json_encode($zenx_calc_currency)) ?>"
                  data-calc-min="<?= zenx_e(number_format($zenx_min, 2, '.', '')) ?>"
                  data-calc-cfp="<?= $zenx_hide_price ? '1' : '0' ?>">
           <div class="card-body">

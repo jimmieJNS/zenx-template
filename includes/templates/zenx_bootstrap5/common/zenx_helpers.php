@@ -121,6 +121,28 @@ function zenx_category_descendant_ids($root_id) {
     }
     return $cache[$root_id] = array_values($ids);
 }
+/** Comma separated setting as a clean lower-case list; blank means none. */
+function zenx_setting_list($key, $default = '') {
+    $list = [];
+    foreach (explode(',', zenx_tpl_setting($key, $default)) as $word) {
+        $word = strtolower(trim($word));
+        if ($word !== '') $list[] = $word;
+    }
+    return $list;
+}
+/** True when $text holds one of the words. Very short words (pad, lvt) match only as whole words. */
+function zenx_has_word($text, array $words) {
+    $text = strtolower((string)$text);
+    foreach ($words as $word) {
+        $edge = strlen($word) <= 3 ? '\\b' : '';
+        if (preg_match('/' . $edge . preg_quote($word, '/') . $edge . '/', $text)) return true;
+    }
+    return false;
+}
+/** Name of the store's flooring category; blank when the store has none. */
+function zenx_flooring_name() {
+    return trim(zenx_tpl_setting('ZENX_TPL_FLOORING_CATEGORY', 'Flooring'));
+}
 /**
  * Color-option swatches: optional category module.
  * Suppressed for carpet pad/underlayment (285), moldings, adhesives,
@@ -131,20 +153,26 @@ function zenx_swatches_allowed($master_cat_id, $product_name = '') {
     // Flooring tree only, resolved by category name so no store-specific
     // category ids are assumed. With no "Flooring" category the
     // suppression rules below still apply.
-    if (zenx_category_id_by_name('Flooring') > 0
-        && !zenx_in_named_tree($master_cat_id, ['Flooring'])) return false;
+    $flooring = zenx_flooring_name();
+    if ($flooring !== '' && zenx_category_id_by_name($flooring) > 0
+        && !zenx_in_named_tree($master_cat_id, [$flooring])) return false;
     foreach (zenx_category_chain_names($master_cat_id) as $n) {
-        if (preg_match('/molding|underlayment|adhesive|moisture|\bpad\b|trim|coping/', $n)) return false;
+        if (zenx_has_word($n, zenx_setting_list('ZENX_TPL_ACCESSORY_CATEGORY_WORDS', 'molding, underlayment, adhesive, moisture, pad, trim, coping'))) return false;
     }
-    if (preg_match('/\b(end cap|reducer|t-molding|quarter round|stair nose|threshold|adhesive|moisture barrier|underlayment|carpet pad|cushion)\b/i', $product_name)) return false;
+    foreach (zenx_setting_list('ZENX_TPL_ACCESSORY_PRODUCT_WORDS', 'end cap, reducer, t-molding, quarter round, stair nose, threshold, adhesive, moisture barrier, underlayment, carpet pad, cushion') as $word) {
+        if (preg_match('/\b' . preg_quote($word, '/') . '\b/i', $product_name)) return false;
+    }
     return true;
 }
 /** Unit label from category ancestry: flooring is priced per sq ft (carpet/carpet tile/sheet vinyl included; the calculator shows the sq yd equivalent at price x 9). */
 function zenx_unit_label($master_cat_id) {
     $chain = implode(' ', zenx_category_chain_names($master_cat_id));
-    if (preg_match('/underlayment|\bpad\b/', $chain)) return ''; // pad rolls priced per roll
-    if (preg_match('/carpet|sheet vinyl|sheet flooring/', $chain)) return '/sq ft';
-    if (preg_match('/plank|laminate|hardwood|vinyl tile|\blvt\b|\blvp\b/', $chain)) return '/sq ft';
+    if (zenx_has_word($chain, zenx_setting_list('ZENX_TPL_PER_ROLL_WORDS', 'underlayment, pad'))) return ''; // priced per roll
+    $per_sqft = array_merge(
+        zenx_setting_list('ZENX_TPL_CARPET_WORDS', 'carpet'),
+        zenx_setting_list('ZENX_TPL_SHEET_WORDS', 'sheet vinyl, sheet flooring'),
+        zenx_setting_list('ZENX_TPL_PLANK_WORDS', 'plank, laminate, hardwood, vinyl tile, lvt, lvp'));
+    if (zenx_has_word($chain, $per_sqft)) return '/sq ft';
     return '';
 }
 /**
@@ -273,7 +301,7 @@ function zenx_is_map($row) {
 function zenx_map_message_text($row) {
     $map_price = (float)($row['map_price'] ?? 0);
     if ($map_price > 0) {
-        return '$' . round($map_price, 2) . ' For an even lower price, add to cart.';
+        return zenx_money($map_price) . ' For an even lower price, add to cart.';
     }
     return "Priced so low, we're not able to advertise it. Add to cart for price.";
 }
@@ -311,7 +339,16 @@ function zenx_price_html($row) {
     return '<span class="zenx-price">' . $currencies->format($price) . '</span>'
          . ($unit ? '<span class="zenx-unit">' . $unit . '</span>' : '');
 }
-/** True when the store has its own Shipping product column ('Stock' =
+/** The Shipping field word that means "on our own shelf". */
+function zenx_stock_value() {
+    return trim(zenx_tpl_setting('ZENX_TPL_STOCK_VALUE', 'Stock')) ?: 'Stock';
+}
+/** True when a Shipping field value is one of the "ships from the supplier" flooring words. */
+function zenx_is_dropship_value($value) {
+    $value = strtolower(trim((string)$value));
+    return $value !== '' && in_array($value, zenx_setting_list('ZENX_TPL_DROPSHIP_VALUES', 'DropShips, DropShip, Drop Ships, Drop Ship'), true);
+}
+/** True when the store has its own Shipping product column (the stock word =
  * on the shelf). A stock Zen Cart store does not have that column; there
  * the stock wording falls back to quantity on hand alone. */
 function zenx_has_shipping_column() {
@@ -331,7 +368,7 @@ function zenx_stock_badge($row) {
         return '<span class="badge text-bg-light text-dark border">' . zenx_e(zenx_label('ZENX_TPL_LABEL_SPECIAL_ORDER', 'Special Order')) . '</span>';
     }
     $ship = trim((string)($row['Shipping'] ?? ''));
-    if (strcasecmp($ship, 'Stock') === 0) {
+    if (strcasecmp($ship, zenx_stock_value()) === 0) {
         // Stock with nothing on hand is orderable from the vendor, not
         // "In Stock": the badge must agree with the availability wording
         // on the product page and with the availability filter, both of
@@ -350,7 +387,7 @@ function zenx_stock_badge($row) {
     // items with a blank Shipping field). This matches the listing
     // availability filter and the product page Availability line.
     if ($ship !== '' || !empty($row['ships_from_vendor'])
-        || zenx_in_named_tree((int)($row['master_categories_id'] ?? 0), ['Flooring'])) {
+        || zenx_in_named_tree((int)($row['master_categories_id'] ?? 0), [zenx_flooring_name()])) {
         return '<span class="badge text-bg-secondary">' . zenx_e(zenx_label('ZENX_TPL_LABEL_SHIPS_FROM_VENDOR', 'Ships from Vendor')) . '</span>';
     }
     return '<span class="badge text-bg-light text-dark border">' . zenx_e(zenx_label('ZENX_TPL_LABEL_SPECIAL_ORDER', 'Special Order')) . '</span>';
@@ -533,14 +570,15 @@ function zenx_nav_items() {
             $items[] = [$label !== '' ? $label : 'Category #' . $id, $id];
             $r->MoveNext();
         }
-        // A nested "Replacement Parts" category, when the store has one,
-        // also gets a top-level Parts link (resolved by name, not id).
-        $parts_id = zenx_category_id_by_name('Replacement Parts');
+        // An extra top-level link to one nested category, chosen by name in
+        // Template Settings (blank = no extra link).
+        $parts_name = trim(zenx_tpl_setting('ZENX_TPL_PARTS_CATEGORY', 'Replacement Parts'));
+        $parts_id = $parts_name !== '' ? zenx_category_id_by_name($parts_name) : 0;
         $ids = array_map(function ($item) { return (int)$item[1]; }, $items);
         if ($parts_id > 0 && !in_array($parts_id, $ids, true)) {
             $r = $db->Execute("SELECT categories_id FROM " . TABLE_CATEGORIES
                 . " WHERE categories_id = " . $parts_id . " AND categories_status = 1 LIMIT 1");
-            if (!$r->EOF) $items[] = ['Parts', $parts_id];
+            if (!$r->EOF) $items[] = [trim(zenx_tpl_setting('ZENX_TPL_PARTS_LABEL', 'Parts')) ?: $parts_name, $parts_id];
         }
     }
     // No fallback category list: a store with no top-level categories
@@ -1359,14 +1397,22 @@ function zenx_store_country_is_nanp() {
 function zenx_phone_tel_href($phone) {
     $phone = trim((string)$phone);
     if ($phone === '') return '';
-    $main = preg_split('/\b(?:ext\.?|extension)\b/i', $phone);
+    // Only the first number when two are in one setting.
+    $phone = preg_split('~\s+(?:/|\||or)\s+|\s*[;|]\s*~i', $phone)[0];
+    // Toll-free words such as 1-800-FLOORS: turn letters into keypad digits.
+    if (preg_match('/^(?:\+?1[\s.-]*)?\(?8(?:00|33|44|55|66|77|88)\)?[\s.-]*[A-Z0-9][A-Z0-9\s.-]*$/', $phone)) {
+        $phone = strtr($phone, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '22233344455566677778889999');
+    }
+    $main = preg_split('/(?<![a-z])(?:extension|ext\.?)/i', $phone);
     $main = trim($main[0] ?? $phone);
     $main = preg_replace('/[\s,;]*(?:x|#)\s*\d+\s*$/i', '', $main);
     $main = ltrim($main, " \t(");
     if (strpos($main, '+') === 0) {
         // "+44 (0)20 ..." — the (0) is the local trunk prefix, not dialled
         // after a country code.
-        $main = preg_replace('/^\+(?!1[\s().-])\s*(\d[\d\s.-]*?)\(0\)/', '+$1', $main, 1);
+        // Italy (+39) dials that zero, so it stays.
+        $main = preg_replace('/^\+\s*(\d+)\)/', '+$1', $main);
+        $main = preg_replace('/^\+(?!39\b)\s*(\d[\d\s.-]*?)\(0\)/', '+$1', $main, 1);
         $digits = preg_replace('/\D+/', '', $main);
         return $digits === '' ? '' : 'tel:+' . $digits;
     }
@@ -1396,11 +1442,17 @@ function zenx_contrast_guard_text($bg, $text) {
         return (max($la, $lb) + 0.05) / (min($la, $lb) + 0.05);
     };
     if ($ratio($bg, $text) >= 4.5) return $text;
-    $best = '#ffffff';
-    foreach (['#17365d', '#000000'] as $candidate) {
-        if ($ratio($bg, $candidate) > $ratio($bg, $best)) $best = $candidate;
+    $best = $ratio($bg, '#17365d') > $ratio($bg, '#ffffff') ? '#17365d' : '#ffffff';
+    if ($ratio($bg, $best) >= 4.5) return $best;
+    return $ratio($bg, '#000000') > $ratio($bg, $best) ? '#000000' : $best;
+}
+/** Plain-text price in the shopper's currency. */
+function zenx_money($amount) {
+    global $currencies;
+    if (is_object($currencies)) {
+        return html_entity_decode(strip_tags($currencies->format((float)$amount)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
-    return $best;
+    return '$' . number_format((float)$amount, 2);
 }
 function zenx_store_name() { return defined('STORE_NAME') && trim((string)STORE_NAME) !== '' ? trim((string)STORE_NAME) : 'Our Store'; }
 function zenx_label($key, $default) { $v = trim(zenx_decode_entities(zenx_tpl_setting($key, $default))); return $v !== '' ? $v : $default; }
@@ -1508,8 +1560,15 @@ function zenx_define_page_html($filename, $default = '') {
     // attributes go while the words between tags are never touched. Links are
     // rebuilt below.
     $html = preg_replace_callback('/<(\/?)(p|br|strong|b|em|i|span)\b([^>]*)>/i', function ($m) {
-        $class = preg_match('/(?:^|\s)class\s*=\s*"([A-Za-z0-9_ -]*)"/i', $m[3], $c) ? ' class="' . $c[1] . '"' : '';
-        return '<' . $m[1] . strtolower($m[2]) . ($m[1] === '' ? $class : '') . '>';
+        $keep = '';
+        $rules = ['class' => '[A-Za-z0-9_ :./\[\]-]*', 'lang' => '[A-Za-z0-9-]{2,12}', 'dir' => 'ltr|rtl|auto'];
+        foreach ($rules as $name => $allowed) {
+            if (preg_match('/(?:^|\s)' . $name . '\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s"\'=<>`]+))/i', $m[3], $a)) {
+                $value = implode('', array_slice($a, 1));
+                if (preg_match('~^(?:' . $allowed . ')$~i', $value)) $keep .= ' ' . $name . '="' . $value . '"';
+            }
+        }
+        return '<' . $m[1] . strtolower($m[2]) . ($m[1] === '' ? $keep : '') . '>';
     }, $html);
     $html = preg_replace_callback('/<a\b([^>]*)>/i', function ($m) {
         if (!preg_match('/\bhref\s*=\s*(["\'])(.*?)\1/i', $m[1], $href)) return '<a>';
@@ -1558,8 +1617,8 @@ function zenx_calculator_mode($row) {
     if ($setting !== 'flooring') return 0;
     if (!zenx_swatches_allowed($master, $row['products_name'] ?? '')) return 0;
     $chain = implode(' ', zenx_category_chain_names($master));
-    if (preg_match('/carpet/', $chain)) return 1;
-    if (preg_match('/sheet vinyl|sheet flooring/', $chain)) return 6;
+    if (zenx_has_word($chain, zenx_setting_list('ZENX_TPL_CARPET_WORDS', 'carpet'))) return 1;
+    if (zenx_has_word($chain, zenx_setting_list('ZENX_TPL_SHEET_WORDS', 'sheet vinyl, sheet flooring'))) return 6;
     return zenx_calculator_coverage($row) > 1 ? 2 : 0;
 }
 /**
@@ -1600,8 +1659,8 @@ function zenx_roomvo_html($row) {
     if (!zenx_tpl_enabled('ZENX_TPL_ROOMVO_ENABLED', false)) return '';
     $master = (int)($row['master_categories_id'] ?? 0);
     if (!zenx_swatches_allowed($master, $row['products_name'] ?? '')) return '';
-    $is_flooring = zenx_in_named_tree($master, ['Flooring', 'Carpet', 'Carpet Tile',
-        'Vinyl Plank', 'Laminate', 'Hardwood', 'Sheet Vinyl', 'VCT', 'Rubber', 'Turf']);
+    $is_flooring = zenx_in_named_tree($master, zenx_setting_list('ZENX_TPL_ROOMVO_CATEGORIES',
+        'Flooring, Carpet, Carpet Tile, Vinyl Plank, Laminate, Hardwood, Sheet Vinyl, VCT, Rubber, Turf'));
     if (!$is_flooring) {
         // Fall back to live's gate: category calculator mode 1/2/6.
         global $db;

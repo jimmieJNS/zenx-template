@@ -45,7 +45,7 @@ a{color:var(--zenx-blue)}
 .zenx-nav .nav-link{color:var(--zenx-mega-menu-text,#17365d);font-weight:600;padding:.8rem .9rem}
 .zenx-nav .nav-link:hover,.zenx-nav .nav-link:focus{color:var(--zenx-blue);background:#fff}
 .zenx-nav .dropdown-menu{border-color:var(--zenx-border);box-shadow:0 .5rem 1rem rgba(0,0,0,.12)}
-.zenx-hero{background:linear-gradient(120deg,var(--zenx-navy-dark),var(--zenx-navy) 55%,var(--zenx-blue));color:#fff;border-radius:1rem;overflow:hidden}
+.zenx-hero{background:linear-gradient(120deg,var(--zenx-navy-dark),var(--zenx-navy) 55%,var(--zenx-blue-banner,#1f6fb2));color:#fff;border-radius:1rem;overflow:hidden}
 .zenx-hero h1{font-weight:800}
 .zenx-hero .lead{color:#fff}
 /* Homepage hero slideshow (Template Settings > Homepage). Static mode
@@ -462,7 +462,7 @@ body.zenx-layout-wide .zenx-mega-menu--full{left:clamp(1rem,3vw,3rem)!important;
 .zenx-mega-kids a{color:#495057;text-decoration:none;font-size:.92rem}
 .zenx-mega-kids a:hover,.zenx-mega-kids a:focus{color:var(--zenx-blue);text-decoration:underline}
 .zenx-mega-kids a.zenx-mega-more{font-weight:700;color:var(--zenx-blue)}
-.zenx-mega-banner{display:block;border-radius:var(--zenx-radius);overflow:hidden;background:linear-gradient(135deg,var(--zenx-navy-dark),var(--zenx-blue));color:#fff;text-decoration:none}
+.zenx-mega-banner{display:block;border-radius:var(--zenx-radius);overflow:hidden;background:linear-gradient(135deg,var(--zenx-navy-dark),var(--zenx-blue-banner,#1f6fb2));color:#fff;text-decoration:none}
 .zenx-mega-banner:hover,.zenx-mega-banner:focus{color:#fff;box-shadow:0 .6rem 1.4rem rgba(15,39,69,.25)}
 .zenx-mega-banner img{display:block;width:100%;height:auto;object-fit:cover}
 .zenx-mega-banner--side img{aspect-ratio:4/3}

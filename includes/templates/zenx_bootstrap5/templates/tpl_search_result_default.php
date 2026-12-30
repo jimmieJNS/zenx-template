@@ -28,14 +28,15 @@ if ($zenx_has_shipping_col) {
     $zenx_qty = "COALESCE(CAST(p.products_quantity AS DECIMAL(20,4)), 0)";
     $zenx_vendor_flag = function_exists('zenx_has_column') && zenx_has_column(TABLE_PRODUCTS, 'ships_from_vendor')
         ? "COALESCE(p.ships_from_vendor, 0) <> 0" : "1 = 0";
-    $zenx_flooring_root = function_exists('zenx_category_id_by_name') ? zenx_category_id_by_name('Flooring') : 0;
+    $zenx_flooring_root = function_exists('zenx_category_id_by_name') ? zenx_category_id_by_name(zenx_flooring_name()) : 0;
     $zenx_flooring_ids = $zenx_flooring_root > 0 && function_exists('zenx_category_descendant_ids')
         ? zenx_category_descendant_ids($zenx_flooring_root) : [];
     $zenx_flooring_sql = $zenx_flooring_ids
         ? "p.master_categories_id IN (" . implode(',', array_map('intval', $zenx_flooring_ids)) . ")" : "1 = 0";
+    $zenx_stock_sql = "'" . zen_db_input(zenx_stock_value()) . "'";
     $zenx_avail_where = [
-        'in' => "p.Shipping = 'Stock' AND $zenx_qty > 0",
-        'vendor' => "((p.Shipping = 'Stock' AND $zenx_qty <= 0) OR (TRIM(COALESCE(p.Shipping, '')) <> '' AND p.Shipping <> 'Stock') OR $zenx_vendor_flag OR $zenx_flooring_sql)",
+        'in' => "p.Shipping = $zenx_stock_sql AND $zenx_qty > 0",
+        'vendor' => "((p.Shipping = $zenx_stock_sql AND $zenx_qty <= 0) OR (TRIM(COALESCE(p.Shipping, '')) <> '' AND p.Shipping <> $zenx_stock_sql) OR $zenx_vendor_flag OR $zenx_flooring_sql)",
         'special' => "((p.Shipping IS NULL OR TRIM(p.Shipping) = '') AND NOT ($zenx_vendor_flag) AND NOT ($zenx_flooring_sql))",
     ];
 } else {

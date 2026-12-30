@@ -37,7 +37,12 @@ if (!defined('IS_ADMIN_FLAG')) {
 <?php // No-results searches land here on Zen Cart 2.0/2.1 (core redirects
       // search_result to this form): offer the call-us number, same as the
       // search-results template does where it renders the no-match text.
-if ($messageStack->size('search') > 0) {
+$zenx_from = trim((string)($_GET['pfrom'] ?? ''));
+$zenx_to = trim((string)($_GET['pto'] ?? ''));
+$zenx_bad_input = ($zenx_from !== '' && !is_numeric($zenx_from)) || ($zenx_to !== '' && !is_numeric($zenx_to))
+    || (is_numeric($zenx_from) && is_numeric($zenx_to) && $zenx_from > $zenx_to)
+    || !empty($_GET['dfrom']) || !empty($_GET['dto']);
+if ($messageStack->size('search') > 0 && !$zenx_bad_input) {
     require_once $template->get_template_dir('zenx_helpers.php', DIR_WS_TEMPLATE, $current_page_base, 'common') . '/zenx_helpers.php';
     if (zenx_call_us_phone() !== '') { ?><p>Can&rsquo;t find it? Call us at <?= zenx_call_us_phone_link_html() ?> &mdash; if we carry it, we&rsquo;ll find it.</p><?php }
 } ?>
