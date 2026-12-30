@@ -9,6 +9,9 @@
  * with status history (incl. tracking IDs), and the RMA link/button
  * gated by the return grace period.
  */
+if (!defined('IS_ADMIN_FLAG')) {
+    die('Illegal Access');
+}
 ?>
 <div class="centerColumn" id="accountHistInfo">
 <h1 id="orderHistoryHeading"><?php echo HEADING_TITLE; ?></h1>

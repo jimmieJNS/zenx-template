@@ -26,8 +26,8 @@ foreach ($directory_array as $value) {
 }
 
 /** Per-page/per-language/per-product/per-manufacturer/per-category sheets. */
-$manufacturers_id = $_GET['manufacturers_id'] ?? '';
-$tmp_products_id = (int)($_GET['products_id'] ?? 0);
+$manufacturers_id = isset($_GET['manufacturers_id']) && is_scalar($_GET['manufacturers_id']) ? (int)$_GET['manufacturers_id'] : '';
+$tmp_products_id = isset($_GET['products_id']) && is_scalar($_GET['products_id']) ? (int)$_GET['products_id'] : 0;
 $tmp_pagename = ($this_is_home_page) ? 'index_home' : $current_page_base;
 if ($current_page_base === 'page' && isset($ezpage_id)) {
     $tmp_pagename = $current_page_base . (int)$ezpage_id;

@@ -14,6 +14,9 @@
  * order-history search (product, model, order number, date, status).
  * Search is always scoped to the logged-in customer's own orders.
  */
+if (!defined('IS_ADMIN_FLAG')) {
+    die('Illegal Access');
+}
 
 $zenx_order_search = '';
 if (isset($_GET['order_search']) && is_scalar($_GET['order_search'])) {
@@ -126,7 +129,7 @@ if ($zenx_order_search_active) {
                 'order_name' => $zenx_order_name,
                 'order_country' => $zenx_order_country,
                 'orders_status_name' => $zenx_result['orders_status_name']
-                    ?? sprintf(TEXT_UNKNOWN_ORDERS_STATUS_NAME, (int)$zenx_result['orders_status']),
+                    ?? sprintf(defined('TEXT_UNKNOWN_ORDERS_STATUS_NAME') ? TEXT_UNKNOWN_ORDERS_STATUS_NAME : 'Unknown status (%u)', (int)$zenx_result['orders_status']),
                 'order_total' => $currencies->format(
                     $zenx_result['order_total'],
                     true,

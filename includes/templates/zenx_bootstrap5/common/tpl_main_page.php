@@ -3,7 +3,7 @@
  *  Filtering lives in the listing template itself (left filter on lg+, offcanvas on mobile). */
 if (!defined('IS_ADMIN_FLAG')) { die('Illegal Access'); }
 require_once $template->get_template_dir('zenx_helpers.php', DIR_WS_TEMPLATE, $current_page_base, 'common') . '/zenx_helpers.php';
-$body_id = ($this_is_home_page) ? 'indexHome' : str_replace('_', '', $_GET['main_page'] ?? 'index');
+$body_id = ($this_is_home_page) ? 'indexHome' : str_replace('_', '', isset($_GET['main_page']) && is_string($_GET['main_page']) ? $_GET['main_page'] : 'index');
 // Point-of-sale register screens (when a POS plugin provides them):
 // full-screen, no store header/footer/nav. Inert on a stock store.
 $zenx_is_pos = ($current_page_base === 'zxpos' && isset($_SESSION['POStoken']));
@@ -12,7 +12,7 @@ $zenx_image_slider = in_array($zenx_image_style, ['slider-lightbox', 'slider-zoo
 $zenx_image_lightbox = $zenx_image_style !== 'zen-default';
 $zenx_image_hover_zoom = $zenx_image_style === 'slider-zoom-lightbox';
 ?>
-<body id="<?= zenx_e($body_id) ?>Body"<?php if (!empty($zv_onload)) echo ' onload="' . zenx_e($zv_onload) . '"'; ?> class="zenx-bs5 <?= zenx_e(zenx_tpl_style_classes()) ?> zenx-layout-<?= zenx_tpl_layout_mode() ?> tpl_<?= zenx_e($template_dir) ?><?= zenx_tpl_enabled('ZENX_TPL_IMG_HOVER_SWAP', true) ? '' : ' zenx-no-hover-swap' ?><?= $zenx_image_hover_zoom ? '' : ' zenx-no-hover-zoom' ?>" data-zenx-img-style="<?= zenx_e($zenx_image_style) ?>" data-zenx-img-slider="<?= $zenx_image_slider ? '1' : '0' ?>" data-zenx-img-lightbox="<?= $zenx_image_lightbox ? '1' : '0' ?>" data-zenx-mega-menu="<?= zenx_tpl_enabled('ZENX_TPL_MEGA_MENU', false) ? '1' : '0' ?>" data-zenx-layout="<?= zenx_tpl_layout_mode() ?>" data-zenx-popup-cart="<?= zenx_tpl_enabled('ZENX_TPL_POPUP_CART', false) ? '1' : '0' ?>" data-zenx-quickview-enabled="<?= zenx_quickview_enabled() ? '1' : '0' ?>" data-store-phone="<?= zenx_e(zenx_store_phone()) ?>" data-label-color-options="<?= zenx_e(zenx_label('ZENX_TPL_LABEL_COLOR_OPTIONS', 'Color Options')) ?>" data-label-calculator="<?= zenx_e(zenx_label('ZENX_TPL_LABEL_CALCULATOR', 'Quantity Calculator')) ?>">
+<body id="<?= zenx_e($body_id) ?>Body"<?php if (!empty($zv_onload)) echo ' onload="' . zenx_e($zv_onload) . '"'; ?> class="zenx-bs5 <?= zenx_e(zenx_tpl_style_classes()) ?> zenx-layout-<?= zenx_tpl_layout_mode() ?> tpl_<?= zenx_e($template_dir) ?><?= zenx_tpl_enabled('ZENX_TPL_IMG_HOVER_SWAP', true) ? '' : ' zenx-no-hover-swap' ?><?= $zenx_image_hover_zoom ? '' : ' zenx-no-hover-zoom' ?>" data-zenx-img-style="<?= zenx_e($zenx_image_style) ?>" data-zenx-img-slider="<?= $zenx_image_slider ? '1' : '0' ?>" data-zenx-img-lightbox="<?= $zenx_image_lightbox ? '1' : '0' ?>" data-zenx-mega-menu="<?= zenx_tpl_enabled('ZENX_TPL_MEGA_MENU', false) ? '1' : '0' ?>" data-zenx-layout="<?= zenx_tpl_layout_mode() ?>" data-zenx-popup-cart="<?= zenx_tpl_enabled('ZENX_TPL_POPUP_CART', false) ? '1' : '0' ?>" data-zenx-quickview-enabled="<?= zenx_quickview_enabled() ? '1' : '0' ?>" data-call-us-phone="<?= zenx_e(zenx_call_us_phone()) ?>" data-call-us-tel="<?= zenx_e(zenx_phone_tel_href(zenx_call_us_phone())) ?>" data-label-color-options="<?= zenx_e(zenx_label('ZENX_TPL_LABEL_COLOR_OPTIONS', 'Color Options')) ?>" data-label-calculator="<?= zenx_e(zenx_label('ZENX_TPL_LABEL_CALCULATOR', 'Quantity Calculator')) ?>">
 <?php if (!$zenx_is_pos) echo zenx_page_loader_html(); ?>
 <?php $zco_notifier->notify('NOTIFY_PAGE_BODY_BEGIN', $current_page); ?>
 <?php
@@ -129,7 +129,7 @@ if (!$zenx_is_pos && zenx_tpl_enabled('ZENX_TPL_POPUP_CART', false)) { ?>
         <a id="zenxCartPopupView" class="btn btn-outline-secondary" href="<?= zenx_url_e(zen_href_link(FILENAME_SHOPPING_CART)) ?>">View Cart</a>
         <button type="button" class="btn btn-link" data-bs-dismiss="offcanvas">Continue Shopping</button>
       </div>
-      <p class="small text-muted mt-2 mb-0">Shipping and tax calculated at checkout. Questions? Call <?= zenx_phone_link_html() ?>.</p>
+      <p class="small text-muted mt-2 mb-0">Shipping and tax calculated at checkout.<?php if (zenx_call_us_phone() !== '') { ?> Questions? Call <?= zenx_call_us_phone_link_html() ?>.<?php } ?></p>
     </div>
     </div>
   </div>

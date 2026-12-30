@@ -34,6 +34,6 @@ $zenx_subs = zenx_subcategories((int)$current_category_id);
     <?php } ?>
   </div>
   <?php } else { ?>
-  <p class="text-muted">No subcategories here yet. Call us at <?= zenx_phone_link_html() ?> and we'll help you find it.</p>
+  <p class="text-muted">No subcategories here yet.<?php if (zenx_call_us_phone() !== '') { ?> Call us at <?= zenx_call_us_phone_link_html() ?> and we'll help you find it.<?php } ?></p>
   <?php } ?>
 </div>

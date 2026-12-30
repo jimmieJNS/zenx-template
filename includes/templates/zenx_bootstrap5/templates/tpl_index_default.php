@@ -34,10 +34,15 @@ $zenx_home_brands_autoscroll = zenx_tpl_enabled('ZENX_TPL_HOME_BRANDS_AUTOSCROLL
 $zenx_home_brands_speed = max(5, min(120, (int)zenx_tpl_setting('ZENX_TPL_HOME_BRANDS_SPEED', '40')));
 $zenx_home_brands_limit = max(4, min(200, (int)zenx_tpl_setting('ZENX_TPL_HOME_BRANDS_LIMIT', '52')));
 if ($zenx_home_brands_enabled) {
+    $zenx_hidden_brand_ids = array_values(array_filter(array_map('intval',
+        explode(',', zenx_tpl_setting('ZENX_TPL_BRANDS_HIDDEN', '')))));
+    $zenx_brand_where = [];
+    if ($zenx_home_brands_source === 'featured') $zenx_brand_where[] = 'm.featured = 1';
+    if ($zenx_hidden_brand_ids) $zenx_brand_where[] = 'm.manufacturers_id NOT IN (' . implode(',', $zenx_hidden_brand_ids) . ')';
     $r = $db->Execute("SELECT m.manufacturers_id, m.manufacturers_name, m.manufacturers_image, m.featured, COUNT(p.products_id) AS n
         FROM " . TABLE_MANUFACTURERS . " m
         LEFT JOIN " . TABLE_PRODUCTS . " p ON p.manufacturers_id = m.manufacturers_id AND p.products_status = 1
-        " . ($zenx_home_brands_source === 'featured' ? "WHERE m.featured = 1" : "") . "
+        " . ($zenx_brand_where ? 'WHERE ' . implode(' AND ', $zenx_brand_where) : '') . "
         GROUP BY m.manufacturers_id, m.manufacturers_name, m.manufacturers_image, m.featured
         HAVING n > 0 ORDER BY m.featured DESC, m.manufacturers_name LIMIT " . $zenx_home_brands_limit);
     while (!$r->EOF) { $zenx_brands[] = $r->fields; $r->MoveNext(); }
@@ -52,7 +57,7 @@ if ($zenx_home_brands_enabled) {
       <p class="lead mb-3">Shop our products and services, or contact us for help choosing the right option.</p>
       <div class="d-flex flex-wrap gap-2">
         <a class="btn btn-light btn-lg fw-semibold" href="<?= zenx_e(HTTP_SERVER . DIR_WS_CATALOG) ?>">Shop Now</a>
-        <?= zenx_phone_link_html('Call ' . zenx_store_phone()) ?>
+        <?php if (zenx_call_us_phone() !== '') echo zenx_call_us_phone_link_html('Call ' . zenx_call_us_phone(), 'btn btn-outline-light btn-lg fw-semibold'); ?>
       </div>
     </div>
     <div class="col-12 col-lg-4">

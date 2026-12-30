@@ -5,40 +5,55 @@ if (!defined('IS_ADMIN_FLAG')) { die('Illegal Access'); }
 require_once $template->get_template_dir('zenx_helpers.php', DIR_WS_TEMPLATE, $current_page_base, 'common') . '/zenx_helpers.php';
 
 $zenx_cat_id = (int)($current_category_id ?? 0);
-$zenx_mfr_id = (int)($_GET['manufacturers_id'] ?? 0);
+$zenx_mfr_id = isset($_GET['manufacturers_id']) && is_scalar($_GET['manufacturers_id']) ? (int)$_GET['manufacturers_id'] : 0;
 $zenx_is_flooring = $zenx_cat_id > 0 && zenx_in_named_tree($zenx_cat_id, ['Flooring']);
-$zenx_color = $_GET['zenx_color'] ?? '';
+$zenx_color = isset($_GET['zenx_color']) && is_string($_GET['zenx_color']) ? $_GET['zenx_color'] : '';
 if (!isset(zenx_color_families()[$zenx_color]) || !function_exists('zenx_has_table') || !zenx_has_table('zenx_product_color_family')) $zenx_color = '';
-$zenx_brand = (int)($_GET['zenx_brand'] ?? 0);
-$zenx_price = $_GET['zenx_price'] ?? '';
+$zenx_brand = isset($_GET['zenx_brand']) && is_scalar($_GET['zenx_brand']) ? (int)$_GET['zenx_brand'] : 0;
+$zenx_price = isset($_GET['zenx_price']) && is_string($_GET['zenx_price']) ? $_GET['zenx_price'] : '';
 // Availability filter: single-select. Legacy zenx_stock=1 still means In Stock.
+// The options mirror the stock badge / product-page availability wording:
 // In Stock = Shipping 'Stock' AND qty on hand > 0. Ships from Vendor =
-// everything else: Stock products at qty 0 (orderable from the vendor,
-// not truly out of stock) plus all non-Stock products (vendor shipping
-// method names, blank included). The two options partition the whole
-// active catalog. Legacy zenx_avail=out/drop both map to vendor.
-$zenx_avail = $_GET['zenx_avail'] ?? '';
+// Stock at qty 0 (orderable from the vendor), a vendor shipping method/tag
+// in Shipping, the ships_from_vendor flag, or Flooring (never stocked).
+// Special Order = what is left (blank Shipping, not vendor-shipped).
+// Legacy zenx_avail=out/drop both map to vendor.
+$zenx_avail = isset($_GET['zenx_avail']) && is_string($_GET['zenx_avail']) ? $_GET['zenx_avail'] : '';
 if ($zenx_avail === 'out' || $zenx_avail === 'drop') $zenx_avail = 'vendor';
-if (!in_array($zenx_avail, ['in', 'vendor'], true)) $zenx_avail = '';
+if (!in_array($zenx_avail, ['in', 'vendor', 'special'], true)) $zenx_avail = '';
 if ($zenx_avail === '' && !empty($_GET['zenx_stock'])) $zenx_avail = 'in';
-$zenx_avail_labels = ['in' => 'In Stock only', 'vendor' => 'Ships from Vendor'];
+$zenx_avail_labels = ['in' => zenx_label('ZENX_TPL_LABEL_IN_STOCK', 'In Stock') . ' only', 'vendor' => zenx_label('ZENX_TPL_LABEL_SHIPS_FROM_VENDOR', 'Ships from Vendor'), 'special' => zenx_label('ZENX_TPL_LABEL_SPECIAL_ORDER', 'Special Order')];
 // Availability filter. The store's own Shipping column ('Stock' = on the
 // shelf) does not exist on a stock Zen Cart store; there, In Stock is
 // simply quantity on hand > 0 and Special Order is the rest.
 $zenx_has_shipping_col = function_exists('zenx_has_column') && defined('TABLE_PRODUCTS')
     && zenx_has_column(TABLE_PRODUCTS, 'Shipping');
-// No Shipping column (stock store): qty 0 is Special Order, matching the
-// stock badge — not "Ships from Vendor".
-if (!$zenx_has_shipping_col) $zenx_avail_labels['vendor'] = 'Special Order';
-$zenx_avail_where = $zenx_has_shipping_col ? [
-    'in' => "p.Shipping = 'Stock' AND COALESCE(CAST(p.products_quantity AS DECIMAL(20,4)), 0) > 0",
-    'vendor' => "((p.Shipping = 'Stock' AND COALESCE(CAST(p.products_quantity AS DECIMAL(20,4)), 0) <= 0) OR p.Shipping IS NULL OR TRIM(p.Shipping) = '' OR p.Shipping <> 'Stock')",
-] : [
-    'in' => "COALESCE(CAST(p.products_quantity AS DECIMAL(20,4)), 0) > 0",
-    'vendor' => "COALESCE(CAST(p.products_quantity AS DECIMAL(20,4)), 0) <= 0",
-];
-$zenx_sort = $_GET['zenx_sort'] ?? 'name';
-$zenx_page = max(1, (int)($_GET['page'] ?? 1));
+if ($zenx_has_shipping_col) {
+    $zenx_qty = "COALESCE(CAST(p.products_quantity AS DECIMAL(20,4)), 0)";
+    $zenx_vendor_flag = function_exists('zenx_has_column') && zenx_has_column(TABLE_PRODUCTS, 'ships_from_vendor')
+        ? "COALESCE(p.ships_from_vendor, 0) <> 0" : "1 = 0";
+    $zenx_flooring_root = function_exists('zenx_category_id_by_name') ? zenx_category_id_by_name('Flooring') : 0;
+    $zenx_flooring_ids = $zenx_flooring_root > 0 && function_exists('zenx_category_descendant_ids')
+        ? zenx_category_descendant_ids($zenx_flooring_root) : [];
+    $zenx_flooring_sql = $zenx_flooring_ids
+        ? "p.master_categories_id IN (" . implode(',', array_map('intval', $zenx_flooring_ids)) . ")" : "1 = 0";
+    $zenx_avail_where = [
+        'in' => "p.Shipping = 'Stock' AND $zenx_qty > 0",
+        'vendor' => "((p.Shipping = 'Stock' AND $zenx_qty <= 0) OR (TRIM(COALESCE(p.Shipping, '')) <> '' AND p.Shipping <> 'Stock') OR $zenx_vendor_flag OR $zenx_flooring_sql)",
+        'special' => "((p.Shipping IS NULL OR TRIM(p.Shipping) = '') AND NOT ($zenx_vendor_flag) AND NOT ($zenx_flooring_sql))",
+    ];
+} else {
+    // No Shipping column (stock store): qty 0 is Special Order, matching
+    // the stock badge — not "Ships from Vendor".
+    unset($zenx_avail_labels['vendor']);
+    if ($zenx_avail === 'vendor') $zenx_avail = 'special';
+    $zenx_avail_where = [
+        'in' => "COALESCE(CAST(p.products_quantity AS DECIMAL(20,4)), 0) > 0",
+        'special' => "COALESCE(CAST(p.products_quantity AS DECIMAL(20,4)), 0) <= 0",
+    ];
+}
+$zenx_sort = isset($_GET['zenx_sort']) && is_string($_GET['zenx_sort']) ? $_GET['zenx_sort'] : 'name';
+$zenx_page = max(1, isset($_GET['page']) && is_scalar($_GET['page']) ? (int)$_GET['page'] : 1);
 $zenx_per_page = 24;
 
 $zenx_where = ["p.products_status = 1"];

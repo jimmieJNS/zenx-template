@@ -1,8 +1,11 @@
-# zenX Template v1.0.15
+# zenX Template v1.0.27
 
-A universal commerce template for Zen Cart 2.2.2, built on Bootstrap 5.3
-(vendored locally — no CDN). Mobile-first, accessible, override-based, and
-with no core-file edits. It works for any retail or service business: your
+A universal commerce template for Zen Cart 2.0.0-2.2.3, built on Bootstrap 5.3
+(vendored locally). Mobile-first, accessible, and override-based.
+jQuery is loaded the way Zen Cart core loads it: from the
+code.jquery.com CDN with a fallback to core's own copy in
+`template_default/jscript/` — this package does not bundle jQuery.
+It makes no core-file edits and works for any retail or service business: your
 own catalog, categories, and store name supply the content, and nothing in
 the package assumes a particular store.
 
@@ -44,6 +47,159 @@ This is a **template, not an encapsulated plugin** — there is no
 
 ## Changelog
 
+- **v1.0.27** — the pop-up cart's free shipping message now says "eligible items" instead of "eligible tools & supplies", so it suits any kind of store.
+- **v1.0.26** — made the footer and product help message files plain text so they open correctly in every admin editor; ordinary words such as "online = ..." in a message are no longer removed; the shipped product help message is still recognised after an editor saves it; automatic text colors prefer white or navy before black.
+
+- **v1.0.25** — added the standard direct-access guard to the template PHP files, made the preview picture smaller, and removed repeated changelog entries.
+
+- **v1.0.24** — phone links: `+1` is now added only when your store's
+  own country (Admin > Configuration > My Store > Country) is in the
+  North American Numbering Plan — the United States, Canada, the US
+  territories (Puerto Rico, Guam, U.S. Virgin Islands, American Samoa,
+  Northern Mariana Islands), Bermuda and the NANP Caribbean countries.
+  A store anywhere else dials its number exactly as typed, so a
+  ten-digit Indian number or an eleven-digit Chinese number starting
+  with 1 is never turned into a `+1` number. `(+44) ...`, the trunk
+  zero in `+44 (0)20 ...`, and extensions written `ext. 12`, `x12` or
+  `#12` are also understood now. **No phone number:** your wording is
+  never rewritten. A footer/product-help message that does not mention
+  `{phone}` shows exactly as you typed it; a message that does contain
+  `{phone}` is hidden as a whole while no number is set — including
+  anything else it says, such as opening hours — so remove `{phone}`
+  from the message or set a number if you want it shown (the shipped
+  product-help message still shows without its call sentence, and the
+  shipped footer message is hidden). A custom shipping-estimator note
+  that mentions `{phone}` likewise falls back to the default note when
+  no number is set. "Dark" header style: the Sign In / My Account /
+  Log Off button no longer goes white-on-white with keyboard (Tab)
+  focus on a dark, mid-blue or mid-gray header background, and its
+  phone link is white; the "light" footer style's store name and
+  message are readable again; the home page banner lead text is white;
+  a text-only number no longer starts the header line with a stray
+  "·"; the contrast guard can now pick black, so mid-gray bars such as
+  `#777777` pass 4.5:1; category tile pictures are shown whole
+  (`object-fit: contain`) instead of cropped.
+
+- **v1.0.23** — dark/mid-tone header colours fixed: prices, headings,
+  the welcome bar and the home page banner no longer turn white-on-white
+  when the header background is dark (the page accent colour is now
+  guarded against white, and the logo/minimal-header buttons use the
+  header text colour). The header phone link, Sign In button and
+  address/hours line are contrast-guarded against the header background.
+  Phone links are built in one place: a leading `+` you typed is kept,
+  `+1` is added only for a ten-digit North American number (an
+  eleven-digit number starting with 1 is normalised), and other numbers
+  (for example `020 ...` or `01 23 ...`) dial exactly as typed — the
+  header, banner, Quick View and every other phone link now agree. The
+  call-us number is now used by every "call us" section, including the
+  product-help and footer messages (`{phone}`), Call for Price, the home
+  page banner, the pop-up cart, Quick View, newsletter messages and
+  catalog downloads; the header and footer contact block keep the store
+  phone. A store with no phone number anywhere no longer shows
+  "Questions? Call ." or an empty header phone link. The shipping
+  estimator note's "contact us" link is no longer double-escaped, and a
+  custom note's `{phone}` is removed cleanly (any wording) when the
+  store has no number (superseded in v1.0.24: the note is no longer
+  edited — see above). The three settings behind this —
+  `ZENX_TPL_CALL_US_PHONE`, `ZENX_TPL_SHIPPING_NOTE_ENABLED` and
+  `ZENX_TPL_SHIPPING_NOTE_TEXT` — are set in the companion **zenX
+  Template Settings v1.0.11 or later** plugin (call-us phone on its
+  Header & Menu tab; shipping note on its Cart & Checkout tab); without
+  that plugin the template uses the store telephone from Admin >
+  Configuration > My Store and the default note wording. A normal
+  product page no longer stops with a fatal error on a store without
+  the companion wholesale plugin (`zenx_wholesale_price()` is now
+  called only when it exists). The package no longer bundles jQuery:
+  it is loaded from the code.jquery.com CDN with core's fallback copy,
+  exactly as the core template does. Crafted array parameters
+  (`zenx_color[]=`, `zenx_price[]=`, `error_message[]=`, and their
+  neighbours) no longer stop the search, listing, or header with a
+  PHP error. The duplicate template screenshot at the template root
+  was removed; the copy Zen Cart's Template Selection preview reads
+  (`images/screenshot.png`) remains. Upgrading an existing
+  install: also delete `includes/templates/zenx_bootstrap5/jscript/jquery.min.js`
+  and `includes/templates/zenx_bootstrap5/screenshot.png` — copying
+  the new files over does not remove them.
+
+- **v1.0.22** — order-history search no longer stops with a fatal error
+  on Zen Cart 2.0.x/2.1.x when an order's status has no name in the
+  shopper's language (the `TEXT_UNKNOWN_ORDERS_STATUS_NAME` constant,
+  added in Zen Cart 2.2, is now used only when it exists). Call-us
+  phone: a product with no description now shows the real linked number
+  (raw PHP was printed into the page and the number was missing), and
+  every "call us" section uses one number — the new
+  `ZENX_TPL_CALL_US_PHONE` setting when set, otherwise the Template
+  Settings "Store phone" (`ZENX_TPL_HEADER_PHONE`), otherwise the
+  store's customer-service/store telephone from Admin > Configuration >
+  My Store. Nothing is hard-coded, and when no number exists anywhere
+  the sentence is shown without a dangling "Call us at .". The shipped
+  product-help message now includes `{phone}` (existing stores: add
+  `{phone}` in Tools > Define Pages Editor if you want the number
+  there). `html_header.php` brought up to Zen Cart 2.2.3 core
+  (`X-Content-Type-Options: nosniff`, escaped store name in the author
+  meta). Stock badge, product-page
+  availability, and the listing/search availability filter now agree:
+  a Stock item with none on hand badges "Ships from Vendor" (was "Out
+  of Stock" beside a "Ships from Vendor" availability line), and the
+  filter gains a separate "Special Order" option so blank-Shipping
+  items are no longer listed under "Ships from Vendor". Shipping
+  estimator note: `ZENX_TPL_SHIPPING_NOTE_ENABLED` turns the "Shipping
+  look too high?" note off and `ZENX_TPL_SHIPPING_NOTE_TEXT` replaces
+  its wording (`{phone}` = linked call-us number, `{contact}` = linked
+  "contact us"). Cookie-notice button is now at least 44x44 px. The
+  contrast guard now also covers the header, footer, and button
+  colour pairs, and the default mid-gray text colours were darkened
+  to pass WCAG 4.5:1 on white, cream, and the breadcrumb background.
+
+- **v1.0.21** — product page stock line restyled (label badge, pipe
+  separators, in-store count, box coverage, minimum order) and a
+  choose-a-color callout style.
+
+- **v1.0.20** — flooring unit labels: carpet, carpet tile, and sheet
+  vinyl now read "/sq ft" like plank/laminate/hardwood/tile (the
+  quantity calculator still shows the per-square-yard equivalent at
+  price x 9). Shipping estimator: a "Shipping look too high?" note at
+  the bottom of the estimator (page and pop-up) invites shoppers to
+  contact the store — with the store's customer-service phone number
+  when one is set — before checking out. Product attributes: the
+  template now ships its own attributes template with the redundant
+  "Please Choose:" heading removed. Attribute image swap: clicking a swapped attribute
+  image opens that image in the lightbox instead of the original
+  product image, and the swap stands down when zenX Attribute Stock
+  owns image swapping so the two never fight (legacy
+  `data-jns-attrib-image(s)` attribute names are still accepted for
+  older observers). Template version string corrected (it read
+  1.0.18 inside the 1.0.19 package). The template screenshot now
+  ships in `images/` where Zen Cart's Template Selection preview
+  looks for it.
+
+- **v1.0.19** — Brands page completed (Template Settings > Brands):
+  manufacturer website link under each brand (uses the URL saved on
+  Catalog > Manufacturers, through the stock redirect so clicks are
+  counted; brands with no URL show no link), link label, logos and
+  names toggles, total/featured count line, find-a-brand filter,
+  brands with no products, desktop columns, sort order, section
+  headings, and a hide-manufacturer-IDs list that also applies to
+  the homepage brand scroller.
+
+- **v1.0.18** — stock badge logic fixed: a vendor shipping method/tag
+  in the Shipping field (or the ships_from_vendor flag, or Flooring)
+  now badges Ships from Vendor instead of Special Order. Special
+  Order is only for items that are not stocked and not vendor-shipped
+  (blank Shipping, e.g. labor/service). The product page Availability
+  line follows the same rules.
+
+- **v1.0.17** — all three stock badge labels are editable in zenX
+  Template Settings > Product Page (In-stock, Ships-from-vendor, and
+  Special-order badge labels; blank keeps the default). The labels are
+  used on product cards, the product page availability line, and the
+  listing/search availability filters.
+
+- **v1.0.16** — Zen Cart 2.0/2.1 compatibility: page-JavaScript loading
+  falls back to the pre-2.2 directory scan when
+  `PageLoader::listModulePagesFiles()` is unavailable, and the hreflang
+  module (added in 2.1) is skipped on 2.0. Tested on 2.0.0, 2.0.1,
+  2.1.0, 2.2.1, 2.2.2, and 2.2.3.
 - **v1.0.15** — breadcrumb styles: Simple (default, unchanged look),
   Pill, Chevron, and Slash, with link / current-page / background /
   separator colors, text size, separator character, and an optional
@@ -116,7 +272,7 @@ This is a **template, not an encapsulated plugin** — there is no
   Cart could overflow narrow 2-column cards and get cut off at the card
   edge; they now shrink/wrap and stack full-width on small phones. Nav
   contrast guard: if the configured mega-menu text/background colours
-  fail WCAG 4.5:1, the text swaps to white or navy, whichever reads
+  fail WCAG 4.5:1, the text swaps to white, navy or black, whichever reads
   best (dark text on a blue nav bar was hard to read).
 
 - **v1.0.6** — support routing only, no storefront changes: the template
@@ -166,9 +322,9 @@ This is a **template, not an encapsulated plugin** — there is no
 
 ## Requirements
 
-- Zen Cart **2.2.2** (built and tested on 2.2.2; earlier versions are not
-  tested).
-- PHP 8.2 or later (the same as Zen Cart 2.2.2).
+- Zen Cart **2.0.0 through 2.2.3** (tested on 2.0.0, 2.0.1, 2.1.0,
+  2.2.1, 2.2.2, and 2.2.3).
+- PHP 8.0 or later (Zen Cart 2.2.x itself requires PHP 8.2 or later).
 - No other plugin is required for the template to display.
 
 ## Install
@@ -195,20 +351,68 @@ optional features above stay off.
 
 For a settings panel — logo and favicon upload, colours, fonts, labels,
 feature toggles, calculators, map, and more — install the companion
-**zenX Template Settings** plugin (separate package). Settings live in
-that plugin's `ZENX_TPL_*` configuration, so they survive template-file
-upgrades.
+**zenX Template Settings** plugin (separate package; **v1.0.10 or
+later** for the shipping-note settings below, v1.0.9 or later for the
+call-us phone). **Availability:** Template Settings v1.0.11 is a separate submission from this template and is not yet in the Zen Cart Plugin Library. Until it is, the shipping-note settings cannot be changed; the template still works, using your My Store telephone and the default shipping note.
+Settings live in that plugin's `ZENX_TPL_*` configuration, so they
+survive template-file upgrades. In that plugin, under **Tools > zenX
+Template Settings**:
+
+- **Header & Menu tab** — "Store phone" (shown in the header and footer
+  contact block) and "Call-us phone (optional)"
+  (`ZENX_TPL_CALL_US_PHONE`, added in Template Settings v1.0.9).
+- **Cart & Checkout tab** — "Shipping estimator note"
+  (`ZENX_TPL_SHIPPING_NOTE_ENABLED`) and its custom wording
+  (`ZENX_TPL_SHIPPING_NOTE_TEXT`, both added in Template Settings
+  v1.0.10). The custom wording is plain text — HTML typed there shows
+  as text, not markup — with `{phone}` for the linked call-us number
+  and `{contact}` for a linked "contact us". Blank wording uses the
+  default note.
 
 The footer message and the product-page help message are editable in
 **Tools > Define Pages Editor** (`define_zenx_footer_message.php` and
-`define_zenx_product_help.php`); use `{phone}` to insert your linked header
-phone number, or leave a message blank to hide it.
+`define_zenx_product_help.php`); use `{phone}` to insert your linked
+call-us phone number, or leave a message blank to hide it.
+
+**Which number shows where (the one definition):** every "call us"
+section — product page help, footer message, Call for Price, search
+with no matches, home page banner, pop-up cart, Quick View, newsletter
+messages, catalog downloads and the shipping-estimator note — shows
+the call-us number: `ZENX_TPL_CALL_US_PHONE` when set, otherwise the
+Template Settings "Store phone", otherwise the store telephone from
+Admin > Configuration > My Store. The header, footer contact block,
+mobile menu, contact-page heading, invoice and catalog PDF page
+footer keep the store phone. Set the call-us phone only when the
+"call us" sections should show a different number from the header.
+With no number anywhere, those sections omit
+the number (no dangling "Call .") and the header shows no phone link.
+Your own wording is never edited: a footer/product-help message
+without `{phone}` shows exactly as typed, and a message containing
+`{phone}` is hidden as a whole (everything else it says, opening
+hours included) until you set a number or remove `{phone}` from it;
+the shipped product-help message is the one exception and shows
+without its call sentence. A custom shipping note containing
+`{phone}` falls back to the default note.
+
+**How to type phone numbers:** digits with `+ ( ) - .` and spaces, for
+example `555-123-4567`, `1-555-123-4567` or `+44 20 7946 0958`. A
+leading `+` is kept in the tap-to-call link. Without a `+`, `+1` is
+added only when your store's country (Admin > Configuration > My
+Store) uses `+1` — the United States, Canada, the US territories,
+Bermuda and the NANP Caribbean — and the number is ten digits (or
+eleven starting with 1); a store in any other country dials its
+number exactly as typed, so type the `+` and country code if you
+want one shown. `(+44) ...` and `+44 (0)20 ...` are understood. Do
+not add letters ("1-800-FLOORS") — spell the number out in digits;
+an extension (`ext. 12`, `x12`, `#12`) is left out of the link.
 
 ## Companion plugins (all optional)
 
-These zenX plugins were built alongside this template. Each is a separate
-package; the template works without them and simply does not show the
-related feature.
+These zenX plugins were built alongside this template. Each is a
+separate free (GPL) package — none of them is a paid add-on, and none
+is required: the template works without them and simply does not show
+the related feature. Install only the ones you want, from their own
+Zen Cart Plugin Library listings as they are published there.
 
 - **zenX Template Settings** — the settings panel described above; also
   provides the Ajax endpoints for Product Quick View and instant search
@@ -225,8 +429,6 @@ related feature.
   plugin installed and enabled, neither the button nor the guarantee
   text is shown.
 - **zenX Structured Data** — JSON-LD structured data.
-- **zenX Chatra Live Chat** — manages the Chatra widget; the template
-  positions its own buttons clear of the Chatra button.
 
 ## Upgrade
 
@@ -235,6 +437,16 @@ Back up first, copy the new `includes/` folder over your store's
 product, cart, checkout, login, and My Account. There is no Plugin Manager
 upgrade step for a template, and your Template Settings configuration is
 not stored in these files.
+
+**Upgrading to v1.0.20 or later — carpet priced by the square yard:**
+since v1.0.20 the unit label for carpet, carpet tile, and sheet vinyl
+reads "/sq ft" (before, carpet read "/sq yd"). The label changed, the
+price did not. If your store prices carpet **by the square yard**, the
+displayed price is still your per-square-yard price but now sits next
+to a "/sq ft" label — check your carpet prices and either convert them
+to per-square-foot (divide by 9) or do not upgrade until you have. The
+quantity calculator still shows the per-square-yard equivalent
+(price x 9).
 
 **Upgrading from v1.0.0 (the `jns_bootstrap5` folder):** v1.0.1 renamed
 the template folder to `zenx_bootstrap5`, so copying the new files does
@@ -289,8 +501,9 @@ Licensed under the GNU General Public License v2.0 — see `LICENSE`.
 Vendored third-party libraries, each under its own MIT license:
 
 - **Bootstrap 5.3.9** — Copyright 2011–2026 The Bootstrap Authors (MIT).
-- **jQuery 3.7.1** — Copyright OpenJS Foundation and other contributors
-  (MIT).
+- jQuery is not vendored in this package: it loads from the
+  code.jquery.com CDN (as Zen Cart core does), falling back to core's
+  own `template_default/jscript/jquery.min.js` copy.
 - **Swiper 14.5.0** — Copyright 2014–2026 Vladimir Kharlampidi (MIT).
 - **GLightbox** — Copyright 2018–2026 Biati Digital (MIT).
 

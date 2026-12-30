@@ -7,6 +7,9 @@
  * @license http://www.zen-cart.com/license/2_0.txt GNU Public License V2.0
  * @version $Id: piloujp 2025 Oct 13 Modified in v2.2.0 $
  */
+if (!defined('IS_ADMIN_FLAG')) {
+    die('Illegal Access');
+}
 if ($_SESSION['cart']->count_contents() === 0) {
     return;
 }
@@ -208,6 +211,7 @@ if (empty($zenx_estimator_zip_entered)) {
     }
 ?>
     </table>
+
 <?php
     if (empty($quotes)) {
 ?>
@@ -221,4 +225,39 @@ if (empty($zenx_estimator_zip_entered)) {
             </div>
         </div>
     </div>
+<?php // zenX: shipping-too-high help note. Template Settings:
+ // ZENX_TPL_SHIPPING_NOTE_ENABLED (default on) turns it off;
+ // ZENX_TPL_SHIPPING_NOTE_TEXT replaces the wording ({phone} = linked
+ // call-us number, {contact} = linked "contact us"; blank = default).
+if (!function_exists('zenx_tpl_enabled') || zenx_tpl_enabled('ZENX_TPL_SHIPPING_NOTE_ENABLED', true)) {
+    $zenxShipPhone = function_exists('zenx_call_us_phone') ? zenx_call_us_phone()
+        : (defined('STORE_TELEPHONE_CUSTSERVICE') ? trim((string)STORE_TELEPHONE_CUSTSERVICE) : '');
+    $zenxShipContact = '<a href="' . (function_exists('zenx_url_e')
+        ? zenx_url_e(zen_href_link(defined('FILENAME_CONTACT_US') ? FILENAME_CONTACT_US : 'contact_us'))
+        : htmlspecialchars(html_entity_decode(zen_href_link(defined('FILENAME_CONTACT_US') ? FILENAME_CONTACT_US : 'contact_us'), ENT_QUOTES, 'UTF-8'), ENT_QUOTES, 'UTF-8')) . '">contact us</a>';
+    $zenxShipPhoneHtml = function_exists('zenx_phone_link_html')
+        ? zenx_phone_link_html(null, $zenxShipPhone) : '';
+    $zenxShipText = function_exists('zenx_tpl_setting') ? trim(zenx_tpl_setting('ZENX_TPL_SHIPPING_NOTE_TEXT', '')) : '';
+    $zenxShipHtml = '';
+    if ($zenxShipText !== '') {
+        // Custom wording is plain text: HTML in it shows as text, only the
+        // {phone} and {contact} placeholders become links.
+        if ($zenxShipPhoneHtml === '' && strpos($zenxShipText, '{phone}') !== false) {
+            // No number: never rewrite the owner's wording — a custom note
+            // that mentions {phone} falls back to the default note below,
+            // which already reads correctly without a number.
+            $zenxShipHtml = '';
+        } else {
+            $zenxShipHtml = htmlspecialchars($zenxShipText, ENT_QUOTES, 'UTF-8');
+            $zenxShipHtml = str_replace(['{contact}', '{phone}'], [$zenxShipContact, $zenxShipPhoneHtml], $zenxShipHtml);
+        }
+    }
+    if ($zenxShipHtml === '') {
+        $zenxShipHtml = '<strong>Shipping look too high?</strong> Please ' . $zenxShipContact
+            . ($zenxShipPhoneHtml !== '' ? ' or call ' . $zenxShipPhoneHtml : '')
+            . ' before you check out &mdash; we may be able to find a better rate or correct the quote for you.';
+    }
+?>
+<div class="alert alert-info small mt-3 zenx-shipping-help" role="note"><?php echo $zenxShipHtml; ?></div>
+<?php } ?>
 </div>

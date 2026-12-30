@@ -8,6 +8,9 @@
  * Display only: the RMA write happens in the page header on POST,
  * so refreshing the success page cannot duplicate the RMA record.
  */
+if (!defined('IS_ADMIN_FLAG')) {
+    die('Illegal Access');
+}
 ?>
 <div class="centerColumn" id="returnAuthorization">
 <h1 id="returnAuthorizationHeading"><?php echo HEADING_TITLE; ?></h1>

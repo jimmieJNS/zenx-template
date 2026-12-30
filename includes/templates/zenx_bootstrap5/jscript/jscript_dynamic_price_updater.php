@@ -1,6 +1,9 @@
 <?php
 
 declare(strict_types=1);
+if (!defined('IS_ADMIN_FLAG')) {
+    die('Illegal Access');
+}
 /**
  * Dynamic Price Updater V5.0
  * @copyright Dan Parry (Chrome) / Erik Kerkhoven (Design75) / mc12345678 / torvista

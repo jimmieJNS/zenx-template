@@ -8,7 +8,7 @@ if (!defined('IS_ADMIN_FLAG')) { die('Illegal Access'); }
 
 function zenx_newsletter_popup_is_subscriber(): bool
 {
-    $cookie = (string)($_COOKIE['zenx_newsletter_popup'] ?? ($_COOKIE['jns_newsletter_popup'] ?? ''));
+    $cookie = isset($_COOKIE['zenx_newsletter_popup']) && is_string($_COOKIE['zenx_newsletter_popup']) ? $_COOKIE['zenx_newsletter_popup'] : (isset($_COOKIE['jns_newsletter_popup']) && is_string($_COOKIE['jns_newsletter_popup']) ? $_COOKIE['jns_newsletter_popup'] : '');
     if ($cookie === 'subscribed' || $cookie === 'closed') return true;
 
     $customerId = (int)($_SESSION['customer_id'] ?? 0);

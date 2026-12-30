@@ -154,7 +154,7 @@ function zenx_recently_viewed_html() {
     if (!zenx_tpl_enabled('ZENX_TPL_RECENTLY_VIEWED_ENABLED', true)) return '';
     $limit = max(2, min(12, (int)zenx_tpl_setting('ZENX_TPL_RECENTLY_VIEWED_LIMIT', '8')));
     $ids = [];
-    foreach (explode(',', (string)($_COOKIE['zenx_recently_viewed'] ?? '')) as $id) {
+    foreach (explode(',', isset($_COOKIE['zenx_recently_viewed']) && is_string($_COOKIE['zenx_recently_viewed']) ? $_COOKIE['zenx_recently_viewed'] : '') as $id) {
         $id = (int)$id;
         if ($id > 0 && !in_array($id, $ids, true)) $ids[] = $id;
         if (count($ids) >= $limit) break;

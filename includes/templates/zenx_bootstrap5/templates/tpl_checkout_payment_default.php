@@ -10,6 +10,9 @@
  * @license http://www.zen-cart.com/license/2_0.txt GNU Public License V2.0
  * @version $Id: torvista 2025 Sep 13 Modified in v2.2.0 $
  */
+if (!defined('IS_ADMIN_FLAG')) {
+    die('Illegal Access');
+}
 
 echo $payment_modules->javascript_validation(); ?>
 <div class="centerColumn" id="checkoutPayment">
@@ -69,7 +72,7 @@ echo $payment_modules->javascript_validation(); ?>
         for ($i = 0, $n = sizeof($selection); $i < $n; $i++) {
             if (isset($_GET['credit_class_error_code']) && ($_GET['credit_class_error_code'] == (isset($selection[$i]['id'])) ? $selection[$i]['id'] : 0)) {
                 ?>
-                <div class="messageStackError"><?= zen_output_string_protected($_GET['credit_class_error']) ?></div>
+                <div class="messageStackError"><?= zen_output_string_protected(isset($_GET['credit_class_error']) && is_string($_GET['credit_class_error']) ? $_GET['credit_class_error'] : '') ?></div>
                 <?php
             }
             for ($j = 0, $n2 = (isset($selection[$i]['fields']) ? sizeof($selection[$i]['fields']) : 0); $j < $n2; $j++) {

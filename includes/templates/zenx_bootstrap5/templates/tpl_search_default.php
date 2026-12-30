@@ -22,6 +22,9 @@
  *
  * @see includes/templates/template_default/templates/tpl_search_default.php
  */
+if (!defined('IS_ADMIN_FLAG')) {
+    die('Illegal Access');
+}
 ?>
 <div class="centerColumn" id="searchDefault">
 
@@ -31,6 +34,13 @@
 <h1 id="searchDefaultHeading"><?php echo HEADING_TITLE_1; ?></h1>
 
 <?php if ($messageStack->size('search') > 0) echo $messageStack->output('search'); ?>
+<?php // No-results searches land here on Zen Cart 2.0/2.1 (core redirects
+      // search_result to this form): offer the call-us number, same as the
+      // search-results template does where it renders the no-match text.
+if ($messageStack->size('search') > 0) {
+    require_once $template->get_template_dir('zenx_helpers.php', DIR_WS_TEMPLATE, $current_page_base, 'common') . '/zenx_helpers.php';
+    if (zenx_call_us_phone() !== '') { ?><p>Can&rsquo;t find it? Call us at <?= zenx_call_us_phone_link_html() ?> &mdash; if we carry it, we&rsquo;ll find it.</p><?php }
+} ?>
 
 <fieldset>
 <legend><?php echo HEADING_SEARCH_CRITERIA; ?></legend>

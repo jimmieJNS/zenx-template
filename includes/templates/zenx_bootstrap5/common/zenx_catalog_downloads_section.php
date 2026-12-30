@@ -15,7 +15,7 @@ if (zenx_catalog_available()) {
 <section aria-labelledby="zenxCatalogDownloadsHeading" class="zenx-catalog-downloads mb-5" id="zenxCatalogDownloads">
   <<?= $zenx_catalog_h ?> id="zenxCatalogDownloadsHeading" class="<?= $zenx_catalog_h === 'h1' ? 'h2' : 'h3' ?> fw-bold mb-2"><?= zenx_e($zenx_catalog_heading !== '' ? $zenx_catalog_heading : 'Download Our Catalog') ?></<?= $zenx_catalog_h ?>>
   <?php if ($zenx_catalog_text !== '') { ?><p class="mb-1"><?= zenx_e($zenx_catalog_text) ?></p><?php } ?>
-  <?php if ($zenx_catalog_date !== '') { ?><p class="text-muted small mb-3">Prices as of <?= zenx_e($zenx_catalog_date) ?>. Call <?= zenx_e(zenx_store_phone()) ?> to confirm price and availability.</p><?php } ?>
+  <?php if ($zenx_catalog_date !== '' || zenx_call_us_phone() !== '') { ?><p class="text-muted small mb-3"><?php if ($zenx_catalog_date !== '') { ?>Prices as of <?= zenx_e($zenx_catalog_date) ?>. <?php } ?><?php if (zenx_call_us_phone() !== '') { ?>Call <?= zenx_call_us_phone_link_html() ?> to confirm price and availability.<?php } ?></p><?php } ?>
   <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
     <?php foreach ($zenx_catalog['categories'] as $cat) { ?>
     <div class="col">

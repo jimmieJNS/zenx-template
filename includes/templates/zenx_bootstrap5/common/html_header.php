@@ -1,6 +1,6 @@
 <?php
 /**
- * zenX — html header (based on Zen Cart 2.2.2 template_default, local assets only). i,e, everything that comes before the \</head\> tag
+ * zenX — html header (based on Zen Cart 2.2.3 template_default). i,e, everything that comes before the \</head\> tag
  *
  * @copyright Copyright 2003-2025 Zen Cart Development Team
  * @copyright Portions Copyright 2003 osCommerce
@@ -16,6 +16,7 @@ $zco_notifier->notify('NOTIFY_HTML_HEAD_START', $current_page_base, $template_di
 
 // Prevent clickjacking risks by setting X-Frame-Options:SAMEORIGIN
 header('X-Frame-Options:SAMEORIGIN');
+header('X-Content-Type-Options: nosniff');
 
 /**
  * load the module for generating page meta-tags
@@ -36,11 +37,13 @@ require(DIR_WS_MODULES . zen_get_module_directory('meta_tags.php'));
 $zco_notifier->notify('NOTIFY_HTML_HEAD_TAG_START', $current_page_base);
 ?>
 <meta charset="<?php echo CHARSET; ?>"/>
+<link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+<link rel="dns-prefetch" href="https://code.jquery.com">
 <title><?php echo META_TAG_TITLE; ?></title>
 <meta name="keywords" content="<?php echo META_TAG_KEYWORDS; ?>"/>
 <meta name="description" content="<?php echo META_TAG_DESCRIPTION; ?>"/>
 <meta http-equiv="imagetoolbar" content="no"/>
-<meta name="author" content="<?php echo STORE_NAME ?>"/>
+<meta name="author" content="<?php echo function_exists('zen_output_string_protected') ? zen_output_string_protected(STORE_NAME) : htmlspecialchars((string)STORE_NAME, ENT_QUOTES, 'UTF-8') ?>"/>
 <meta name="generator" content="shopping cart program by Zen Cart&reg;, https://www.zen-cart.com eCommerce"/>
 <?php if (defined('ROBOTS_PAGES_TO_SKIP') && in_array($current_page_base,explode(",",constant('ROBOTS_PAGES_TO_SKIP'))) || $current_page_base=='down_for_maintenance' || $robotsNoIndex === true) { ?>
 <meta name="robots" content="noindex, nofollow"/>
@@ -61,7 +64,11 @@ echo zenx_tpl_favicon_html();
 /**
  * generate hreflang for multilingual sites (ignored if only 1 language configured)
  */
-require DIR_WS_MODULES . zen_get_module_directory('hreflang.php');
+// hreflang.php was added in Zen Cart 2.1; skip it on 2.0.
+$zenx_hreflang = DIR_WS_MODULES . zen_get_module_directory('hreflang.php');
+if (file_exists($zenx_hreflang) || file_exists(DIR_FS_CATALOG . $zenx_hreflang)) {
+    require $zenx_hreflang;
+}
 
 $zco_notifier->notify('NOTIFY_HTML_HEAD_CSS_BEGIN', $current_page_base);
 /**
@@ -94,7 +101,8 @@ $zenx_font_css = function ($f) {
 $zenx_base_px = max(12, min(22, (int)zenx_tpl_setting('ZENX_TPL_FONT_SIZE_BASE', '16')));
 // Nav contrast guard: a dark text colour on a dark nav background (or light
 // on light) is unreadable. If the configured pair fails WCAG 4.5:1, keep
-// the background and swap the text to white or navy, whichever reads best.
+// the background and swap the text to white or navy, whichever reads best;
+// black only when neither reaches 4.5:1 (a mid-gray such as #777777).
 $zenx_mega_bg = $zenx_color('ZENX_TPL_COLOR_MEGA_MENU_BG', '#f7f3ec');
 $zenx_mega_text = $zenx_color('ZENX_TPL_COLOR_MEGA_MENU_TEXT', '#17365d');
 $zenx_lum = function ($hex) {
@@ -106,24 +114,56 @@ $zenx_ratio = function ($a, $b) use ($zenx_lum) {
     $la = $zenx_lum($a); $lb = $zenx_lum($b);
     return (max($la, $lb) + 0.05) / (min($la, $lb) + 0.05);
 };
-if ($zenx_ratio($zenx_mega_bg, $zenx_mega_text) < 4.5) {
-    $zenx_mega_text = $zenx_ratio($zenx_mega_bg, '#ffffff') >= $zenx_ratio($zenx_mega_bg, '#17365d')
-        ? '#ffffff' : '#17365d';
-}
+$zenx_guard_text = function ($bg, $text) use ($zenx_ratio) {
+    if ($zenx_ratio($bg, $text) >= 4.5) return $text;
+    $best = $zenx_ratio($bg, '#17365d') > $zenx_ratio($bg, '#ffffff') ? '#17365d' : '#ffffff';
+    if ($zenx_ratio($bg, $best) >= 4.5) return $best;
+    return $zenx_ratio($bg, '#000000') > $zenx_ratio($bg, $best) ? '#000000' : $best;
+};
+$zenx_mega_text = $zenx_guard_text($zenx_mega_bg, $zenx_mega_text);
+// Same guard for the other configured bg/text pairs (mid-gray bars and
+// buttons were falling short of 4.5:1 with some colour choices).
+$zenx_header_bg = $zenx_color('ZENX_TPL_COLOR_HEADER_BG', '#ffffff');
+$zenx_header_text = $zenx_guard_text($zenx_header_bg, $zenx_color('ZENX_TPL_COLOR_HEADER_TEXT', '#17365d'));
+$zenx_footer_bg = $zenx_color('ZENX_TPL_COLOR_FOOTER_BG', '#0f2745');
+$zenx_footer_text = $zenx_guard_text($zenx_footer_bg, $zenx_color('ZENX_TPL_COLOR_FOOTER_TEXT', '#dbe7f3'));
+$zenx_button_bg = $zenx_color('ZENX_TPL_COLOR_BUTTON_BG', '#1f6fb2');
+$zenx_button_text = $zenx_guard_text($zenx_button_bg, $zenx_color('ZENX_TPL_COLOR_BUTTON_TEXT', '#ffffff'));
+// --zenx-navy is NOT the header text colour: the style sheet uses it for
+// prices and headings on the white page, and as the background behind
+// white text in the welcome bar and home page banner. Guard it against
+// white, so a dark header (whose text the guard above turns white) can
+// never turn prices/headings white-on-white. The header itself uses
+// --zenx-header-text. Same for --zenx-navy-dark (footer background reused
+// behind white text in the hero, cookie notice and dark header style):
+// guard it against white so a light footer cannot blank those out; the
+// footer itself uses --zenx-footer-bg.
+$zenx_navy = $zenx_guard_text('#ffffff', $zenx_header_text);
+$zenx_navy_dark = $zenx_guard_text('#ffffff', $zenx_footer_bg);
+// Header link/muted colours, guarded against the header background so the
+// phone link, Sign In button and address/hours line stay readable on a
+// dark or mid-tone header (defaults unchanged on a white header).
+$zenx_header_link = $zenx_guard_text($zenx_header_bg, $zenx_color('ZENX_TPL_COLOR_LINK', '#1f6fb2'));
+$zenx_header_muted = $zenx_guard_text($zenx_header_bg, '#6c757d');
+// Footer link colour, guarded against the footer background.
+$zenx_footer_link = $zenx_guard_text($zenx_footer_bg, '#ffffff');
 echo '<style id="zenx-tpl-settings">:root{'
     . '--zenx-primary:' . $zenx_color('ZENX_TPL_COLOR_PRIMARY', '#1f6fb2') . ';'
     . '--zenx-blue:' . $zenx_color('ZENX_TPL_COLOR_PRIMARY', '#1f6fb2') . ';'
     . '--zenx-accent:' . $zenx_color('ZENX_TPL_COLOR_ACCENT', '#e8871e') . ';'
-    . '--zenx-header-bg:' . $zenx_color('ZENX_TPL_COLOR_HEADER_BG', '#ffffff') . ';'
-    . '--zenx-header-text:' . $zenx_color('ZENX_TPL_COLOR_HEADER_TEXT', '#17365d') . ';'
+    . '--zenx-header-bg:' . $zenx_header_bg . ';'
+    . '--zenx-header-text:' . $zenx_header_text . ';'
+    . '--zenx-header-link:' . $zenx_header_link . ';'
+    . '--zenx-header-muted:' . $zenx_header_muted . ';'
     . '--zenx-mega-menu-bg:' . $zenx_mega_bg . ';'
     . '--zenx-mega-menu-text:' . $zenx_mega_text . ';'
-    . '--zenx-navy:' . $zenx_color('ZENX_TPL_COLOR_HEADER_TEXT', '#17365d') . ';'
-    . '--zenx-footer-bg:' . $zenx_color('ZENX_TPL_COLOR_FOOTER_BG', '#0f2745') . ';'
-    . '--zenx-navy-dark:' . $zenx_color('ZENX_TPL_COLOR_FOOTER_BG', '#0f2745') . ';'
-    . '--zenx-footer-text:' . $zenx_color('ZENX_TPL_COLOR_FOOTER_TEXT', '#dbe7f3') . ';'
-    . '--zenx-button-bg:' . $zenx_color('ZENX_TPL_COLOR_BUTTON_BG', '#1f6fb2') . ';'
-    . '--zenx-button-text:' . $zenx_color('ZENX_TPL_COLOR_BUTTON_TEXT', '#ffffff') . ';'
+    . '--zenx-navy:' . $zenx_navy . ';'
+    . '--zenx-footer-bg:' . $zenx_footer_bg . ';'
+    . '--zenx-navy-dark:' . $zenx_navy_dark . ';'
+    . '--zenx-footer-text:' . $zenx_footer_text . ';'
+    . '--zenx-footer-link:' . $zenx_footer_link . ';'
+    . '--zenx-button-bg:' . $zenx_button_bg . ';'
+    . '--zenx-button-text:' . $zenx_button_text . ';'
     . '--zenx-link:' . $zenx_color('ZENX_TPL_COLOR_LINK', '#1f6fb2') . ';'
     . '--bs-link-color:' . $zenx_color('ZENX_TPL_COLOR_LINK', '#1f6fb2') . ';'
     . '--bs-primary:' . $zenx_color('ZENX_TPL_COLOR_PRIMARY', '#1f6fb2') . ';'
@@ -133,9 +173,13 @@ echo '<style id="zenx-tpl-settings">:root{'
     . '--bs-body-font-family:' . $zenx_font_css($zenx_font_b) . ';'
     . '}html{font-size:' . $zenx_base_px . 'px}</style>' . "\n";
 
-/** Local jQuery core (DIR_WS_TEMPLATE already includes the template dir) **/
+/** CDN for jQuery core (same as Zen Cart core template_default; the
+ *  fallback is core's own copy in template_default/jscript/ — named
+ *  explicitly, because get_template_dir() would resolve to this
+ *  template's folder, which ships no jQuery of its own) **/
 ?>
-<script src="<?= DIR_WS_TEMPLATE ?>jscript/jquery.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+<script title="jQuery check - template">window.jQuery || document.write('<script src="includes/templates/template_default/jscript/jquery.min.js"><\/script>');</script>
 
 <?php
 $zco_notifier->notify('NOTIFY_HTML_HEAD_JS_BEGIN', $current_page_base);

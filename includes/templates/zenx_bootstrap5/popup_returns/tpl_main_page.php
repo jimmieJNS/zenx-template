@@ -7,6 +7,9 @@
  * Ported from the store's previous popup (RA v1.6a); ownership + RMA lookup are done in the
  * page header ($popup_rma_number), display only here.
  */
+if (!defined('IS_ADMIN_FLAG')) {
+    die('Illegal Access');
+}
 ?>
 <body id="popupReturns">
 <table border="0" width="100%" cellspacing="0" cellpadding="0">

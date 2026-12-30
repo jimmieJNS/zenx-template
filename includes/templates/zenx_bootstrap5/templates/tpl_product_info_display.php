@@ -6,10 +6,10 @@ require_once $template->get_template_dir('zenx_volume_savings.php', DIR_WS_TEMPL
 require_once $template->get_template_dir('zenx_free_shipping.php', DIR_WS_TEMPLATE, $current_page_base, 'common') . '/zenx_free_shipping.php';
 require_once $template->get_template_dir('zenx_home_polish.php', DIR_WS_TEMPLATE, $current_page_base, 'common') . '/zenx_home_polish.php';
 
-$zenx_pid = (int)($_GET['products_id'] ?? 0);
+$zenx_pid = isset($_GET['products_id']) && is_scalar($_GET['products_id']) ? (int)$_GET['products_id'] : 0;
 $zenx_rows = zenx_product_rows([$zenx_pid]);
 $zenx_p = $zenx_rows[0] ?? null;
-if (!$zenx_p) { echo '<p class="alert alert-warning">Product not found. Call us at ' . zenx_phone_link_html() . '.</p>'; return; }
+if (!$zenx_p) { $zenx_call = zenx_call_us_phone_link_html(); echo '<p class="alert alert-warning">Product not found.' . ($zenx_call !== '' ? ' Call us at ' . $zenx_call . '.' : '') . '</p>'; return; }
 $r = $db->Execute("SELECT products_description, products_url FROM " . TABLE_PRODUCTS_DESCRIPTION . "
     WHERE products_id = $zenx_pid AND language_id = " . (int)$_SESSION['languages_id'] . " LIMIT 1");
 $zenx_desc = $r->EOF ? '' : $r->fields['products_description'];
@@ -30,12 +30,16 @@ if (!zenx_has_shipping_column()) {
     // Stock store (no Shipping column): quantity on hand decides, the
     // same fallback as the stock badge — never "Ships from Vendor".
     $zenx_availability = (float)($zenx_p['products_quantity'] ?? 0) > 0
-        ? 'In Stock' : 'Special Order';
+        ? zenx_label('ZENX_TPL_LABEL_IN_STOCK', 'In Stock') : zenx_label('ZENX_TPL_LABEL_SPECIAL_ORDER', 'Special Order');
 } elseif (strcasecmp(trim((string)($zenx_p['Shipping'] ?? '')), 'Stock') === 0) {
     $zenx_availability = (float)($zenx_p['products_quantity'] ?? 0) > 0
-        ? 'In Store — Ships from our store' : 'Out of Stock';
+        ? 'In Store — Ships from our store'
+        : zenx_label('ZENX_TPL_LABEL_SHIPS_FROM_VENDOR', 'Ships from Vendor');
+} elseif (trim((string)($zenx_p['Shipping'] ?? '')) !== '' || !empty($zenx_p['ships_from_vendor'])
+    || zenx_in_named_tree((int)($zenx_p['master_categories_id'] ?? 0), ['Flooring'])) {
+    $zenx_availability = zenx_label('ZENX_TPL_LABEL_SHIPS_FROM_VENDOR', 'Ships from Vendor');
 } else {
-    $zenx_availability = 'Ships from Vendor';
+    $zenx_availability = zenx_label('ZENX_TPL_LABEL_SPECIAL_ORDER', 'Special Order');
 }
 // Short description for the buy box: first ~300 chars of plain description
 // text. Only shown when the full description is longer, so the buy box never
@@ -279,7 +283,8 @@ if ($zenx_specs_table !== '') {
 $zenx_tabs = [];
 $zenx_tabs[] = ['id' => 'description', 'label' => 'Description', 'html' =>
     trim(strip_tags($zenx_desc)) !== '' ? '<div class="content">' . $zenx_desc . '</div>'
-        : '<p class="text-muted mb-0">No description yet for this product. Call us at <?= zenx_phone_link_html() ?> with any questions.</p>'];
+        : '<p class="text-muted mb-0">No description yet for this product.'
+            . (zenx_call_us_phone() !== '' ? ' Call us at ' . zenx_call_us_phone_link_html() . ' with any questions.' : '') . '</p>'];
 $zenx_reviews_html = '';
 if ($zenx_reviews) {
     $zenx_reviews_html .= '<p class="mb-3"><strong>' . number_format($zenx_review_avg, 1) . ' out of 5</strong> based on '
@@ -577,14 +582,42 @@ $zenx_render_tabs = static function () use ($zenx_tabs, $zenx_tabs_style, $zenx_
       <?php if (!empty($zenx_p['manufacturers_name'])) { ?><div class="zenx-brand"><?= zenx_e($zenx_p['manufacturers_name']) ?></div><?php } ?>
       <h1 class="h2 fw-bold"><?= zenx_e($zenx_p['products_name']) ?></h1>
       <?php if (!empty($zenx_p['products_model'])) { ?><p class="text-muted mb-2">Model: <?= zenx_e($zenx_p['products_model']) ?></p><?php } ?>
-      <p class="mb-2"><?= zenx_stock_badge($zenx_p) ?>
-        <span class="zenx-availability small ms-2"><span class="text-muted">Availability:</span> <strong><?= zenx_e($zenx_availability) ?></strong></span>
-        <?php if ($zenx_min > 1) { ?><span class="text-muted small ms-2">Minimum order: <?= rtrim(rtrim(number_format($zenx_min, 2), '0'), '.') ?></span><?php } ?>
-        <?php if ($zenx_show_qty_on_hand) { ?><span class="small ms-2"><span class="text-muted">In Store:</span> <strong><?= zenx_e($zenx_qty_on_hand_text) ?></strong></span><?php } ?>
-      </p>
-      <?php if ($zenx_show_box_size) { ?><p class="small fw-semibold mb-2">Sold by the Box: <?= zenx_e(rtrim(rtrim(number_format($zenx_calc_coverage, 2), '0'), '.')) ?> sq ft per box</p><?php } ?>
+      <?php
+      // Stock line (Dec 26 2026, Jimmie): competitor-style bold labels
+      // with pipe separators. Segments only from real data: box coverage
+      // from the calculator coverage, minimum
+      // only when it differs from box coverage. Green is genuine
+      // in-store stock only; vendor/special stay neutral/amber.
+      $zenx_stock_is_in = $zenx_show_qty_on_hand
+          || (!zenx_has_shipping_column() && (float)($zenx_p['products_quantity'] ?? 0) > 0);
+      $zenx_stock_text = $zenx_stock_is_in
+          ? zenx_label('ZENX_TPL_LABEL_IN_STOCK', 'In Stock')
+          : $zenx_availability;
+      $zenx_stock_class = $zenx_stock_is_in ? 'text-success'
+          : (stripos($zenx_availability, 'vendor') !== false ? 'text-body-secondary' : 'text-warning-emphasis');
+      $zenx_stock_segments = [];
+      // Product label badge in place of an "Availability:" label
+      // (Dec 26 2026, Jimmie) — badge only, no duplicate stock text.
+      $zenx_stock_segments[] = zenx_stock_badge($zenx_p)
+          . ($zenx_show_qty_on_hand ? ' <span class="zenx-stock-count fw-semibold text-success">(' . zenx_e($zenx_qty_on_hand_text) . ' ' . zenx_e(zenx_label('ZENX_TPL_LABEL_IN_STORE', 'in store')) . ')</span>' : '');
+      if ($zenx_show_box_size) {
+          $zenx_stock_segments[] = '<strong>' . zenx_e(zenx_label('ZENX_TPL_LABEL_BOX_COVERAGE', 'Box Coverage')) . ':</strong> '
+              . zenx_e(rtrim(rtrim(number_format($zenx_calc_coverage, 2, '.', ''), '0'), '.')) . ' Sq Ft.';
+      }
+      if ($zenx_min > 1 && (!$zenx_show_box_size || abs($zenx_min - $zenx_calc_coverage) > 0.01)) {
+          $zenx_stock_segments[] = '<strong>' . zenx_e(zenx_label('ZENX_TPL_LABEL_MINIMUM_ORDER', 'Minimum order')) . ':</strong> '
+              . zenx_e(rtrim(rtrim(number_format($zenx_min, 2, '.', ''), '0'), '.'))
+              . (zenx_unit_label($zenx_master) === '/sq ft' ? ' Sq Ft.' : '');
+      }
+      ?>
+      <p class="zenx-stock-line mb-2"><?= implode(' <span class="zenx-stock-sep" aria-hidden="true">|</span> ', $zenx_stock_segments) ?></p>
       <div class="d-flex flex-wrap align-items-center gap-2 gap-md-3 mb-2">
-        <div class="fs-3" id="productPrices"><?= zenx_price_html($zenx_p) ?></div>
+        <?php // "Price:" label is part of the static price so it shows with
+              // the Dynamic Price Updater on or off. The updater JS sees the
+              // label already present and does not add a second one; its
+              // per-box total line carries its own label. MAP / call-for-
+              // price / wholesale already render their own label text. ?>
+        <div class="fs-3" id="productPrices"><?php if (!$zenx_hide_price && (float)($zenx_p['products_price'] ?? 0) > 0 && (!function_exists('zenx_wholesale_price') || zenx_wholesale_price($zenx_p) === null)) { ?><span class="zenx-price-main-label" data-zenx-price-label="1" style="font-weight:800"><?= zenx_e(zenx_label('ZENX_TPL_LABEL_PRICE', 'Price')) ?>: </span><?php } ?><?= zenx_price_html($zenx_p) ?></div>
         <?php $zenx_stars_full = $zenx_reviews ? max(0, min(5, (int)round($zenx_review_avg))) : 0; ?>
         <a class="zenx-review-summary" href="#zenxTab-<?= $zenx_pid ?>-reviews" data-zenx-open-tab="reviews" data-zenx-pid="<?= $zenx_pid ?>"
            aria-label="<?= $zenx_reviews ? 'Rated ' . number_format($zenx_review_avg, 1) . ' out of 5 from ' . count($zenx_reviews) . ' review' . (count($zenx_reviews) === 1 ? '' : 's') . ' — read reviews' : 'No reviews yet — write a review' ?>">
@@ -727,8 +760,8 @@ $zenx_render_tabs = static function () use ($zenx_tabs, $zenx_tabs_style, $zenx_
         <?php } ?>
         <?php if ($zenx_is_cfp) { ?>
         <div class="d-flex align-items-center gap-2 flex-wrap" id="cartAdd">
-          <p class="mb-0 fw-semibold"><?= zenx_e(zenx_call_for_price_text()) ?> — please call us for pricing and to order.</p>
-          <?= zenx_phone_link_html('Call ' . zenx_store_phone()) ?>
+          <p class="mb-0 fw-semibold"><?= zenx_e(zenx_call_for_price_text()) ?> — please <?= zenx_call_us_phone() !== '' ? 'call us' : 'contact us' ?> for pricing and to order.</p>
+          <?= zenx_call_us_phone() !== '' ? zenx_call_us_phone_link_html('Call ' . zenx_call_us_phone()) : '' ?>
         </div>
         <?php } else { ?>
         <div class="d-flex align-items-end gap-2 flex-wrap" id="cartAdd">
@@ -738,13 +771,13 @@ $zenx_render_tabs = static function () use ($zenx_tabs, $zenx_tabs_style, $zenx_
           </div>
           <input type="hidden" name="products_id" value="<?= $zenx_pid ?>">
           <button type="submit" class="btn btn-primary btn-lg">Add to Cart</button>
-          <?= zenx_phone_link_html('Call ' . zenx_store_phone()) ?>
+          <?= zenx_call_us_phone() !== '' ? zenx_call_us_phone_link_html('Call ' . zenx_call_us_phone()) : '' ?>
         </div>
         <?php } ?>
         <?php
         $zenx_help_message = zenx_define_page_html(
             zenx_define_page_filename('FILENAME_DEFINE_ZENX_PRODUCT_HELP', 'define_zenx_product_help.php'),
-            'Questions about this product? Call us — we\'re happy to help.'
+            'Questions about this product? Call us at {phone} — we\'re happy to help.'
         );
         if ($zenx_help_message !== '') {
         ?>

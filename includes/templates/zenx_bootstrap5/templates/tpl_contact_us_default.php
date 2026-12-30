@@ -2,6 +2,9 @@
 /** zenX contact form: labels above full-width inputs, required
  *  marks in the label, reCAPTCHA slot under Message and before submit.
  *  Based on Zen Cart template_default tpl_contact_us_default.php (GPL-2.0). */
+if (!defined('IS_ADMIN_FLAG')) {
+    die('Illegal Access');
+}
 ?>
 <div class="centerColumn" id="contactUsDefault">
 <?php echo zen_draw_form('contact_us', zen_href_link(FILENAME_CONTACT_US, 'action=send', 'SSL')); ?>

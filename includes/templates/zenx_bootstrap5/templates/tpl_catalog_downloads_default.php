@@ -9,6 +9,6 @@ if (zenx_catalog_available()) {
 ?>
 <div class="centerColumn" id="catalogDownloads">
   <h1 class="h2 fw-bold mb-2">Download Our Catalog</h1>
-  <p>Catalog downloads are not available right now. Please call us at <?= zenx_phone_link_html() ?>.</p>
+  <p>Catalog downloads are not available right now.<?php if (zenx_call_us_phone() !== '') { ?> Please call us at <?= zenx_call_us_phone_link_html() ?>.<?php } ?></p>
 </div>
 <?php } ?>

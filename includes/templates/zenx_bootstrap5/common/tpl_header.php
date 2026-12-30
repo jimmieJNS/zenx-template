@@ -3,8 +3,8 @@
 if (!defined('IS_ADMIN_FLAG')) { die('Illegal Access'); }
 require_once $template->get_template_dir('zenx_helpers.php', DIR_WS_TEMPLATE, $current_page_base, 'common') . '/zenx_helpers.php';
 if ($messageStack->size('header') > 0) echo $messageStack->output('header');
-if (!empty($_GET['error_message'])) echo '<div class="alert alert-danger m-2">' . zen_output_string_protected(urldecode($_GET['error_message'])) . '</div>';
-if (!empty($_GET['info_message'])) echo '<div class="alert alert-info m-2">' . zen_output_string_protected($_GET['info_message']) . '</div>';
+if (!empty($_GET['error_message']) && is_string($_GET['error_message'])) echo '<div class="alert alert-danger m-2">' . zen_output_string_protected(urldecode($_GET['error_message'])) . '</div>';
+if (!empty($_GET['info_message']) && is_string($_GET['info_message'])) echo '<div class="alert alert-info m-2">' . zen_output_string_protected($_GET['info_message']) . '</div>';
 if (isset($flag_disable_header) && $flag_disable_header === true) return;
 $zenx_cart_count = isset($_SESSION['cart']) ? (int)$_SESSION['cart']->count_contents() : 0;
 $zenx_logged_in = zen_is_logged_in() && !zen_in_guest_checkout();
@@ -71,11 +71,11 @@ if ($zenx_mega && $zenx_mega_style !== 'simple') {
         <form class="d-flex position-relative zenx-search-form" role="search" action="<?= zen_href_link(FILENAME_ADVANCED_SEARCH_RESULT, '', 'NONSSL', false) ?>" method="get">
           <input type="hidden" name="main_page" value="<?= FILENAME_ADVANCED_SEARCH_RESULT ?>">
           <label class="visually-hidden" for="zenxSearch">Search products</label>
-          <input id="zenxSearch" class="form-control form-control-lg" type="search" name="keyword" placeholder="<?= zenx_e($zenx_search_phrases[0]) ?>" aria-label="Search products" autocomplete="off"<?= $zenx_suggest ? ' role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="zenxSearchSuggestions" data-zenx-search-suggest="1" data-zenx-search-endpoint="' . zenx_e(HTTP_SERVER . DIR_WS_CATALOG . 'ajax.php?act=' . zenx_ajax_act_name('SearchSuggestions') . '&method=suggest') . '" data-zenx-search-min="' . $zenx_suggest_min . '" data-zenx-search-max="' . $zenx_suggest_max . '" data-zenx-security-token="' . zenx_e($_SESSION['securityToken'] ?? '') . '"' : '' ?><?= $zenx_search_rotate ? ' data-zenx-search-phrases="' . zenx_e(json_encode($zenx_search_phrases, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) . '" data-zenx-search-speed="' . $zenx_search_speed . '"' : '' ?> value="<?= zenx_e($_GET['keyword'] ?? '') ?>">
+          <input id="zenxSearch" class="form-control form-control-lg" type="search" name="keyword" placeholder="<?= zenx_e($zenx_search_phrases[0]) ?>" aria-label="Search products" autocomplete="off"<?= $zenx_suggest ? ' role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="zenxSearchSuggestions" data-zenx-search-suggest="1" data-zenx-search-endpoint="' . zenx_e(HTTP_SERVER . DIR_WS_CATALOG . 'ajax.php?act=' . zenx_ajax_act_name('SearchSuggestions') . '&method=suggest') . '" data-zenx-search-min="' . $zenx_suggest_min . '" data-zenx-search-max="' . $zenx_suggest_max . '" data-zenx-security-token="' . zenx_e($_SESSION['securityToken'] ?? '') . '"' : '' ?><?= $zenx_search_rotate ? ' data-zenx-search-phrases="' . zenx_e(json_encode($zenx_search_phrases, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) . '" data-zenx-search-speed="' . $zenx_search_speed . '"' : '' ?> value="<?= zenx_e(isset($_GET['keyword']) && is_string($_GET['keyword']) ? $_GET['keyword'] : '') ?>">
           <button class="btn btn-primary btn-lg ms-2" type="submit">Search</button>
           <?php if ($zenx_suggest) { ?><div id="zenxSearchSuggestions" class="zenx-search-suggestions" role="listbox" aria-label="Search suggestions" hidden></div><?php } ?>
         </form>
-        <?php if (zenx_tpl_enabled('ZENX_TPL_HEADER_PHONE_ENABLED', true)) { $zenx_phone = zenx_store_phone(); ?><div class="small mt-1 zenx-header-phone"><a href="tel:+1<?= zenx_e(preg_replace('/\D/', '', $zenx_phone)) ?>" class="fw-semibold"><?= zenx_e($zenx_phone) ?></a> <?php $zenx_text_phone = trim(zenx_tpl_setting('ZENX_TPL_HEADER_TEXT_PHONE', '')); if ($zenx_text_phone !== '') { ?><span class="text-muted">· Text us @ <?= zenx_e($zenx_text_phone) ?></span><?php } ?></div><?php } ?>
+        <?php if (zenx_tpl_enabled('ZENX_TPL_HEADER_PHONE_ENABLED', true)) { $zenx_phone = zenx_store_phone(); $zenx_text_phone = trim(zenx_tpl_setting('ZENX_TPL_HEADER_TEXT_PHONE', '')); if ($zenx_phone !== '' || $zenx_text_phone !== '') { ?><div class="small mt-1 zenx-header-phone"><?php if ($zenx_phone !== '') echo zenx_phone_link_html(null, $zenx_phone, 'fw-semibold'); ?><?php if ($zenx_text_phone !== '') { ?> <span class="text-muted"><?php if ($zenx_phone !== '') echo '· '; ?>Text us @ <?= zenx_phone_link_html(null, $zenx_text_phone) ?></span><?php } ?></div><?php } } ?>
       </div>
       <div class="col-12 col-md-5 col-lg-3 d-flex justify-content-md-end gap-2 zenx-header-actions">
         <?php if ($zenx_logged_in) { ?>
@@ -207,7 +207,7 @@ if ($zenx_mega && $zenx_mega_style !== 'simple') {
         <?php } ?>
       </div>
       <hr>
-      <p class="small text-muted"><?= zenx_e(zenx_tpl_setting('ZENX_TPL_HEADER_ADDRESS', '')) ?><br><?= zenx_e(zenx_tpl_setting('ZENX_TPL_HEADER_HOURS', '')) ?><br><?= zenx_phone_link_html() ?></p>
+      <?php $zenx_mobile_contact = array_filter([zenx_e(trim(zenx_tpl_setting('ZENX_TPL_HEADER_ADDRESS', ''))), zenx_e(trim(zenx_tpl_setting('ZENX_TPL_HEADER_HOURS', ''))), zenx_phone_link_html()]); if ($zenx_mobile_contact) { ?><p class="small text-muted"><?= implode('<br>', $zenx_mobile_contact) ?></p><?php } ?>
     </div>
   </div>
 </header>

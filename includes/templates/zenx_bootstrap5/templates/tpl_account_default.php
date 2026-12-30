@@ -13,6 +13,9 @@
  * @license http://www.zen-cart.com/license/2_0.txt GNU Public License V2.0
  * @version $Id: DrByte 2023 Aug 01 Modified in v2.0.0-alpha1 $
  */
+if (!defined('IS_ADMIN_FLAG')) {
+    die('Illegal Access');
+}
 ?>
 
 <div class="centerColumn" id="accountDefault">

@@ -1,2 +1,2 @@
-<!-- Footer message. Edit in Tools > Define Pages Editor. Use {phone} to insert the linked Header phone number. Leave blank to hide it. -->
+<!-- Footer message. Edit in Tools > Define Pages Editor. Use {phone} to insert the linked call-us phone number. Leave blank to hide it. -->
 Questions? Call {phone}.

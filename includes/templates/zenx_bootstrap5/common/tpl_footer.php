@@ -11,7 +11,7 @@ require_once $template->get_template_dir('zenx_helpers.php', DIR_WS_TEMPLATE, $c
         <div class="zenx-logo mb-2"><?= zenx_tpl_logo_html('footer') ?></div>
         <?php $zenx_addr = trim(zenx_tpl_setting('ZENX_TPL_HEADER_ADDRESS', '')); if ($zenx_addr !== '') { ?><address class="mb-2"><?= zenx_e($zenx_addr) ?></address><?php } ?>
         <?php $zenx_hours = trim(zenx_tpl_setting('ZENX_TPL_HEADER_HOURS', '')); if ($zenx_hours !== '') { ?><p class="mb-1"><?= zenx_e($zenx_hours) ?></p><?php } ?>
-        <p><?= zenx_phone_link_html() ?><?php $zenx_text_phone = trim(zenx_tpl_setting('ZENX_TPL_HEADER_TEXT_PHONE', '')); if ($zenx_text_phone !== '') { ?><br>Text us @ <?= zenx_e($zenx_text_phone) ?><?php } ?></p>
+        <?php $zenx_footer_phone = zenx_phone_link_html(); $zenx_text_phone = trim(zenx_tpl_setting('ZENX_TPL_HEADER_TEXT_PHONE', '')); if ($zenx_footer_phone !== '' || $zenx_text_phone !== '') { ?><p><?= $zenx_footer_phone ?><?php if ($zenx_text_phone !== '') { ?><?= $zenx_footer_phone !== '' ? '<br>' : '' ?>Text us @ <?= zenx_phone_link_html(null, $zenx_text_phone) ?><?php } ?></p><?php } ?>
       </div>
       <div class="col-6 col-md-2">
         <h2 class="h6 text-uppercase">Shop</h2>
@@ -58,7 +58,7 @@ require_once $template->get_template_dir('zenx_helpers.php', DIR_WS_TEMPLATE, $c
                 headers: {'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest'}})
                 .then(function (r) { return r.json(); })
                 .then(function (data) { if (msg) msg.textContent = data.message; if (data.ok) { document.cookie = 'zenx_newsletter_popup=subscribed; Max-Age=31536000; Path=/; SameSite=Lax' + (window.location.protocol === 'https:' ? '; Secure' : ''); form.reset(); } if (btn) btn.disabled = false; })
-                .catch(function () { if (msg) msg.textContent = 'Something went wrong. Please call us at ' + (document.body.dataset.storePhone || 'the store') + '.'; if (btn) btn.disabled = false; });
+                .catch(function () { if (msg) msg.textContent = 'Something went wrong. Please call us at ' + (document.body.dataset.callUsPhone || 'the store') + '.'; if (btn) btn.disabled = false; });
             });
           }
         })();

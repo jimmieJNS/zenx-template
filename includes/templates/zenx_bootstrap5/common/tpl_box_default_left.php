@@ -7,6 +7,9 @@
  * zenX renders no sidebox columns anywhere else, so this affects
  * only that sidebar. Mirrors template_default's tpl_box_default_left.php.
  */
+if (!defined('IS_ADMIN_FLAG')) {
+    die('Illegal Access');
+}
 if (!empty($title_link)) {
     $title = '<a href="' . zen_href_link($title_link) . '">' . $title . BOX_HEADING_LINKS . '</a>';
 }

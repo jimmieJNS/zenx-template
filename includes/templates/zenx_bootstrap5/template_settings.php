@@ -1,5 +1,8 @@
 <?php
 /** zenX template settings. */
+if (!defined('IS_ADMIN_FLAG')) {
+    die('Illegal Access');
+}
 $tpl_settings['TEMPLATE_NAME'] = 'zenX';
 $tpl_settings['COLUMN_LEFT_STATUS'] = '0';
 $tpl_settings['COLUMN_RIGHT_STATUS'] = '0';

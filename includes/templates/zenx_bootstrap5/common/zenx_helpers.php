@@ -98,6 +98,29 @@ function zenx_in_named_tree($cat_id, array $names) {
     }
     return false;
 }
+/** Category id plus every descendant id (for SQL IN lists that must
+ * mirror zenx_in_named_tree, e.g. the availability filter). */
+function zenx_category_descendant_ids($root_id) {
+    global $db;
+    $root_id = (int)$root_id;
+    if ($root_id <= 0 || !isset($db)) return [];
+    static $cache = [];
+    if (isset($cache[$root_id])) return $cache[$root_id];
+    $children = [];
+    $r = $db->Execute("SELECT categories_id, parent_id FROM " . TABLE_CATEGORIES);
+    while (!$r->EOF) {
+        $children[(int)$r->fields['parent_id']][] = (int)$r->fields['categories_id'];
+        $r->MoveNext();
+    }
+    $ids = []; $stack = [$root_id]; $guard = 0;
+    while ($stack && $guard++ < 100000) {
+        $id = array_pop($stack);
+        if (isset($ids[$id])) continue;
+        $ids[$id] = $id;
+        foreach ($children[$id] ?? [] as $child) $stack[] = $child;
+    }
+    return $cache[$root_id] = array_values($ids);
+}
 /**
  * Color-option swatches: optional category module.
  * Suppressed for carpet pad/underlayment (285), moldings, adhesives,
@@ -116,11 +139,11 @@ function zenx_swatches_allowed($master_cat_id, $product_name = '') {
     if (preg_match('/\b(end cap|reducer|t-molding|quarter round|stair nose|threshold|adhesive|moisture barrier|underlayment|carpet pad|cushion)\b/i', $product_name)) return false;
     return true;
 }
-/** Unit label from category ancestry: carpet/sheet = sq yd, plank/laminate/hardwood/tile = sq ft. */
+/** Unit label from category ancestry: flooring is priced per sq ft (carpet/carpet tile/sheet vinyl included; the calculator shows the sq yd equivalent at price x 9). */
 function zenx_unit_label($master_cat_id) {
     $chain = implode(' ', zenx_category_chain_names($master_cat_id));
     if (preg_match('/underlayment|\bpad\b/', $chain)) return ''; // pad rolls priced per roll
-    if (preg_match('/carpet|sheet vinyl|sheet flooring/', $chain)) return '/sq yd';
+    if (preg_match('/carpet|sheet vinyl|sheet flooring/', $chain)) return '/sq ft';
     if (preg_match('/plank|laminate|hardwood|vinyl tile|\blvt\b|\blvp\b/', $chain)) return '/sq ft';
     return '';
 }
@@ -232,7 +255,7 @@ function zenx_product_row_cols() {
     $want = ['products_id', 'products_image', 'products_price', 'product_is_call',
         'product_is_free', 'products_quantity', 'master_categories_id',
         'manufacturers_id', 'products_model', 'products_quantity_order_min',
-        'products_quantity_order_units', 'Shipping'];
+        'products_quantity_order_units', 'Shipping', 'ships_from_vendor'];
     $parts = [];
     foreach ($want as $col) {
         $parts[] = zenx_has_column(TABLE_PRODUCTS, $col) ? 'p.' . $col : 'NULL AS ' . $col;
@@ -303,24 +326,34 @@ function zenx_stock_badge($row) {
         // when there is none. Never "Ships from Vendor": nothing on a
         // stock store says a vendor ships it.
         if ($qty > 0) {
-            return '<span class="badge text-bg-success">In Stock</span>';
+            return '<span class="badge text-bg-success">' . zenx_e(zenx_label('ZENX_TPL_LABEL_IN_STOCK', 'In Stock')) . '</span>';
         }
-        return '<span class="badge text-bg-light text-dark border">Special Order</span>';
+        return '<span class="badge text-bg-light text-dark border">' . zenx_e(zenx_label('ZENX_TPL_LABEL_SPECIAL_ORDER', 'Special Order')) . '</span>';
     }
     $ship = trim((string)($row['Shipping'] ?? ''));
     if (strcasecmp($ship, 'Stock') === 0) {
-        // Stock with nothing on hand is out of stock, not "In Stock":
-        // the badge must agree with the availability wording on the
-        // product page.
+        // Stock with nothing on hand is orderable from the vendor, not
+        // "In Stock": the badge must agree with the availability wording
+        // on the product page and with the availability filter, both of
+        // which call this Ships from Vendor.
         if ($qty > 0) {
-            return '<span class="badge text-bg-success">In Stock</span>';
+            return '<span class="badge text-bg-success">' . zenx_e(zenx_label('ZENX_TPL_LABEL_IN_STOCK', 'In Stock')) . '</span>';
         }
-        return '<span class="badge text-bg-danger">Out of Stock</span>';
-    }
-    if (zenx_in_named_tree((int)($row['master_categories_id'] ?? 0), ['Flooring'])) {
         return '<span class="badge text-bg-secondary">' . zenx_e(zenx_label('ZENX_TPL_LABEL_SHIPS_FROM_VENDOR', 'Ships from Vendor')) . '</span>';
     }
-    return '<span class="badge text-bg-light text-dark border">Special Order</span>';
+    // Dec 23 2026 (Jimmie): a non-Stock Shipping value is a vendor
+    // shipping method/tag (e.g. RobertsQEP) — the vendor ships it, so
+    // it is Ships from Vendor, not Special Order. Same when the
+    // ships_from_vendor flag is set, and for Flooring (never stocked).
+    // Special Order is only what is left: not stocked, no vendor
+    // shipping method, not flagged vendor-shipped (e.g. labor/service
+    // items with a blank Shipping field). This matches the listing
+    // availability filter and the product page Availability line.
+    if ($ship !== '' || !empty($row['ships_from_vendor'])
+        || zenx_in_named_tree((int)($row['master_categories_id'] ?? 0), ['Flooring'])) {
+        return '<span class="badge text-bg-secondary">' . zenx_e(zenx_label('ZENX_TPL_LABEL_SHIPS_FROM_VENDOR', 'Ships from Vendor')) . '</span>';
+    }
+    return '<span class="badge text-bg-light text-dark border">' . zenx_e(zenx_label('ZENX_TPL_LABEL_SPECIAL_ORDER', 'Special Order')) . '</span>';
 }
 function zenx_product_image_url($image) {
     if (empty($image)) return '';
@@ -883,11 +916,7 @@ function zenx_utility_banner_html($logged_in = false) {
             zenx_utility_customer_links($logged_in)) : '';
     $phone_html = '';
     if (zenx_tpl_enabled('ZENX_TPL_UTILITY_SHOW_PHONE', false)) {
-        $phone = trim(zenx_store_phone());
-        if ($phone !== '') {
-            $phone_html = '<a class="zenx-utility-link" href="tel:+1'
-                . zenx_e(preg_replace('/\D/', '', $phone)) . '">' . zenx_e($phone) . '</a>';
-        }
+        $phone_html = zenx_call_us_phone_link_html(null, 'zenx-utility-link');
     }
     $hours_html = '';
     if (zenx_tpl_enabled('ZENX_TPL_UTILITY_SHOW_HOURS', false)) {
@@ -906,6 +935,10 @@ function zenx_utility_banner_html($logged_in = false) {
     if (!preg_match('/^#[0-9a-fA-F]{6}$/', $bg)) $bg = '#0f2745';
     $text = zenx_tpl_setting('ZENX_TPL_UTILITY_TEXT', '#ffffff');
     if (!preg_match('/^#[0-9a-fA-F]{6}$/', $text)) $text = '#ffffff';
+    // Same contrast guard as the header/footer pairs: a text colour that
+    // fails WCAG 4.5:1 on the chosen banner background swaps to white or
+    // navy, whichever reads best, so the banner never goes white-on-white.
+    $text = zenx_contrast_guard_text(strtolower($bg), strtolower($text));
     $rotate = count($messages) > 1 && zenx_tpl_enabled('ZENX_TPL_UTILITY_ROTATE', true);
     $html = '<div class="zenx-utility-bar" style="--zenx-utility-bg:' . zenx_e(strtolower($bg))
         . ';--zenx-utility-text:' . zenx_e(strtolower($text)) . '">'
@@ -1015,10 +1048,14 @@ function zenx_breadcrumb_html($breadcrumb) {
     };
     $size = (int)zenx_tpl_setting('ZENX_TPL_BREADCRUMB_SIZE', '14');
     $size = max(11, min(20, $size));
-    $vars = '--zenx-crumb-link:' . $color('ZENX_TPL_BREADCRUMB_COLOR_LINK', '#1f6fb2')
-        . ';--zenx-crumb-text:' . $color('ZENX_TPL_BREADCRUMB_COLOR_TEXT', '#6c757d')
-        . ';--zenx-crumb-bg:' . $color('ZENX_TPL_BREADCRUMB_COLOR_BG', '#eef4fa')
-        . ';--zenx-crumb-sep:' . $color('ZENX_TPL_BREADCRUMB_COLOR_SEPARATOR', '#adb5bd')
+    // Guard link/text against the background they actually sit on: the
+    // pill/chevron chip colour, or the white page for simple/slash.
+    $crumbBg = $color('ZENX_TPL_BREADCRUMB_COLOR_BG', '#eef4fa');
+    $crumbOn = in_array($style, ['pill', 'chevron'], true) ? $crumbBg : '#ffffff';
+    $vars = '--zenx-crumb-link:' . zenx_contrast_guard_text($crumbOn, $color('ZENX_TPL_BREADCRUMB_COLOR_LINK', '#1f6fb2'))
+        . ';--zenx-crumb-text:' . zenx_contrast_guard_text($crumbOn, $color('ZENX_TPL_BREADCRUMB_COLOR_TEXT', '#5f6b76'))
+        . ';--zenx-crumb-bg:' . $crumbBg
+        . ';--zenx-crumb-sep:' . $color('ZENX_TPL_BREADCRUMB_COLOR_SEPARATOR', '#7d8894')
         . ';--zenx-crumb-size:' . $size . 'px';
     return '<nav aria-label="Breadcrumb" class="zenx-breadcrumb zenx-breadcrumb--' . $style
         . ' mb-3" style="' . $vars . '">' . $trail . '</nav>';
@@ -1158,7 +1195,7 @@ function zenx_tpl_ga4_html($current_page_base = '') {
     };
     // view_item on product pages (price omitted for Call for Price).
     if (zenx_tpl_enabled('ZENX_TPL_GA4_EVENT_VIEW_ITEM', true)
-        && preg_match('/product_info/', $page) && !empty($_GET['products_id'])) {
+        && preg_match('/product_info/', $page) && !empty($_GET['products_id']) && is_scalar($_GET['products_id'])) {
         $pid = (int)$_GET['products_id'];
         $r = $db->Execute("SELECT p.products_model, p.products_price, p.product_is_call, " . zenx_map_cols() . "
                 pd.products_name, s.specials_new_products_price
@@ -1179,8 +1216,8 @@ function zenx_tpl_ga4_html($current_page_base = '') {
     }
     // search on results page.
     if (zenx_tpl_enabled('ZENX_TPL_GA4_EVENT_SEARCH', true)
-        && $page === 'advanced_search_result' && !empty($_GET['keyword'])) {
-        $events[] = ['search', ['search_term' => substr(strip_tags((string)$_GET['keyword']), 0, 100)]];
+        && $page === 'advanced_search_result' && !empty($_GET['keyword']) && is_string($_GET['keyword'])) {
+        $events[] = ['search', ['search_term' => substr(strip_tags($_GET['keyword']), 0, 100)]];
     }
     // begin_checkout on first checkout step, with cart items.
     if (zenx_tpl_enabled('ZENX_TPL_GA4_EVENT_BEGIN_CHECKOUT', true)
@@ -1256,14 +1293,132 @@ function zenx_tpl_ga4_html($current_page_base = '') {
     }
     return $html . '</script>' . "\n";
 }
-function zenx_store_phone() { return trim(zenx_tpl_setting('ZENX_TPL_HEADER_PHONE', '')); }
+/** Store phone: the Template Settings "Store phone" value
+ * (ZENX_TPL_HEADER_PHONE) wins; when it is blank the store's own
+ * customer-service / store telephone (Admin > Configuration > My Store)
+ * is used, so call-us sections never show an empty number on a store
+ * that has a telephone configured. No number is hard-coded. */
+function zenx_store_phone() {
+    $phone = trim(zenx_tpl_setting('ZENX_TPL_HEADER_PHONE', ''));
+    if ($phone !== '') return $phone;
+    foreach (['STORE_TELEPHONE_CUSTSERVICE', 'STORE_TELEPHONE'] as $constant) {
+        if (defined($constant) && trim((string)constant($constant)) !== '') {
+            return trim((string)constant($constant));
+        }
+    }
+    return '';
+}
+/** "Call us" phone: ZENX_TPL_CALL_US_PHONE (Template Settings) when set,
+ * otherwise the store phone above. This is the one number every "call us"
+ * section shows (product help, footer message, Call for Price, home page
+ * banner, pop-up cart, Quick View, newsletter messages, catalog downloads,
+ * shipping-estimator note); the header, footer contact block, contact-page
+ * map heading and invoice keep the store phone. */
+function zenx_call_us_phone() {
+    $phone = trim(zenx_tpl_setting('ZENX_TPL_CALL_US_PHONE', ''));
+    return $phone !== '' ? $phone : zenx_store_phone();
+}
+/**
+ * True when the store's own country (Admin > Configuration > My Store >
+ * Country, STORE_COUNTRY) is in the North American Numbering Plan, where
+ * numbers dial with country code +1: the United States and Canada, the US
+ * territories, Bermuda and the NANP Caribbean countries. Ids are Zen
+ * Cart's countries table ids (the same in 2.0.1 and 2.2.3).
+ */
+function zenx_store_country_is_nanp() {
+    if (!defined('STORE_COUNTRY')) return false;
+    $nanp = [223, 38,              // United States, Canada
+        172, 88, 232, 4, 159,      // Puerto Rico, Guam, U.S. Virgin Islands,
+                                   // American Samoa, Northern Mariana Islands
+        7, 9, 16, 19, 24, 40, 59, 60, 86, 106, 143, 178, 179, 180, 213,
+        217, 231, 248];            // Anguilla, Antigua and Barbuda, Bahamas,
+                                   // Barbados, Bermuda, Cayman Islands,
+                                   // Dominica, Dominican Republic, Grenada,
+                                   // Jamaica, Montserrat, Saint Kitts and
+                                   // Nevis, Saint Lucia, Saint Vincent and
+                                   // the Grenadines, Trinidad and Tobago,
+                                   // Turks and Caicos Islands, British Virgin
+                                   // Islands, Sint Maarten
+    return in_array((int)STORE_COUNTRY, $nanp, true);
+}
+/**
+ * The one place a tel: link is built, for every phone link in the template.
+ * A leading "+" the store typed is kept (+44 20 ... dials as +4420...;
+ * "(+44) 20 ..." and the trunk zero in "+44 (0)20 ..." are understood too).
+ * Without a "+", +1 is added only when the store's own country uses +1
+ * (zenx_store_country_is_nanp) and the number is a ten-digit NANP number
+ * (area code starting 2-9), and an eleven-digit number starting with 1 is
+ * normalised to +1... only for those stores. A store anywhere else gets
+ * its number dialled exactly as typed, digits only, with no country code
+ * invented — a ten-digit Indian number or an eleven-digit Chinese number
+ * starting with 1 is never turned into a +1 number. Anything else
+ * (020 ..., 01 23 ..., short numbers) is likewise used as typed. An
+ * extension ("ext. 12", "x12", "#12") is dropped from the link. Returns
+ * '' when there is no dialable number.
+ */
+function zenx_phone_tel_href($phone) {
+    $phone = trim((string)$phone);
+    if ($phone === '') return '';
+    $main = preg_split('/\b(?:ext\.?|extension)\b/i', $phone);
+    $main = trim($main[0] ?? $phone);
+    $main = preg_replace('/[\s,;]*(?:x|#)\s*\d+\s*$/i', '', $main);
+    $main = ltrim($main, " \t(");
+    if (strpos($main, '+') === 0) {
+        // "+44 (0)20 ..." — the (0) is the local trunk prefix, not dialled
+        // after a country code.
+        $main = preg_replace('/^\+(?!1[\s().-])\s*(\d[\d\s.-]*?)\(0\)/', '+$1', $main, 1);
+        $digits = preg_replace('/\D+/', '', $main);
+        return $digits === '' ? '' : 'tel:+' . $digits;
+    }
+    $digits = preg_replace('/\D+/', '', $main);
+    if ($digits === '') return '';
+    if (zenx_store_country_is_nanp()) {
+        if (strlen($digits) === 10 && $digits[0] >= '2') return 'tel:+1' . $digits;
+        if (strlen($digits) === 11 && $digits[0] === '1') return 'tel:+' . $digits;
+    }
+    return 'tel:' . $digits;
+}
+/**
+ * Contrast guard shared by the configured colour pairs: if $text fails
+ * WCAG 4.5:1 on $bg, return white, navy or black, whichever reads best
+ * on $bg (black is what passes on a mid-gray such as #777777).
+ * Both colours must be #rrggbb. html_header.php has its own copy for the
+ * CSS variables it emits before this file's helpers are needed there.
+ */
+function zenx_contrast_guard_text($bg, $text) {
+    $lum = function ($hex) {
+        $c = [hexdec(substr($hex, 1, 2)), hexdec(substr($hex, 3, 2)), hexdec(substr($hex, 5, 2))];
+        foreach ($c as &$v) { $v /= 255; $v = $v <= 0.03928 ? $v / 12.92 : pow(($v + 0.055) / 1.055, 2.4); }
+        return 0.2126 * $c[0] + 0.7152 * $c[1] + 0.0722 * $c[2];
+    };
+    $ratio = function ($a, $b) use ($lum) {
+        $la = $lum($a); $lb = $lum($b);
+        return (max($la, $lb) + 0.05) / (min($la, $lb) + 0.05);
+    };
+    if ($ratio($bg, $text) >= 4.5) return $text;
+    $best = '#ffffff';
+    foreach (['#17365d', '#000000'] as $candidate) {
+        if ($ratio($bg, $candidate) > $ratio($bg, $best)) $best = $candidate;
+    }
+    return $best;
+}
 function zenx_store_name() { return defined('STORE_NAME') && trim((string)STORE_NAME) !== '' ? trim((string)STORE_NAME) : 'Our Store'; }
 function zenx_label($key, $default) { $v = trim(zenx_decode_entities(zenx_tpl_setting($key, $default))); return $v !== '' ? $v : $default; }
-function zenx_call_for_price_text() { $phone = zenx_store_phone(); return 'Call for Price' . ($phone !== '' ? ' — ' . $phone : ''); }
-function zenx_phone_link_html($label = null) {
-    $phone = zenx_store_phone(); if ($phone === '') return '';
-    $digits = preg_replace('/\D+/', '', $phone);
-    return '<a href="tel:' . (strlen($digits) === 10 ? '+1' : '+') . zenx_e($digits) . '">' . zenx_e($label ?? $phone) . '</a>';
+function zenx_call_for_price_text() { $phone = zenx_call_us_phone(); return 'Call for Price' . ($phone !== '' ? ' — ' . $phone : ''); }
+function zenx_phone_link_html($label = null, $phone = null, $class = '') {
+    $phone = $phone === null ? zenx_store_phone() : trim((string)$phone);
+    if ($phone === '') return '';
+    $href = zenx_phone_tel_href($phone);
+    $text = zenx_e($label ?? $phone);
+    if ($href === '') return $text;
+    return '<a href="' . zenx_e($href) . '"'
+        . ($class !== '' ? ' class="' . zenx_e($class) . '"' : '')
+        . '>' . $text . '</a>';
+}
+/** Linked call-us number (see zenx_call_us_phone); '' when none is set. */
+function zenx_call_us_phone_link_html($label = null, $class = '') {
+    $phone = zenx_call_us_phone();
+    return zenx_phone_link_html($label ?? $phone, $phone, $class);
 }
 function zenx_tpl_thumb_position() {
     $position = zenx_tpl_setting('ZENX_TPL_IMG_THUMB_POSITION', 'bottom');
@@ -1290,7 +1445,7 @@ function zenx_tpl_image_style() {
  * Editable Define Pages text (Tools > Define Pages Editor).
  * The base file makes the entry appear in the editor dropdown; Zen Cart then
  * edits/renders the current template override when one exists. {phone} is
- * replaced with the linked Header phone. Blank content hides the block.
+ * replaced with the linked call-us phone. Blank content hides the block.
  */
 /** Define-page filename from its FILENAME_DEFINE_* constant (with or
  * without the .php suffix), or the zenX default filename. */
@@ -1298,6 +1453,30 @@ function zenx_define_page_filename($constant, $fallback) {
     if (!defined($constant)) return $fallback;
     $name = basename((string)constant($constant));
     return substr($name, -4) === '.php' ? $name : $name . '.php';
+}
+/**
+ * A message for a store with no phone number at all. The owner's wording
+ * is never rewritten: a message that does not mention {phone} is shown
+ * exactly as typed, and a message that does contain {phone} is hidden as
+ * a whole (return '') rather than edited into different words — so with
+ * no number set, anything else in that message (opening hours, say) is
+ * hidden with it; remove {phone} from the message, or set a number, to
+ * show it. The two messages that ship with the template are the one
+ * exception, matched exactly: the shipped footer message is hidden, and
+ * the shipped product-help message shows without its call sentence.
+ * No pattern here assumes UTF-8, so a message saved in another encoding
+ * passes through untouched.
+ */
+function zenx_strip_phone_placeholder($html) {
+    $html = (string)$html;
+    if (strpos($html, '{phone}') === false) return $html;
+    $visible = trim(preg_replace('/\s+/', ' ',
+        str_replace(["\xc2\xa0", "\xe2\x80\x99", "\xe2\x80\x94"], [' ', "'", '-'],
+            html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8'))));
+    if ($visible === "Questions about this product? Call us at {phone} - we're happy to help.") {
+        return "Questions about this product? We're happy to help.";
+    }
+    return '';
 }
 function zenx_define_page_html($filename, $default = '') {
     $language = preg_replace('/[^A-Za-z0-9_-]/', '', (string)($_SESSION['language'] ?? 'english'));
@@ -1325,20 +1504,30 @@ function zenx_define_page_html($filename, $default = '') {
     $visible = trim(str_replace("\xc2\xa0", ' ', strip_tags($html)));
     if ($visible === '') return '';
     $html = strip_tags($html, '<p><br><strong><b><em><i><a><span>');
-    $html = preg_replace('/\s+on\w+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $html);
-    $html = preg_replace('/\s+style\s*=\s*("[^"]*"|\'[^\']*\')/i', '', $html);
+    // Rebuild each allowed tag with nothing but its class, so event and style
+    // attributes go while the words between tags are never touched. Links are
+    // rebuilt below.
+    $html = preg_replace_callback('/<(\/?)(p|br|strong|b|em|i|span)\b([^>]*)>/i', function ($m) {
+        $class = preg_match('/(?:^|\s)class\s*=\s*"([A-Za-z0-9_ -]*)"/i', $m[3], $c) ? ' class="' . $c[1] . '"' : '';
+        return '<' . $m[1] . strtolower($m[2]) . ($m[1] === '' ? $class : '') . '>';
+    }, $html);
     $html = preg_replace_callback('/<a\b([^>]*)>/i', function ($m) {
         if (!preg_match('/\bhref\s*=\s*(["\'])(.*?)\1/i', $m[1], $href)) return '<a>';
         $url = trim(html_entity_decode($href[2], ENT_QUOTES, 'UTF-8'));
         if (!preg_match('~^(?:https?://|mailto:|tel:|/|\#)~i', $url)) return '<a>';
         return '<a href="' . zenx_e($url) . '">';
     }, $html);
-    $phone = trim(zenx_store_phone());
-    $phoneDigits = preg_replace('/\D+/', '', $phone);
-    $phoneHtml = $phone === '' ? '' : ($phoneDigits !== ''
-        ? '<a href="tel:+' . (strlen($phoneDigits) === 10 ? '1' : '') . $phoneDigits . '">' . zenx_e($phone) . '</a>'
-        : zenx_e($phone));
-    $html = str_replace('{phone}', $phoneHtml, $html);
+    $phoneHtml = zenx_call_us_phone_link_html();
+    if ($phoneHtml === '') {
+        // No number anywhere: never rewrite the owner's wording. A message
+        // without {phone} shows exactly as typed; a message with {phone}
+        // is hidden whole (see zenx_strip_phone_placeholder), instead of
+        // leaving "Questions? Call ." or edited words behind.
+        $html = zenx_strip_phone_placeholder($html);
+        if (trim(strip_tags($html)) === '') return '';
+    } else {
+        $html = str_replace('{phone}', $phoneHtml, $html);
+    }
     return trim($html);
 }
 /**
@@ -1786,7 +1975,7 @@ function zenx_tpl_logo_html($context = 'header') {
         return '<img class="zenx-logo-img" src="' . zenx_e(DIR_WS_TEMPLATE . 'images/' . $file) . '" alt="' . zenx_e($alt)
             . '" width="' . $w . '"' . $heightAttr . ' style="' . $style . '">';
     }
-    $textClass = $context === 'footer' ? 'zenx-logo-text text-white' : 'zenx-logo-text';
+    $textClass = $context === 'footer' ? 'zenx-logo-text zenx-logo-text--footer' : 'zenx-logo-text';
     $joiner = $context === 'footer' ? ' ' : '';
     $storeName = defined('STORE_NAME') && STORE_NAME !== '' ? STORE_NAME : 'My Store';
     return '<span class="' . $textClass . '">' . zenx_e($storeName) . '</span>';
@@ -1832,7 +2021,8 @@ function zenx_page_loader_html() {
     if ($mode === 'default' || $imageHtml === '') {
         $visual .= '<span class="zenx-page-loader-spinner" aria-hidden="true"></span>';
     }
-    $style = '--zenx-loader-color:' . strtolower($color) . ';--zenx-loader-bg:' . strtolower($bg);
+    $color = zenx_contrast_guard_text(strtolower($bg), strtolower($color));
+    $style = '--zenx-loader-color:' . $color . ';--zenx-loader-bg:' . strtolower($bg);
     return '<div id="zenxPageLoader" class="zenx-page-loader zenx-page-loader--' . $mode . '" style="' . $style
         . '" role="status" aria-label="' . zenx_e($text) . '" data-zenx-loader-timeout="' . $timeout . '">'
         . '<div class="zenx-page-loader-inner">' . $visual

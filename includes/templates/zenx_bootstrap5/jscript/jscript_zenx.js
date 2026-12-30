@@ -803,11 +803,16 @@ document.addEventListener('DOMContentLoaded', function () {
   /* ---- Listing view toggle (grid/list) persists for the session only ---- */
   var toggle = document.getElementById('zenxViewToggle');
   var grid = document.getElementById('zenxListingGrid');
-  if (toggle && grid) {
+  /* #zenxListingGrid is a wrapper; the Bootstrap row is its child.
+     Toggling row classes on the wrapper squeezed the inner row into
+     narrow strips (Dec 23 2026), so swap classes on the row itself
+     and keep zenx-list-view on the wrapper for the card CSS. */
+  var gridRow = grid ? grid.querySelector(':scope > .row') : null;
+  if (toggle && grid && gridRow) {
     toggle.addEventListener('click', function () {
       var list = grid.classList.toggle('zenx-list-view');
-      grid.className = list
-        ? 'row row-cols-1 g-3 zenx-list-view'
+      gridRow.className = list
+        ? 'row row-cols-1 g-3'
         : 'row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3';
       toggle.textContent = list ? 'Grid view' : 'List view';
       toggle.setAttribute('aria-pressed', list ? 'true' : 'false');
@@ -896,11 +901,11 @@ document.addEventListener('DOMContentLoaded', function () {
       if (fs.qualified) {
         text.textContent = "You've qualified for FREE shipping on eligible items!";
       } else if (fs.has_eligible) {
-        text.textContent = "You're " + fs.remaining + ' away from FREE shipping on eligible tools & supplies';
+        text.textContent = "You're " + fs.remaining + ' away from FREE shipping on eligible items';
       } else if (hasItems) {
-        text.textContent = 'FREE shipping on eligible tools & supplies over ' + fs.threshold + ' — nothing in this cart counts toward it yet';
+        text.textContent = 'FREE shipping on eligible items over ' + fs.threshold + ' — nothing in this cart counts toward it yet';
       } else {
-        text.textContent = 'FREE shipping on eligible tools & supplies over ' + fs.threshold;
+        text.textContent = 'FREE shipping on eligible items over ' + fs.threshold;
       }
       bar.style.width = (fs.percent || 0) + '%';
       wrap.setAttribute('aria-valuenow', String(fs.percent || 0));
@@ -1072,14 +1077,14 @@ document.addEventListener('DOMContentLoaded', function () {
           /* Coupon failures are shown inline under the coupon field,
            * not in the pop-up banner. */
           if (!data || data.error !== 'coupon') {
-            showMessage((data && data.message) || 'Could not add that product. Call ' + (document.body.dataset.storePhone || 'the store') + '.', true);
+            showMessage((data && data.message) || 'Could not add that product. Call ' + (document.body.dataset.callUsPhone || 'the store') + '.', true);
           }
           if (offcanvas) offcanvas.show();
         }
         return data;
       }).catch(function () {
         if (!opts.quiet) {
-          showMessage('Connection problem — your cart was not changed. Please try again or call ' + (document.body.dataset.storePhone || 'the store') + '.', true);
+          showMessage('Connection problem — your cart was not changed. Please try again or call ' + (document.body.dataset.callUsPhone || 'the store') + '.', true);
           if (offcanvas) offcanvas.show();
         }
       }).finally(function () {
@@ -1509,7 +1514,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var coverageText = String(Math.round((calc.coverage || 1) * 100) / 100);
         results.appendChild(qvEl('div', 'fw-semibold', 'Sold by the Box: ' + coverageText + ' sq ft per box'));
         results.appendChild(qvEl('div', '', 'Price per Sq Ft: ' +
-          (calc.is_map ? calc.map_message : (calc.is_cfp ? 'Call for Price' + (document.body.dataset.storePhone ? ' — ' + document.body.dataset.storePhone : '') : calc.price_formatted))));
+          (calc.is_map ? calc.map_message : (calc.is_cfp ? 'Call for Price' + (document.body.dataset.callUsPhone ? ' — ' + document.body.dataset.callUsPhone : '') : calc.price_formatted))));
         results.appendChild(resultLine('Boxes Needed:', 'data-zenx-calc-boxes', ''));
         var totalCoverage = resultLine('Total Coverage:', 'data-zenx-calc-coverage-total', 'sq ft');
         totalCoverage.querySelector('strong').textContent = '0.00';
@@ -1519,7 +1524,7 @@ document.addEventListener('DOMContentLoaded', function () {
         results.appendChild(underlayment);
       } else {
         results.appendChild(qvEl('div', '', 'Price per Sq Yd: ' +
-          (calc.is_map ? calc.map_message : (calc.is_cfp ? 'Call for Price' + (document.body.dataset.storePhone ? ' — ' + document.body.dataset.storePhone : '') : calc.price_formatted + ' × 9'))));
+          (calc.is_map ? calc.map_message : (calc.is_cfp ? 'Call for Price' + (document.body.dataset.callUsPhone ? ' — ' + document.body.dataset.callUsPhone : '') : calc.price_formatted + ' × 9'))));
         var orderTotal = resultLine('Total to Order:', 'data-zenx-calc-coverage-total', 'sq ft', 'text-success');
         orderTotal.querySelector('strong').textContent = '0.00';
         results.appendChild(orderTotal);
@@ -1717,9 +1722,11 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         actions.appendChild(add);
       } else {
-        var call = qvEl('a', 'btn btn-primary btn-lg', 'Call ' + (document.body.dataset.storePhone || 'the store') + '');
-        call.href = 'tel:+1' + (document.body.dataset.storePhone || '').replace(/\D/g, '');
-        actions.appendChild(call);
+        if (document.body.dataset.callUsPhone && document.body.dataset.callUsTel) {
+          var call = qvEl('a', 'btn btn-primary btn-lg', 'Call ' + document.body.dataset.callUsPhone);
+          call.href = document.body.dataset.callUsTel;
+          actions.appendChild(call);
+        }
       }
       var full = qvEl('a', 'btn btn-outline-secondary btn-lg', 'Full Details');
       full.href = productUrl;
@@ -1758,12 +1765,12 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
           qvBody.textContent = '';
           qvBody.appendChild(qvEl('div', 'alert alert-warning mb-0',
-            (data && data.message) || 'Could not load that product. Call ' + (document.body.dataset.storePhone || 'the store') + '.'));
+            (data && data.message) || 'Could not load that product. Call ' + (document.body.dataset.callUsPhone || 'the store') + '.'));
         }
       }).catch(function () {
         qvBody.textContent = '';
         qvBody.appendChild(qvEl('div', 'alert alert-warning mb-0',
-          'Connection problem — Quick View could not load. Please try again or call ' + (document.body.dataset.storePhone || 'the store') + '.'));
+          'Connection problem — Quick View could not load. Please try again or call ' + (document.body.dataset.callUsPhone || 'the store') + '.'));
       });
     }
 
@@ -1881,7 +1888,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
           }).catch(function () {
             if (msg) {
-              msg.textContent = 'Something went wrong. Please call us at ' + (document.body.dataset.storePhone || 'the store') + '.';
+              msg.textContent = 'Something went wrong. Please call us at ' + (document.body.dataset.callUsPhone || 'the store') + '.';
               msg.className = 'zenx-newsletter-popup-msg alert alert-danger mt-3 mb-0';
             }
             if (btn) btn.disabled = false;

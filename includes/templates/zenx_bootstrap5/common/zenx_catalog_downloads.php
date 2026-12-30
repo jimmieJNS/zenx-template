@@ -310,7 +310,7 @@ function zenx_catalog_generate_pdf($cid, $part) {
         $pdf->headerSub = $pdfText('Part ' . $part . ' of ' . $category['parts']
             . ' (products ' . number_format($rangeStart) . '–' . number_format($rangeEnd)
             . ' of ' . number_format((int)$category['count']) . ') · Prices as of ' . $generated
-            . ' · Call ' . zenx_store_phone() . ' to confirm price and availability');
+            . (zenx_call_us_phone() !== '' ? ' · Call ' . zenx_call_us_phone() . ' to confirm price and availability' : ''));
         $pdf->SetMargins(12, 12, 12);
         $pdf->SetAutoPageBreak(true, 14);
         $pdf->AliasNbPages();
