@@ -115,7 +115,13 @@ function zenx_shop_by_room_html() {
     global $db;
     if (!zenx_tpl_enabled('ZENX_TPL_SHOP_ROOM_ENABLED', true)) return '';
     $rooms = [];
-    if (!empty($db) && defined('TABLE_CATEGORIES') && defined('TABLE_CATEGORIES_DESCRIPTION')) {
+    foreach (preg_split('/\r\n|\r|\n/', zenx_tpl_setting('ZENX_TPL_SHOP_ROOM_TILES', '')) as $zenx_tile_line) {
+        $zenx_tile_parts = array_map('trim', explode('|', (string)$zenx_tile_line));
+        if (count($zenx_tile_parts) >= 3 && $zenx_tile_parts[0] !== '' && (int)$zenx_tile_parts[2] > 0) {
+            $rooms[] = [$zenx_tile_parts[0], $zenx_tile_parts[1], (int)$zenx_tile_parts[2], ''];
+        }
+    }
+    if (!$rooms && !empty($db) && defined('TABLE_CATEGORIES') && defined('TABLE_CATEGORIES_DESCRIPTION')) {
         $r = $db->Execute("SELECT c.categories_id, c.categories_image, cd.categories_name
             FROM " . TABLE_CATEGORIES . " c
             LEFT JOIN " . TABLE_CATEGORIES_DESCRIPTION . " cd

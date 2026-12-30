@@ -141,7 +141,7 @@ function zenx_has_word($text, array $words) {
 }
 /** Name of the store's flooring category; blank when the store has none. */
 function zenx_flooring_name() {
-    return trim(zenx_tpl_setting('ZENX_TPL_FLOORING_CATEGORY', 'Flooring'));
+    return trim(zenx_tpl_setting('ZENX_TPL_FLOORING_CATEGORY', ''));
 }
 /**
  * Color-option swatches: optional category module.
@@ -156,10 +156,13 @@ function zenx_swatches_allowed($master_cat_id, $product_name = '') {
     $flooring = zenx_flooring_name();
     if ($flooring !== '' && zenx_category_id_by_name($flooring) > 0
         && !zenx_in_named_tree($master_cat_id, [$flooring])) return false;
-    foreach (zenx_category_chain_names($master_cat_id) as $n) {
-        if (zenx_has_word($n, zenx_setting_list('ZENX_TPL_ACCESSORY_CATEGORY_WORDS', 'molding, underlayment, adhesive, moisture, pad, trim, coping'))) return false;
+    foreach (zenx_setting_list('ZENX_TPL_SWATCH_EXCLUDE_CATEGORY_IDS', '') as $zenx_exclude_id) {
+        if (zenx_in_tree($master_cat_id, (int)$zenx_exclude_id)) return false;
     }
-    foreach (zenx_setting_list('ZENX_TPL_ACCESSORY_PRODUCT_WORDS', 'end cap, reducer, t-molding, quarter round, stair nose, threshold, adhesive, moisture barrier, underlayment, carpet pad, cushion') as $word) {
+    foreach (zenx_category_chain_names($master_cat_id) as $n) {
+        if (zenx_has_word($n, zenx_setting_list('ZENX_TPL_ACCESSORY_CATEGORY_WORDS', ''))) return false;
+    }
+    foreach (zenx_setting_list('ZENX_TPL_ACCESSORY_PRODUCT_WORDS', '') as $word) {
         if (preg_match('/\b' . preg_quote($word, '/') . '\b/i', $product_name)) return false;
     }
     return true;
@@ -167,12 +170,15 @@ function zenx_swatches_allowed($master_cat_id, $product_name = '') {
 /** Unit label from category ancestry: flooring is priced per sq ft (carpet/carpet tile/sheet vinyl included; the calculator shows the sq yd equivalent at price x 9). */
 function zenx_unit_label($master_cat_id) {
     $chain = implode(' ', zenx_category_chain_names($master_cat_id));
-    if (zenx_has_word($chain, zenx_setting_list('ZENX_TPL_PER_ROLL_WORDS', 'underlayment, pad'))) return ''; // priced per roll
+    if (zenx_has_word($chain, zenx_setting_list('ZENX_TPL_PER_ROLL_WORDS', ''))) return ''; // priced per roll
     $per_sqft = array_merge(
-        zenx_setting_list('ZENX_TPL_CARPET_WORDS', 'carpet'),
-        zenx_setting_list('ZENX_TPL_SHEET_WORDS', 'sheet vinyl, sheet flooring'),
-        zenx_setting_list('ZENX_TPL_PLANK_WORDS', 'plank, laminate, hardwood, vinyl tile, lvt, lvp'));
+        zenx_setting_list('ZENX_TPL_CARPET_WORDS', ''),
+        zenx_setting_list('ZENX_TPL_SHEET_WORDS', ''),
+        zenx_setting_list('ZENX_TPL_PLANK_WORDS', ''));
     if (zenx_has_word($chain, $per_sqft)) return '/sq ft';
+    foreach (zenx_setting_list('ZENX_TPL_PER_SQFT_CATEGORY_IDS', '') as $zenx_sqft_id) {
+        if (zenx_in_tree($master_cat_id, (int)$zenx_sqft_id)) return '/sq ft';
+    }
     return '';
 }
 /**
@@ -1617,8 +1623,14 @@ function zenx_calculator_mode($row) {
     if ($setting !== 'flooring') return 0;
     if (!zenx_swatches_allowed($master, $row['products_name'] ?? '')) return 0;
     $chain = implode(' ', zenx_category_chain_names($master));
-    if (zenx_has_word($chain, zenx_setting_list('ZENX_TPL_CARPET_WORDS', 'carpet'))) return 1;
-    if (zenx_has_word($chain, zenx_setting_list('ZENX_TPL_SHEET_WORDS', 'sheet vinyl, sheet flooring'))) return 6;
+    if (zenx_has_word($chain, zenx_setting_list('ZENX_TPL_CARPET_WORDS', ''))) return 1;
+    if (zenx_has_word($chain, zenx_setting_list('ZENX_TPL_SHEET_WORDS', ''))) return 6;
+    foreach (zenx_setting_list('ZENX_TPL_AREA_MODE1_CATEGORY_IDS', '') as $zenx_mode_id) {
+        if (zenx_in_tree($master, (int)$zenx_mode_id)) return 1;
+    }
+    foreach (zenx_setting_list('ZENX_TPL_AREA_MODE6_CATEGORY_IDS', '') as $zenx_mode_id) {
+        if (zenx_in_tree($master, (int)$zenx_mode_id)) return 6;
+    }
     return zenx_calculator_coverage($row) > 1 ? 2 : 0;
 }
 /**
@@ -1659,8 +1671,8 @@ function zenx_roomvo_html($row) {
     if (!zenx_tpl_enabled('ZENX_TPL_ROOMVO_ENABLED', false)) return '';
     $master = (int)($row['master_categories_id'] ?? 0);
     if (!zenx_swatches_allowed($master, $row['products_name'] ?? '')) return '';
-    $is_flooring = zenx_in_named_tree($master, zenx_setting_list('ZENX_TPL_ROOMVO_CATEGORIES',
-        'Flooring, Carpet, Carpet Tile, Vinyl Plank, Laminate, Hardwood, Sheet Vinyl, VCT, Rubber, Turf'));
+    $is_flooring = zenx_in_named_tree($master, zenx_setting_list('ZENX_TPL_ROOMVO_CATEGORIES', ''));
+    if (!$is_flooring) { foreach (zenx_setting_list('ZENX_TPL_VISUALIZER_CATEGORY_IDS', '') as $root) { if (zenx_in_tree($master, (int)$root)) { $is_flooring = true; break; } } }
     if (!$is_flooring) {
         // Fall back to live's gate: category calculator mode 1/2/6.
         global $db;

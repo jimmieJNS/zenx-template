@@ -324,7 +324,7 @@
           orderQty = boxes * coverage;
         }
         setText('[data-zenx-calc-boxes]', String(boxes));
-        setText('[data-zenx-calc-underlayment]', String(Math.ceil(orderQty / 100)));
+        setText('[data-zenx-calc-underlayment]', String(Math.ceil(orderQty / (parseInt(document.body.getAttribute('data-zenx-underlayment-roll'), 10) || 100))));
       } else {
         orderQty = Math.max(needed, minQty);
         var yards = Math.ceil(orderQty / 9);

@@ -702,9 +702,9 @@ $zenx_render_tabs = static function () use ($zenx_tabs, $zenx_tabs_style, $zenx_
                 <select id="zenxCalcTrowel" class="form-select" data-zenx-calc-trowel></select>
               </div>
               <?php } elseif ($zenx_calc_mode === 4) { ?>
-              <div class="col-6 col-sm-3"><label for="zenxCalcTileL" class="form-label">Tile Length (in)</label><input id="zenxCalcTileL" class="form-control" type="number" inputmode="decimal" min="0" step="any" value="12" data-zenx-calc-tile-l></div>
-              <div class="col-6 col-sm-3"><label for="zenxCalcTileW" class="form-label">Tile Width (in)</label><input id="zenxCalcTileW" class="form-control" type="number" inputmode="decimal" min="0" step="any" value="12" data-zenx-calc-tile-w></div>
-              <div class="col-6 col-sm-3"><label for="zenxCalcTileT" class="form-label">Tile Thick (in)</label><input id="zenxCalcTileT" class="form-control" type="number" inputmode="decimal" min="0" step="any" value="0.375" data-zenx-calc-tile-t></div>
+              <div class="col-6 col-sm-3"><label for="zenxCalcTileL" class="form-label">Tile Length (in)</label><input id="zenxCalcTileL" class="form-control" type="number" inputmode="decimal" min="0" step="any" value="<?= zenx_e(zenx_tpl_setting('ZENX_TPL_CALC_TILE_LENGTH', '12')) ?>" data-zenx-calc-tile-l></div>
+              <div class="col-6 col-sm-3"><label for="zenxCalcTileW" class="form-label">Tile Width (in)</label><input id="zenxCalcTileW" class="form-control" type="number" inputmode="decimal" min="0" step="any" value="<?= zenx_e(zenx_tpl_setting('ZENX_TPL_CALC_TILE_WIDTH', '12')) ?>" data-zenx-calc-tile-w></div>
+              <div class="col-6 col-sm-3"><label for="zenxCalcTileT" class="form-label">Tile Thick (in)</label><input id="zenxCalcTileT" class="form-control" type="number" inputmode="decimal" min="0" step="any" value="<?= zenx_e(zenx_tpl_setting('ZENX_TPL_CALC_TILE_THICKNESS', '0.375')) ?>" data-zenx-calc-tile-t></div>
               <div class="col-6 col-sm-3"><label for="zenxCalcJoint" class="form-label">Joint Width (in)</label><input id="zenxCalcJoint" class="form-control" type="number" inputmode="decimal" min="0" step="any" value="0.125" data-zenx-calc-joint></div>
               <?php } else { ?>
               <div class="col-12 col-sm-6">
@@ -757,7 +757,7 @@ $zenx_render_tabs = static function () use ($zenx_tabs, $zenx_tabs_style, $zenx_
               <div>Price per Sq Ft: <strong class="text-primary"><?= $zenx_hide_price ? zenx_e($zenx_hidden_price_text) : zenx_e($currencies->format($zenx_calc_price)) ?></strong></div>
               <div>Boxes Needed: <strong class="text-primary" data-zenx-calc-boxes>0</strong></div>
               <div>Total Coverage: <strong data-zenx-calc-coverage-total>0.00</strong> sq ft</div>
-              <div class="small text-muted">Estimated Underlayment: <strong data-zenx-calc-underlayment>0</strong> rolls (100 sq ft rolls)</div>
+              <div class="small text-muted">Estimated Underlayment: <strong data-zenx-calc-underlayment>0</strong> rolls (<?= (int)zenx_tpl_setting('ZENX_TPL_UNDERLAYMENT_ROLL_SQFT', '100') ?> sq ft rolls)</div>
               <?php } else { ?>
               <div>Price per Sq Yd: <strong class="text-primary"><?= $zenx_hide_price ? zenx_e($zenx_hidden_price_text) : zenx_e($currencies->format($zenx_calc_price * 9)) ?></strong></div>
               <div>Total to Order: <strong class="text-success" data-zenx-calc-coverage-total>0.00</strong> sq ft</div>

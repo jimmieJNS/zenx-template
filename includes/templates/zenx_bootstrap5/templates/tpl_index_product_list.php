@@ -85,7 +85,7 @@ $zenx_brand_options = [];
 if ($zenx_cat_id > 0 && $zenx_mfr_id === 0) {
     $r = $db->Execute("SELECT m.manufacturers_id, m.manufacturers_name, COUNT(*) AS n FROM " . TABLE_PRODUCTS . " p $zenx_join
         JOIN " . TABLE_MANUFACTURERS . " m ON m.manufacturers_id = p.manufacturers_id
-        WHERE p.products_status = 1 GROUP BY m.manufacturers_id, m.manufacturers_name ORDER BY m.manufacturers_name LIMIT 60");
+        WHERE p.products_status = 1 AND m.manufacturers_id NOT IN (" . implode(',', array_filter(array_map('intval', explode(',', zenx_tpl_setting('ZENX_TPL_BRANDS_HIDDEN', '')))) ?: [0]) . ") GROUP BY m.manufacturers_id, m.manufacturers_name ORDER BY m.manufacturers_name LIMIT 60");
     while (!$r->EOF) { $zenx_brand_options[] = $r->fields; $r->MoveNext(); }
 }
 

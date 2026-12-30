@@ -1445,9 +1445,9 @@ document.addEventListener('DOMContentLoaded', function () {
           trowel.setAttribute('data-zenx-calc-trowel', '');
           row.appendChild(qvField('Trowel Notch Size', trowel));
         } else if (mode === 4) {
-          [['zenxQvCalcTileL', 'Tile Length (in)', '12', 'data-zenx-calc-tile-l'],
-           ['zenxQvCalcTileW', 'Tile Width (in)', '12', 'data-zenx-calc-tile-w'],
-           ['zenxQvCalcTileT', 'Tile Thick (in)', '0.375', 'data-zenx-calc-tile-t'],
+          [['zenxQvCalcTileL', 'Tile Length (in)', document.body.getAttribute('data-zenx-calc-tile-l') || '12', 'data-zenx-calc-tile-l'],
+           ['zenxQvCalcTileW', 'Tile Width (in)', document.body.getAttribute('data-zenx-calc-tile-w') || '12', 'data-zenx-calc-tile-w'],
+           ['zenxQvCalcTileT', 'Tile Thick (in)', document.body.getAttribute('data-zenx-calc-tile-t') || '0.375', 'data-zenx-calc-tile-t'],
            ['zenxQvCalcJoint', 'Joint Width (in)', '0.125', 'data-zenx-calc-joint']].forEach(function (spec) {
             var input = qvInput(spec[0], { min: '0', step: 'any', value: spec[2] });
             input.setAttribute(spec[3], '');
@@ -1519,7 +1519,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var totalCoverage = resultLine('Total Coverage:', 'data-zenx-calc-coverage-total', 'sq ft');
         totalCoverage.querySelector('strong').textContent = '0.00';
         results.appendChild(totalCoverage);
-        var underlayment = resultLine('Estimated Underlayment:', 'data-zenx-calc-underlayment', 'rolls (100 sq ft rolls)');
+        var underlayment = resultLine('Estimated Underlayment:', 'data-zenx-calc-underlayment', 'rolls (' + (parseInt(document.body.getAttribute('data-zenx-underlayment-roll'), 10) || 100) + ' sq ft rolls)');
         underlayment.className = 'small text-muted';
         results.appendChild(underlayment);
       } else {
@@ -1931,7 +1931,7 @@ document.addEventListener('DOMContentLoaded', function () {
         .map(function (v) { return parseInt(v, 10) || 0; })
         .filter(function (v, i, a) { return v > 0 && v !== pid && a.indexOf(v) === i; });
       ids.unshift(pid);
-      setCookie('zenx_recently_viewed', ids.slice(0, 12).join(','), 30);
+      setCookie('zenx_recently_viewed', ids.slice(0, 12).join(','), parseInt(document.body.getAttribute('data-zenx-recent-days'), 10) || 30);
     }
   }
   var clearBtn = document.querySelector('[data-zenx-recent-clear]');
@@ -2003,7 +2003,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  // Cookie notice accept (remembered 180 days).
+  // Cookie notice accept (remembered for the days set in Template Settings).
   var notice = document.querySelector('[data-zenx-cookie-notice]');
   if (notice) {
     if (getCookie('zenx_cookie_notice') === 'accepted') {
@@ -2011,7 +2011,7 @@ document.addEventListener('DOMContentLoaded', function () {
     } else {
       var accept = notice.querySelector('[data-zenx-cookie-accept]');
       if (accept) accept.addEventListener('click', function () {
-        setCookie('zenx_cookie_notice', 'accepted', 180);
+        setCookie('zenx_cookie_notice', 'accepted', parseInt(document.body.getAttribute('data-zenx-cookie-days'), 10) || 180);
         notice.remove();
       });
     }

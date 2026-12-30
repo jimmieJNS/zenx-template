@@ -52,8 +52,20 @@ if ($zenx_has_shipping_col) {
 $zenx_sort = isset($_GET['zenx_sort']) && is_string($_GET['zenx_sort']) ? $_GET['zenx_sort'] : 'name';
 $zenx_page = max(1, isset($_GET['page']) && is_scalar($_GET['page']) ? (int)$_GET['page'] : 1);
 $zenx_per_page = 24;
-$zenx_price_labels = ['0-25' => 'Under $25', '25-100' => '$25 – $100', '100-500' => '$100 – $500', '500+' => '$500 & up'];
-$zenx_price_ranges = ['0-25' => [0, 25], '25-100' => [25, 100], '100-500' => [100, 500], '500+' => [500, null]];
+$zenx_price_labels = []; $zenx_price_ranges = [];
+foreach (explode(',', zenx_tpl_setting('ZENX_TPL_SEARCH_PRICE_RANGES', '0-25,25-100,100-500,500+')) as $zenx_range) {
+    $zenx_range = trim($zenx_range);
+    if (preg_match('/^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/', $zenx_range, $zenx_m)) {
+        $zenx_lo = (float)$zenx_m[1]; $zenx_hi = (float)$zenx_m[2];
+        $zenx_price_ranges[$zenx_range] = [$zenx_lo, $zenx_hi];
+        $zenx_price_labels[$zenx_range] = $zenx_lo <= 0 ? 'Under $' . rtrim(rtrim(number_format($zenx_hi, 2), '0'), '.')
+            : '$' . rtrim(rtrim(number_format($zenx_lo, 2), '0'), '.') . ' – $' . rtrim(rtrim(number_format($zenx_hi, 2), '0'), '.');
+    } elseif (preg_match('/^(\d+(?:\.\d+)?)\+$/', $zenx_range, $zenx_m)) {
+        $zenx_price_ranges[$zenx_range] = [(float)$zenx_m[1], null];
+        $zenx_price_labels[$zenx_range] = '$' . rtrim(rtrim(number_format((float)$zenx_m[1], 2), '0'), '.') . ' & up';
+    }
+}
+if (!$zenx_price_ranges) { $zenx_price_labels = ['0-25' => 'Under $25', '25-100' => '$25 – $100', '100-500' => '$100 – $500', '500+' => '$500 & up']; $zenx_price_ranges = ['0-25' => [0, 25], '25-100' => [25, 100], '100-500' => [100, 500], '500+' => [500, null]]; }
 
 $zenx_ids = []; $zenx_total = 0; $zenx_color_counts = []; $zenx_brand_options = []; $zenx_brand_name = '';
 if ($zenx_keyword !== '') {
@@ -83,7 +95,7 @@ if ($zenx_keyword !== '') {
     $r = $db->Execute("SELECT m.manufacturers_id, m.manufacturers_name, COUNT(*) AS n FROM " . TABLE_PRODUCTS . " p
         JOIN " . TABLE_PRODUCTS_DESCRIPTION . " pd ON pd.products_id = p.products_id AND pd.language_id = $lang
         JOIN " . TABLE_MANUFACTURERS . " m ON m.manufacturers_id = p.manufacturers_id
-        WHERE $facet_where GROUP BY m.manufacturers_id, m.manufacturers_name ORDER BY n DESC, m.manufacturers_name LIMIT 40");
+        WHERE $facet_where AND m.manufacturers_id NOT IN (" . implode(',', array_filter(array_map('intval', explode(',', zenx_tpl_setting('ZENX_TPL_BRANDS_HIDDEN', '')))) ?: [0]) . ") GROUP BY m.manufacturers_id, m.manufacturers_name ORDER BY n DESC, m.manufacturers_name LIMIT 40");
     while (!$r->EOF) { $zenx_brand_options[] = $r->fields; $r->MoveNext(); }
     if ($zenx_brand > 0) {
         foreach ($zenx_brand_options as $b) {
