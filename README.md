@@ -356,8 +356,7 @@ optional features above stay off.
 
 For a settings panel — logo and favicon upload, colours, fonts, labels,
 feature toggles, calculators, map, and more — install the companion
-**zenX Template Settings** plugin (separate package; **v1.0.11 or
-later**). **Availability:** Template Settings v1.0.15 is a separate submission from this template and is not yet in the Zen Cart Plugin Library. Until it is, the shipping-note settings cannot be changed; the template still works, using your My Store telephone and the default shipping note.
+**zenX Template Settings** plugin (separate package; **v1.0.15**). **Availability:** Template Settings v1.0.15 is a separate submission from this template and is not yet in the Zen Cart Plugin Library. Until it is, the shipping-note settings cannot be changed; the template still works, using your My Store telephone and the default shipping note.
 Settings live in that plugin's `ZENX_TPL_*` configuration, so they
 survive template-file upgrades. In that plugin, under **Tools > zenX
 Template Settings**:
@@ -406,9 +405,11 @@ Store) uses `+1` — the United States, Canada, the US territories,
 Bermuda and the NANP Caribbean — and the number is ten digits (or
 eleven starting with 1); a store in any other country dials its
 number exactly as typed, so type the `+` and country code if you
-want one shown. `(+44) ...` and `+44 (0)20 ...` are understood. Do
-not add letters ("1-800-FLOORS") — spell the number out in digits;
-an extension (`ext. 12`, `x12`, `#12`) is left out of the link.
+want one shown. `(+44) ...` and `+44 (0)20 ...` are understood. A
+toll-free word with at least seven letters ("1-800-FLOWERS") dials
+its keypad digits; a shorter one ("1-800-FLOORS") shows as plain
+text with no link, so spell those out in digits. An extension
+(`ext. 12`, `x12`, `#12`) is left out of the link.
 
 ## Companion plugins (all optional)
 

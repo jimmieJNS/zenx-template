@@ -213,6 +213,7 @@ a{color:var(--zenx-blue)}
 .messageStackCaution{background:#fff3cd;border:1px solid #ffe69c;color:#664d03;border-radius:.5rem;padding:.75rem 1rem;margin-bottom:1rem}
 .messageStackError.zenx-stock-warning{background:#cfe2ff;border:1px solid #9ec5fe;color:#052c65;border-radius:.5rem;padding:.75rem 1rem;margin-bottom:1rem}
 .messageStackError.zenx-stock-warning--cant{background:#f8d7da;border-color:#f1aeb5;color:#58151c;font-weight:600}
+.messageStackWarning.zenx-stock-warning--can{background:#cfe2ff;border:1px solid #9ec5fe;color:#052c65;border-radius:.5rem;padding:.75rem 1rem;margin-bottom:1rem}
 [data-bs-theme=dark] .messageStackError.zenx-stock-warning--cant{background:#842029;border-color:#b02a37;color:#fff}
 [data-bs-theme=dark] .zenx-stock-warning--can{background:#084298;border-color:#0a58ca;color:#fff}
 #cartContentsDisplay table,#checkoutShippingContent table{border-collapse:collapse}

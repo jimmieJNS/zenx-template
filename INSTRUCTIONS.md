@@ -207,8 +207,8 @@ to the old folder; once the storefront checks out, delete the old
   call-us number with `{phone}`. Type `{phone}` by itself, not inside a link, because it
   is already a tap-to-call link. Where to set it: companion **zenX
   Template Settings**, Tools > zenX Template Settings > Header &
-  Menu > "Call-us phone (optional)" (the setting arrived in Template
-  Settings v1.0.9). Type numbers as digits with `+ ( ) - .` and
+  Menu > "Call-us phone (optional)". Type numbers as digits with
+  `+ ( ) - .` and
   spaces (`555-123-4567`, `+44 20 7946 0958`); a leading `+` is kept
   in the tap-to-call link. Without a `+`, `+1` is added only when
   your store's country (Admin > Configuration > My Store) uses `+1`
@@ -218,9 +218,11 @@ to the old folder; once the storefront checks out, delete the old
   number is ten digits, or eleven starting with 1. A store in any
   other country dials its number exactly as typed, so include the
   `+` and country code yourself if you want them. `(+44) ...` and
-  the trunk zero in `+44 (0)20 ...` are understood. No letters
-  ("1-800-FLOORS"); an extension (`ext. 12`, `x12`, `#12`) is left
-  out of the link.
+  the trunk zero in `+44 (0)20 ...` are understood. A toll-free
+  word with at least seven letters ("1-800-FLOWERS") dials its
+  keypad digits; a shorter one ("1-800-FLOORS") shows as plain text
+  with no link, so spell those out in digits. An extension
+  (`ext. 12`, `x12`, `#12`) is left out of the link.
 - **Shipping-estimator note:** Tools > zenX Template Settings > Cart &
   Checkout (Template Settings v1.0.15) — turn the "Shipping
   look too high?" note off, or replace its wording. Custom wording is
