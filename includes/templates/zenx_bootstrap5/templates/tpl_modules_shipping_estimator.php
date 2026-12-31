@@ -135,8 +135,14 @@ if (!isset($zenx_estimator_zip_entered)) {
         || ($zenx_estimator_postcode !== ''
             && preg_match('/^[A-Za-z0-9][A-Za-z0-9 -]{2,11}$/', $zenx_estimator_postcode));
 }
-if (empty($zenx_estimator_zip_entered)) {
-    echo '<p class="zenx-estimator-zip-prompt mb-0">Enter your zip code to see shipping rates.</p>';
+$zenx_estimator_has_rates = false;
+if (!empty($quotes) && is_array($quotes)) {
+    foreach ($quotes as $zenx_q) {
+        if (!empty($zenx_q['methods']) && is_array($zenx_q['methods'])) { $zenx_estimator_has_rates = true; break; }
+    }
+}
+if (empty($zenx_estimator_zip_entered) && !$zenx_estimator_has_rates) {
+    echo '<p class="zenx-estimator-zip-prompt mb-0">' . zen_output_string_protected(defined('ZENX_TPL_TEXT_ENTER_POSTCODE') ? ZENX_TPL_TEXT_ENTER_POSTCODE : 'Enter your zip code to see shipping rates.') . '</p>';
 } elseif ($_SESSION['cart']->get_content_type() === 'virtual') {
     echo CART_SHIPPING_METHOD_FREE_TEXT . ' ' . CART_SHIPPING_METHOD_ALL_DOWNLOADS;
 } elseif ($free_shipping == 1) {

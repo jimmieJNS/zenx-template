@@ -171,14 +171,20 @@ function zenx_swatches_allowed($master_cat_id, $product_name = '') {
 function zenx_unit_label($master_cat_id) {
     $chain = implode(' ', zenx_category_chain_names($master_cat_id));
     if (zenx_has_word($chain, zenx_setting_list('ZENX_TPL_PER_ROLL_WORDS', ''))) return ''; // priced per roll
+    // Owner-named category ids win outright: when the list is set, the
+    // label follows those categories only and category names are ignored.
+    $sqft_ids = zenx_setting_list('ZENX_TPL_PER_SQFT_CATEGORY_IDS', '');
+    if ($sqft_ids !== []) {
+        foreach ($sqft_ids as $zenx_sqft_id) {
+            if (zenx_in_tree($master_cat_id, (int)$zenx_sqft_id)) return '/sq ft';
+        }
+        return '';
+    }
     $per_sqft = array_merge(
         zenx_setting_list('ZENX_TPL_CARPET_WORDS', ''),
         zenx_setting_list('ZENX_TPL_SHEET_WORDS', ''),
         zenx_setting_list('ZENX_TPL_PLANK_WORDS', ''));
     if (zenx_has_word($chain, $per_sqft)) return '/sq ft';
-    foreach (zenx_setting_list('ZENX_TPL_PER_SQFT_CATEGORY_IDS', '') as $zenx_sqft_id) {
-        if (zenx_in_tree($master_cat_id, (int)$zenx_sqft_id)) return '/sq ft';
-    }
     return '';
 }
 /**
@@ -494,7 +500,7 @@ function zenx_product_card($row, $cpath = '') {
           <?php if ($hover) { ?><img class="zenx-card-img-hover" src="<?= zenx_e($hover) ?>" alt="" aria-hidden="true" loading="lazy" decoding="async"><?php } ?>
           <?php } else { ?><span class="zenx-noimg">Picture Coming Soon</span><?php } ?>
           <?php if ($on_sale) { ?><span class="badge text-bg-danger zenx-card-badge">Sale</span><?php } ?>
-          <?php if (zenx_is_cfp($row)) { ?><span class="badge text-bg-warning zenx-card-badge zenx-card-badge--cfp">Call for Price</span><?php } ?>
+          <?php if (zenx_is_cfp($row)) { ?><span class="badge text-bg-warning zenx-card-badge zenx-card-badge--cfp"><?= zenx_e(zenx_label('ZENX_TPL_LABEL_CALL_FOR_PRICE', 'Call for Price')) ?></span><?php } ?>
         </a>
         <div class="card-body d-flex flex-column">
           <?php if (!empty($row['manufacturers_name'])) { ?><div class="zenx-brand"><?= zenx_e($row['manufacturers_name']) ?></div><?php } ?>
@@ -584,7 +590,7 @@ function zenx_nav_items() {
         if ($parts_id > 0 && !in_array($parts_id, $ids, true)) {
             $r = $db->Execute("SELECT categories_id FROM " . TABLE_CATEGORIES
                 . " WHERE categories_id = " . $parts_id . " AND categories_status = 1 LIMIT 1");
-            if (!$r->EOF) $items[] = [trim(zenx_tpl_setting('ZENX_TPL_PARTS_LABEL', 'Parts')) ?: $parts_name, $parts_id];
+            if (!$r->EOF) $items[] = [trim(zenx_tpl_setting('ZENX_TPL_PARTS_LABEL', 'Parts')) ?: 'Parts', $parts_id];
         }
     }
     // No fallback category list: a store with no top-level categories
@@ -1097,9 +1103,9 @@ function zenx_breadcrumb_html($breadcrumb) {
     $crumbBg = $color('ZENX_TPL_BREADCRUMB_COLOR_BG', '#eef4fa');
     $crumbOn = in_array($style, ['pill', 'chevron'], true) ? $crumbBg : '#ffffff';
     $vars = '--zenx-crumb-link:' . zenx_contrast_guard_text($crumbOn, $color('ZENX_TPL_BREADCRUMB_COLOR_LINK', '#1f6fb2'))
-        . ';--zenx-crumb-text:' . zenx_contrast_guard_text($crumbOn, $color('ZENX_TPL_BREADCRUMB_COLOR_TEXT', '#5f6b76'))
+        . ';--zenx-crumb-text:' . zenx_contrast_guard_text($crumbOn, $color('ZENX_TPL_BREADCRUMB_COLOR_TEXT', '#6c757d'))
         . ';--zenx-crumb-bg:' . $crumbBg
-        . ';--zenx-crumb-sep:' . $color('ZENX_TPL_BREADCRUMB_COLOR_SEPARATOR', '#7d8894')
+        . ';--zenx-crumb-sep:' . $color('ZENX_TPL_BREADCRUMB_COLOR_SEPARATOR', '#adb5bd')
         . ';--zenx-crumb-size:' . $size . 'px';
     return '<nav aria-label="Breadcrumb" class="zenx-breadcrumb zenx-breadcrumb--' . $style
         . ' mb-3" style="' . $vars . '">' . $trail . '</nav>';
@@ -1403,15 +1409,25 @@ function zenx_store_country_is_nanp() {
 function zenx_phone_tel_href($phone) {
     $phone = trim((string)$phone);
     if ($phone === '') return '';
-    // Only the first number when two are in one setting.
-    $phone = preg_split('~\s+(?:/|\||or)\s+|\s*[;|]\s*~i', $phone)[0];
-    // Toll-free words such as 1-800-FLOORS: turn letters into keypad digits.
-    if (preg_match('/^(?:\+?1[\s.-]*)?\(?8(?:00|33|44|55|66|77|88)\)?[\s.-]*[A-Z0-9][A-Z0-9\s.-]*$/', $phone)) {
-        $phone = strtr($phone, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '22233344455566677778889999');
+    // Only the first number when two are in one setting. A slash, "&" or a
+    // comma can also sit inside one number, so those need more than 17 digits.
+    $first = preg_split('~\s+(?:or|and)\s+|\s*[;|]\s*~i', $phone)[0];
+    if (strlen(preg_replace('/\D+/', '', $first)) >= 7) $phone = $first;
+    if (strlen(preg_replace('/\D+/', '', $phone)) > 17) {
+        $first = preg_split('~\s*[/&,]\s*~', $phone)[0];
+        if (strlen(preg_replace('/\D+/', '', $first)) >= 7) $phone = $first;
     }
-    $main = preg_split('/(?<![a-z])(?:extension|ext\.?)/i', $phone);
-    $main = trim($main[0] ?? $phone);
-    $main = preg_replace('/[\s,;]*(?:x|#)\s*\d+\s*$/i', '', $main);
+    // The extension goes first, before any letter becomes a digit.
+    $main = preg_replace('/(?<![a-z])(?:extension|ext)[\s.:]*\d.*$/is', '', $phone);
+    $main = preg_replace('/[\s,;]*(?<![a-z])(?:x|#)\s*\d+\s*$/i', '', $main);
+    // Toll-free words such as 1-800-FLOWERS.
+    if (preg_match('/^((?:\+?1[\s.-]*)?\(?8(?:00|33|44|55|66|77|88)\)?)([A-Z0-9\s.-]*[A-Z][A-Z0-9\s.-]*)$/i', $main, $m)
+        && !preg_match('/^(?:\D*\d){7}/', $m[2])) {
+        $word = preg_replace('/[^A-Z0-9]+/', '', strtoupper($m[2]));
+        if (strlen($word) < 7) return '';
+        $main = $m[1] . strtr(substr($word, 0, 7), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '22233344455566677778889999');
+    }
+    $main = trim($main);
     $main = ltrim($main, " \t(");
     if (strpos($main, '+') === 0) {
         // "+44 (0)20 ..." — the (0) is the local trunk prefix, not dialled
@@ -1453,16 +1469,33 @@ function zenx_contrast_guard_text($bg, $text) {
     return $ratio($bg, '#000000') > $ratio($bg, $best) ? '#000000' : $best;
 }
 /** Plain-text price in the shopper's currency. */
-function zenx_money($amount) {
+function zenx_money($amount, $currency = null) {
     global $currencies;
     if (is_object($currencies)) {
-        return html_entity_decode(strip_tags($currencies->format((float)$amount)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        // $currency set: format in that currency (e.g. the store default
+        // for a cached catalog PDF) instead of the shopper's own.
+        $formatted = $currency !== null && $currency !== ''
+            ? $currencies->format((float)$amount, true, $currency)
+            : $currencies->format((float)$amount);
+        return html_entity_decode(strip_tags($formatted), ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
     return '$' . number_format((float)$amount, 2);
 }
+/** Price in the store default currency, for shared/cached documents. */
+function zenx_money_store_currency($amount) {
+    return zenx_money($amount, defined('DEFAULT_CURRENCY') ? DEFAULT_CURRENCY : null);
+}
 function zenx_store_name() { return defined('STORE_NAME') && trim((string)STORE_NAME) !== '' ? trim((string)STORE_NAME) : 'Our Store'; }
-function zenx_label($key, $default) { $v = trim(zenx_decode_entities(zenx_tpl_setting($key, $default))); return $v !== '' ? $v : $default; }
-function zenx_call_for_price_text() { $phone = zenx_call_us_phone(); return 'Call for Price' . ($phone !== '' ? ' — ' . $phone : ''); }
+function zenx_label($key, $default) {
+    // Owner setting wins; then a language-file define (ZENX_TPL_TEXT_<name>
+    // for ZENX_TPL_LABEL_<name>) so labels can be translated; then default.
+    [$found, $value] = zenx_setting_value($key);
+    if ($found && trim((string)$value) !== '') return trim(zenx_decode_entities((string)$value));
+    $lang_key = 'ZENX_TPL_TEXT_' . preg_replace('/^ZENX_TPL_(?:LABEL_)?/', '', $key);
+    if (defined($lang_key) && trim((string)constant($lang_key)) !== '') return (string)constant($lang_key);
+    return $default;
+}
+function zenx_call_for_price_text() { $phone = zenx_call_us_phone(); return zenx_label('ZENX_TPL_LABEL_CALL_FOR_PRICE', 'Call for Price') . ($phone !== '' ? ' — ' . $phone : ''); }
 function zenx_phone_link_html($label = null, $phone = null, $class = '') {
     $phone = $phone === null ? zenx_store_phone() : trim((string)$phone);
     if ($phone === '') return '';

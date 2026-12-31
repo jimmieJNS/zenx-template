@@ -21,13 +21,11 @@
  *    free-over-$100 in the cart; hiding them left 6,442 of 7,550
  *    eligible products with no message. Flooring DropShips stay hidden
  *    via the flooring-tree / calculator-mode switches above.
- *  - Cart eligibility (zcZenxCart::freeShipping(), mirroring the storefront
- *    the free-shipping method "FREE Shipping", 100-* = $0): a line counts
- *    toward $100 only when its Shipping field value is one of method 1's
- *    custom-field values (case-insensitive, like the shipping module / the
- *    utf8mb4_general_ci column -- e.g. D-Cut vs method-1 D-CUT) or the product
- *    is always-free-shipping (status 1); status 3 never counts, even with a
- *    method-1 Shipping value.
+ *  - Cart eligibility: a line counts toward the threshold only when its
+ *    Shipping field value is one of the owner-named free-shipping tags
+ *    (ZENX_TPL_FREE_SHIPPING_TAGS, empty by default; case-insensitive)
+ *    or the product is always-free-shipping (status 1); status 3 never
+ *    counts. No shipping rule number is ever assumed to be the free one.
  * This helper applies BOTH: it never promises free shipping the cart would
  * not count, and never shows on flooring/calculator/CFP/status-3
  * products. Deliberate safety additions over the live block: MAP products
@@ -44,35 +42,46 @@ define('ZENX_BS5_FREE_SHIPPING', true);
 /** $100 threshold, same as the free-shipping method and the cart bar. */
 function zenx_free_shipping_threshold() {
     $v = function_exists('zenx_tpl_setting')
-        ? trim((string)zenx_tpl_setting('ZENX_TPL_FREE_SHIPPING_THRESHOLD', '100')) : '100';
-    // 0 means no free shipping amount; blank or junk means the usual 100.
-    return is_numeric($v) && (float)$v >= 0 ? (float)$v : 100.0;
+        ? trim((string)zenx_tpl_setting('ZENX_TPL_FREE_SHIPPING_THRESHOLD', '0')) : '0';
+    // Blank, 0 or junk means no free shipping amount (same default as
+    // Template Settings and the pop-up cart bar): promise nothing.
+    return is_numeric($v) && (float)$v > 0 ? (float)$v : 0.0;
 }
 
 /**
- * Shipping field values that count toward free shipping: the shipping module
- * method 1 custom-field values, exactly as zcZenxCart reads them.
- * Returns a set: value => true. Empty when the table is absent (fail closed:
- * only always-free status 1 can then show).
+ * Shipping field values (tags) the owner says count toward free shipping.
+ *
+ * The owner names them in ZENX_TPL_FREE_SHIPPING_TAGS (comma-separated,
+ * empty by default): nothing is promised until the owner says which tags
+ * ship free. A shipping module's rule number is never guessed at — in
+ * zenX Shipping rule 1 is just the first rule the owner added, which may
+ * be a UPS or freight rule, so reading it as "the free one" promised
+ * free shipping checkout would not give (v1.0.30 defect).
+ *
+ * Legacy exception: a store still on Advanced Shipper (no zenX Shipping
+ * tables) with no owner tags keeps its old behaviour, because there
+ * method 1 really is the free-shipping method. Once zenX Shipping tables
+ * exist, leftover Advanced Shipper data is ignored; the owner enters the
+ * tags that ship free (advice: a migrated store with no tags entered
+ * shows no message rather than a wrong one).
+ * Returns a set: lowercase value => true.
  */
 function zenx_free_shipping_eligible_values() {
     static $values = null;
     if ($values !== null) return $values;
     global $db;
     $values = [];
-    if (empty($db)) return $values;
-    // zenX Shipping owns the tag-to-method map now: method_ref 1 is the
-    // FREE Shipping method. Stores still on Advanced Shipper (no zenX
-    // Shipping tables) fall back to its method 1 custom-field values.
+    $owner_tags = function_exists('zenx_tpl_setting')
+        ? (string)zenx_tpl_setting('ZENX_TPL_FREE_SHIPPING_TAGS', '') : '';
+    foreach (explode(',', $owner_tags) as $tag) {
+        $tag = strtolower(trim($tag));
+        if ($tag !== '') $values[$tag] = true;
+    }
+    if ($values !== [] || empty($db)) return $values;
     $prefix = defined('DB_PREFIX') ? DB_PREFIX : '';
     $zenxTable = $prefix . 'zenx_shipping_tag_methods';
     if ($db->Execute("SHOW TABLES LIKE '" . str_replace('_', '\\_', $zenxTable) . "'")->RecordCount() > 0) {
-        $r = $db->Execute("SELECT tag AS field_value FROM " . $zenxTable . " WHERE method_ref = 1");
-        while (!$r->EOF) {
-            $values[strtolower(trim((string)$r->fields['field_value']))] = true;
-            $r->MoveNext();
-        }
-        return $values;
+        return $values; // zenX Shipping store, no owner tags: promise nothing.
     }
     $table = defined('TABLE_ADVANCED_SHIPPER_METHOD_CUSTOM_PRODUCT_FIELD_VALUES')
         ? TABLE_ADVANCED_SHIPPER_METHOD_CUSTOM_PRODUCT_FIELD_VALUES
@@ -85,6 +94,26 @@ function zenx_free_shipping_eligible_values() {
         }
     }
     return $values;
+}
+
+/**
+ * zenX Shipping's own free-shipping switch, when that module is present:
+ * true/false when its setting is defined, null when it is not installed.
+ * Its threshold likewise overrides the template amount when set, so the
+ * product page never promises at an amount checkout would not honour.
+ */
+function zenx_fs_zenx_shipping_free_rule() {
+    if (!defined('MODULE_SHIPPING_ZENXSHIPPING_FREE_SHIPPING')) return null;
+    $v = strtolower(trim((string)MODULE_SHIPPING_ZENXSHIPPING_FREE_SHIPPING));
+    return in_array($v, ['1', 'true', 'yes', 'on'], true);
+}
+function zenx_fs_effective_threshold() {
+    if (defined('MODULE_SHIPPING_ZENXSHIPPING_FREE_THRESHOLD')
+        && is_numeric(MODULE_SHIPPING_ZENXSHIPPING_FREE_THRESHOLD)
+        && (float)MODULE_SHIPPING_ZENXSHIPPING_FREE_THRESHOLD > 0) {
+        return (float)MODULE_SHIPPING_ZENXSHIPPING_FREE_THRESHOLD;
+    }
+    return zenx_free_shipping_threshold();
 }
 
 /** Ancestor category ids (itself first), internal so no helper dependency. */
@@ -150,7 +179,7 @@ function zenx_fs_fetch_row($products_id) {
     $want = ['products_id', 'products_status', 'products_price', 'product_is_call',
         'product_is_free', 'product_is_always_free_shipping', 'Shipping',
         'ships_from_vendor', 'master_categories_id', 'map_enabled', 'map_price',
-        'products_virtual', 'products_quantity_order_min'];
+        'products_virtual', 'products_quantity_order_min', 'products_length'];
     $select = [];
     foreach ($want as $col) {
         $select[] = isset($columns[$col]) ? 'p.' . $col : "'' AS " . $col;
@@ -175,7 +204,7 @@ function zenx_fs_fetch_row($products_id) {
  * (live semantics).
  */
 function zenx_free_shipping_state($row_or_id, $calc_mode = null) {
-    $threshold = zenx_free_shipping_threshold();
+    $threshold = zenx_fs_effective_threshold();
     $hide = static function ($reason, $price = 0.0) use ($threshold) {
         return ['show' => false, 'kind' => null, 'reason' => $reason,
             'price' => (float)$price, 'threshold' => $threshold];
@@ -242,7 +271,25 @@ function zenx_free_shipping_state($row_or_id, $calc_mode = null) {
         return $hide('excluded_category', $price);
     }
 
-    // Cart eligibility: always-free status 1, or a method-1 Shipping value
+    // zenX Shipping's free rule switched off: promise nothing (an
+    // always-free product still ships free by its own flag).
+    if ($always_free !== 1 && zenx_fs_zenx_shipping_free_rule() === false) {
+        return $hide('zenx_shipping_free_rule_off', $price);
+    }
+    // A freight tag never ships free under zenX Shipping's free rule,
+    // even if the owner listed it by mistake.
+    if ($always_free !== 1 && stripos($shipping, 'freight') !== false) {
+        return $hide('freight_tag', $price);
+    }
+    // Longer than zenX Shipping's free-shipping limit: no promise.
+    if ($always_free !== 1 && defined('MODULE_SHIPPING_ZENXSHIPPING_FREE_MAX_LENGTH')
+        && is_numeric(MODULE_SHIPPING_ZENXSHIPPING_FREE_MAX_LENGTH)
+        && (float)MODULE_SHIPPING_ZENXSHIPPING_FREE_MAX_LENGTH > 0
+        && isset($row['products_length']) && is_numeric($row['products_length'])
+        && (float)$row['products_length'] > (float)MODULE_SHIPPING_ZENXSHIPPING_FREE_MAX_LENGTH) {
+        return $hide('over_free_max_length', $price);
+    }
+    // Cart eligibility: always-free status 1, or an owner-named free tag
     // (case-insensitive, exactly as the cart and shipping module match it).
     $eligible_values = zenx_free_shipping_eligible_values();
     if ($always_free !== 1 && !isset($eligible_values[strtolower(trim($shipping))])) {
@@ -250,7 +297,11 @@ function zenx_free_shipping_state($row_or_id, $calc_mode = null) {
     }
 
     if ($always_free !== 1 && $threshold <= 0) return $hide('threshold_off', $price);
-    $kind = ($always_free === 1 || $price >= $threshold) ? 'free' : 'upsell';
+    // zenX Shipping's rule needs MORE than the threshold, so exactly the
+    // threshold amount is not yet free there; other setups use >=.
+    $over = zenx_fs_zenx_shipping_free_rule() !== null
+        ? $price > $threshold : $price >= $threshold;
+    $kind = ($always_free === 1 || $over) ? 'free' : 'upsell';
     return ['show' => true, 'kind' => $kind,
         'reason' => $always_free === 1 ? 'always_free_status_1'
             : ($kind === 'free' ? 'price_at_or_over_threshold' : 'price_under_threshold'),
@@ -267,12 +318,17 @@ function zenx_free_shipping_message_html($row_or_id, $calc_mode = null) {
     $state = zenx_free_shipping_state($row_or_id, $calc_mode);
     if (!$state['show']) return '';
     $free = $state['kind'] === 'free';
+    // "May qualify": free shipping at checkout also depends on everything
+    // else in the same shipment, which a product page cannot know.
+    $amount = function_exists('zenx_money')
+        ? preg_replace('/[.,]00(?!\d)/', '', zenx_money($state['threshold']))
+        : '$' . number_format($state['threshold'], 2);
+    $strict = zenx_fs_zenx_shipping_free_rule() !== null;
     $text = $free
-        ? 'This product qualifies for FREE shipping!'
-        : 'Spend ' . (function_exists('zenx_money')
-            ? preg_replace('/[.,]00(?!\d)/', '', zenx_money(zenx_free_shipping_threshold()))
-            : '$' . number_format(zenx_free_shipping_threshold(), 2))
-          . ' or more and this product qualifies for free shipping!';
+        ? 'This product may qualify for FREE shipping!'
+        : 'Spend ' . ($strict ? 'more than ' : '') . $amount
+          . ($strict ? '' : ' or more')
+          . ' and this product may qualify for free shipping!';
     $icon = '<svg class="zenx-free-shipping-icon" width="18" height="18" viewBox="0 0 24 24"'
         . ' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"'
         . ' stroke-linejoin="round" aria-hidden="true" focusable="false">'

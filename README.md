@@ -1,4 +1,4 @@
-# zenX Template v1.0.31
+# zenX Template v1.0.32
 
 A universal commerce template for Zen Cart 2.0.0-2.2.3, built on Bootstrap 5.3
 (vendored locally). Mobile-first, accessible, and override-based.
@@ -47,6 +47,7 @@ This is a **template, not an encapsulated plugin** — there is no
 
 ## Changelog
 
+- **v1.0.32** — Library review fixes. Phone links: extensions (`EXT 5`, `X5`, `EXTENSION 12`) and notes after a toll-free number no longer dial extra digits, and a spaced slash inside one number (`030 / 12345678`) no longer cuts it to the area code; toll-free words with at least seven letters (`1-800-FLOWERS`) dial their keypad digits, shorter ones show as plain text. Free shipping: the product page no longer treats zenX Shipping rule 1 as the free rule — enter the Shipping tags that ship free in `ZENX_TPL_FREE_SHIPPING_TAGS` (empty by default, so nothing is promised until you name them; a freight tag never counts, zenX Shipping's own free-rule switch/threshold/max length are honoured, and the wording is now "may qualify"). Stores still on Advanced Shipper keep its method 1 values until zenX Shipping tables exist. Also: pop-up cart amount in your currency, catalog PDF prices always in the store default currency, defaults aligned with Template Settings (blank free-shipping amount = off, breadcrumb colors, Parts label), calculator currency separators decoded, availability filter no longer lists in-stock items as Ships from Vendor, hreflang links on Zen Cart 2.0.x, shipping estimator shows rates it already has without a postcode, blocked-checkout stock notice styled as an error, translatable labels (`lang.zenx_template.php`), per-sq-ft category ids override name matching, and the search call-us line shows after a valid date search with no matches. **Upgrade notes:** if you relied on category 9 being left out of the free-shipping message, enter `9` in the no-free-shipping categories setting; if you use zenX Shipping, enter your free-shipping tags or the message stays hidden. Use with Template Settings v1.0.15.
 - **v1.0.31** — hardcoded-audit: store-specific category IDs/names, shop showcase tiles, free-shipping banner wording, search price ranges, hidden brands, contact page, map/reviews defaults, calculator tile/underlayment starting values and recently-viewed/cookie-notice days are now Template Settings (general defaults; existing shops keep their saved values). Use with Template Settings v1.0.15.
 - **v1.0.30** — free-shipping eligibility now reads the zenX Shipping tag map (method 1) when zenX Shipping is installed, falling back to Advanced Shipper method 1 values on stores still using it. Upgrade with Template Settings v1.0.14.
 - **v1.0.29** — category names, keywords, the extra menu link and the free shipping message exclusions come from zenX Template Settings v1.0.13 (Store Rules). Upgrade both together.
@@ -107,7 +108,7 @@ This is a **template, not an encapsulated plugin** — there is no
   edited — see above). The three settings behind this —
   `ZENX_TPL_CALL_US_PHONE`, `ZENX_TPL_SHIPPING_NOTE_ENABLED` and
   `ZENX_TPL_SHIPPING_NOTE_TEXT` — are set in the companion **zenX
-  Template Settings v1.0.11 or later** plugin (call-us phone on its
+  Template Settings v1.0.15** plugin (call-us phone on its
   Header & Menu tab; shipping note on its Cart & Checkout tab); without
   that plugin the template uses the store telephone from Admin >
   Configuration > My Store and the default note wording. A normal
@@ -356,14 +357,14 @@ optional features above stay off.
 For a settings panel — logo and favicon upload, colours, fonts, labels,
 feature toggles, calculators, map, and more — install the companion
 **zenX Template Settings** plugin (separate package; **v1.0.11 or
-later**). **Availability:** Template Settings v1.0.13 is a separate submission from this template and is not yet in the Zen Cart Plugin Library. Until it is, the shipping-note settings cannot be changed; the template still works, using your My Store telephone and the default shipping note.
+later**). **Availability:** Template Settings v1.0.15 is a separate submission from this template and is not yet in the Zen Cart Plugin Library. Until it is, the shipping-note settings cannot be changed; the template still works, using your My Store telephone and the default shipping note.
 Settings live in that plugin's `ZENX_TPL_*` configuration, so they
 survive template-file upgrades. In that plugin, under **Tools > zenX
 Template Settings**:
 
 - **Header & Menu tab** — "Store phone" (shown in the header and footer
   contact block) and "Call-us phone (optional)"
-  (`ZENX_TPL_CALL_US_PHONE`, added in Template Settings v1.0.9).
+  (`ZENX_TPL_CALL_US_PHONE`).
 - **Cart & Checkout tab** — "Shipping estimator note"
   (`ZENX_TPL_SHIPPING_NOTE_ENABLED`) and its custom wording
   (`ZENX_TPL_SHIPPING_NOTE_TEXT`, both added in Template Settings

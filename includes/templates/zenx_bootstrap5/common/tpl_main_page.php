@@ -63,7 +63,7 @@ if (!$zenx_is_pos && zenx_tpl_enabled('ZENX_TPL_POPUP_CART', false)) { ?>
     <aside id="zenxCartPopupAccessories" class="zenx-cart-accessories d-none" aria-label="You may also need"></aside>
     <div class="zenx-cart-main d-flex flex-column">
     <div id="zenxFreeShippingBanner" class="zenx-free-shipping" role="status">
-      <?php $zenx_fs_amount = '$' . rtrim(rtrim(number_format((float)zenx_tpl_setting('ZENX_TPL_FREE_SHIPPING_THRESHOLD', '0'), 2), '0'), '.'); ?>
+      <?php $zenx_fs_amount = function_exists('zenx_money') ? preg_replace('/[.,]00(?!\d)/', '', zenx_money((float)zenx_tpl_setting('ZENX_TPL_FREE_SHIPPING_THRESHOLD', '0'))) : '$' . rtrim(rtrim(number_format((float)zenx_tpl_setting('ZENX_TPL_FREE_SHIPPING_THRESHOLD', '0'), 2), '0'), '.'); ?>
       <div id="zenxFreeShippingText" class="zenx-free-shipping-text"><?= zenx_e(str_replace('{amount}', $zenx_fs_amount, zenx_tpl_setting('ZENX_TPL_FREE_SHIPPING_BANNER_TEXT', 'FREE shipping on eligible orders over {amount}'))) ?></div>
       <div class="progress zenx-free-shipping-progress" role="progressbar" aria-label="Progress toward free shipping" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="zenxFreeShippingBarWrap">
         <div id="zenxFreeShippingBar" class="progress-bar" style="width:0%"></div>

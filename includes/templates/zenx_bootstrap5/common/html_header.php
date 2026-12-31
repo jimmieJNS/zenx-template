@@ -68,6 +68,20 @@ echo zenx_tpl_favicon_html();
 $zenx_hreflang = DIR_WS_MODULES . zen_get_module_directory('hreflang.php');
 if (file_exists($zenx_hreflang) || file_exists(DIR_FS_CATALOG . $zenx_hreflang)) {
     require $zenx_hreflang;
+} elseif (defined('TABLE_LANGUAGES') && !empty($db) && function_exists('zen_href_link')) {
+    // Zen Cart 2.0.x has no hreflang.php: emit the alternates ourselves
+    // when more than one language is enabled.
+    $zenx_langs = [];
+    $zenx_lr = $db->Execute("SELECT code FROM " . TABLE_LANGUAGES . " ORDER BY sort_order");
+    while (!$zenx_lr->EOF) { $zenx_langs[] = (string)$zenx_lr->fields['code']; $zenx_lr->MoveNext(); }
+    if (count($zenx_langs) > 1) {
+        $zenx_params = function_exists('zen_get_all_get_params') ? zen_get_all_get_params(['language']) : '';
+        foreach ($zenx_langs as $zenx_code) {
+            if (!preg_match('/^[A-Za-z]{2}(-[A-Za-z]{2})?$/', $zenx_code)) continue;
+            echo '<link rel="alternate" hreflang="' . htmlspecialchars($zenx_code, ENT_QUOTES, 'UTF-8')
+                . '" href="' . htmlspecialchars(zen_href_link($current_page_base, $zenx_params . 'language=' . $zenx_code, $request_type, false), ENT_QUOTES, 'UTF-8') . '"/>' . "\n";
+        }
+    }
 }
 
 $zco_notifier->notify('NOTIFY_HTML_HEAD_CSS_BEGIN', $current_page_base);

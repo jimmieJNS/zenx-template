@@ -157,8 +157,8 @@ $zenx_currency = $currencies->currencies[$_SESSION['currency'] ?? DEFAULT_CURREN
 $zenx_calc_currency = [
     'left' => html_entity_decode($zenx_currency['symbol_left'] ?? '$', ENT_QUOTES | ENT_HTML5, 'UTF-8'),
     'right' => html_entity_decode($zenx_currency['symbol_right'] ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8'),
-    'point' => $zenx_currency['decimal_point'] ?? '.',
-    'thousands' => $zenx_currency['thousands_point'] ?? ',',
+    'point' => html_entity_decode($zenx_currency['decimal_point'] ?? '.', ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+    'thousands' => html_entity_decode($zenx_currency['thousands_point'] ?? ',', ENT_QUOTES | ENT_HTML5, 'UTF-8'),
     'places' => (int)($zenx_currency['decimal_places'] ?? 2),
     'rate' => (float)($zenx_currency['value'] ?? 1),
 ];

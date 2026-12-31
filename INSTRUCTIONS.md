@@ -36,7 +36,7 @@ This is a template, not an encapsulated plugin: there is no
 - No other plugin is required for the template to display. The zenX
   Template Settings plugin is strongly recommended — without it, the
   template runs on its built-in defaults and you cannot change its
-  colours, fonts, labels, or feature toggles from admin. **Availability:** Template Settings v1.0.13 is a separate submission from this template and is not yet in the Zen Cart Plugin Library. Until it is, the shipping-note settings cannot be changed; the template still works, using your My Store telephone and the default shipping note.
+  colours, fonts, labels, or feature toggles from admin. **Availability:** Template Settings v1.0.15 is a separate submission from this template and is not yet in the Zen Cart Plugin Library. Until it is, the shipping-note settings cannot be changed; the template still works, using your My Store telephone and the default shipping note.
 
 ## Install
 
@@ -73,6 +73,8 @@ category, product, cart, checkout, login, and My Account. Apart from those two m
 are not in these files — they live in the zenX Template Settings plugin's
 `ZENX_TPL_*` configuration and survive the upgrade. There is no Plugin
 Manager upgrade step for a template.
+
+**v1.0.32:** Library review fixes. Phone links: extensions (`EXT 5`, `X5`, `EXTENSION 12`) and notes after a toll-free number no longer dial extra digits, and a spaced slash inside one number (`030 / 12345678`) no longer cuts it to the area code; toll-free words with at least seven letters (`1-800-FLOWERS`) dial their keypad digits, shorter ones show as plain text. Free shipping: the product page no longer treats zenX Shipping rule 1 as the free rule — enter the Shipping tags that ship free in `ZENX_TPL_FREE_SHIPPING_TAGS` (empty by default, so nothing is promised until you name them; a freight tag never counts, zenX Shipping's own free-rule switch/threshold/max length are honoured, and the wording is now "may qualify"). Stores still on Advanced Shipper keep its method 1 values until zenX Shipping tables exist. Also: pop-up cart amount in your currency, catalog PDF prices always in the store default currency, defaults aligned with Template Settings (blank free-shipping amount = off, breadcrumb colors, Parts label), calculator currency separators decoded, availability filter no longer lists in-stock items as Ships from Vendor, hreflang links on Zen Cart 2.0.x, shipping estimator shows rates it already has without a postcode, blocked-checkout stock notice styled as an error, translatable labels (`lang.zenx_template.php`), per-sq-ft category ids override name matching, and the search call-us line shows after a valid date search with no matches. **Upgrade notes:** if you relied on category 9 being left out of the free-shipping message, enter `9` in the no-free-shipping categories setting; if you use zenX Shipping, enter your free-shipping tags or the message stays hidden. Use with Template Settings v1.0.15.
 
 **v1.0.31:** hardcoded-audit settings conversion (see README). Use with Template Settings v1.0.15.
 
@@ -119,7 +121,7 @@ typed). The call-us number now reaches every "call us" section (see
 "Call-us phone number" under How to use it — that is the one
 definition); a store with no phone number shows no "Call ." text and
 no empty header link. The call-us and shipping-note settings are in
-the companion **zenX Template Settings v1.0.11 or later** (Header &
+the companion **zenX Template Settings v1.0.15** (Header &
 Menu and Cart & Checkout tabs). Plain file-copy upgrade; no database
 step.
 
@@ -220,7 +222,7 @@ to the old folder; once the storefront checks out, delete the old
   ("1-800-FLOORS"); an extension (`ext. 12`, `x12`, `#12`) is left
   out of the link.
 - **Shipping-estimator note:** Tools > zenX Template Settings > Cart &
-  Checkout (Template Settings v1.0.11 or later) — turn the "Shipping
+  Checkout (Template Settings v1.0.15) — turn the "Shipping
   look too high?" note off, or replace its wording. Custom wording is
   plain text (HTML shows as text, not markup); `{phone}` inserts the
   linked call-us number and `{contact}` a linked "contact us". Blank
@@ -402,5 +404,5 @@ files keep lat9's One-Page Checkout attribution.
 
 ---
 
-*zenX Template v1.0.31 for Zen Cart 2.0.0-2.2.3. Install on a test copy of your
+*zenX Template v1.0.32 for Zen Cart 2.0.0-2.2.3. Install on a test copy of your
 store first, and keep a backup.*

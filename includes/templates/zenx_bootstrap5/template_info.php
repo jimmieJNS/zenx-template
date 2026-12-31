@@ -8,7 +8,7 @@ if (!defined('IS_ADMIN_FLAG')) {
     die('Illegal Access');
 }
 $template_name = 'zenX';
-$template_version = 'Version 1.0.31';
+$template_version = 'Version 1.0.32';
 $template_author = 'zenX';
 $template_description = 'zenX universal commerce template (Bootstrap 5.3) for any retail or service business. Mobile-first, accessible, vendored Bootstrap, jQuery via CDN with core fallback (as core does), configurable labels, optional quantity calculators and visualizer modules. Download from the Zen Cart Plugin Library (zenX Template). Support thread: https://www.zen-cart.com/threads/207553';
 $template_screenshot = 'screenshot.png';

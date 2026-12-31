@@ -39,9 +39,18 @@ if (!defined('IS_ADMIN_FLAG')) {
       // search-results template does where it renders the no-match text.
 $zenx_from = trim((string)($_GET['pfrom'] ?? ''));
 $zenx_to = trim((string)($_GET['pto'] ?? ''));
+$zenx_dfrom = is_string($_GET['dfrom'] ?? null) ? trim($_GET['dfrom']) : '';
+$zenx_dto = is_string($_GET['dto'] ?? null) ? trim($_GET['dto']) : '';
+$zenx_date_ok = static function ($d) {
+    if ($d === '') return true;
+    $dt = DateTime::createFromFormat('m/d/Y', $d) ?: DateTime::createFromFormat('Y-m-d', $d);
+    return $dt !== false;
+};
 $zenx_bad_input = ($zenx_from !== '' && !is_numeric($zenx_from)) || ($zenx_to !== '' && !is_numeric($zenx_to))
-    || (is_numeric($zenx_from) && is_numeric($zenx_to) && $zenx_from > $zenx_to)
-    || !empty($_GET['dfrom']) || !empty($_GET['dto']);
+    || (is_numeric($zenx_from) && is_numeric($zenx_to) && (float)$zenx_from > (float)$zenx_to)
+    || !$zenx_date_ok($zenx_dfrom) || !$zenx_date_ok($zenx_dto)
+    || ($zenx_dfrom !== '' && $zenx_dto !== '' && $zenx_date_ok($zenx_dfrom) && $zenx_date_ok($zenx_dto)
+        && strtotime($zenx_dfrom) > strtotime($zenx_dto));
 if ($messageStack->size('search') > 0 && !$zenx_bad_input) {
     require_once $template->get_template_dir('zenx_helpers.php', DIR_WS_TEMPLATE, $current_page_base, 'common') . '/zenx_helpers.php';
     if (zenx_call_us_phone() !== '') { ?><p>Can&rsquo;t find it? Call us at <?= zenx_call_us_phone_link_html() ?> &mdash; if we carry it, we&rsquo;ll find it.</p><?php }

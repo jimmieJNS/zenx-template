@@ -48,10 +48,10 @@ if (!defined('IS_ADMIN_FLAG')) {
 
 <?php    if (STOCK_ALLOW_CHECKOUT == 'true') {  ?>
 
-<div class="messageStackError zenx-stock-warning" role="status"><?php echo OUT_OF_STOCK_CAN_CHECKOUT; ?></div>
+<div class="messageStackWarning zenx-stock-warning zenx-stock-warning--can" role="status"><?php echo OUT_OF_STOCK_CAN_CHECKOUT; ?></div>
 
 <?php    } else { ?>
-<div class="messageStackError zenx-stock-warning" role="status"><?php echo OUT_OF_STOCK_CANT_CHECKOUT; ?></div>
+<div class="messageStackError zenx-stock-warning zenx-stock-warning--cant" role="alert"><?php echo OUT_OF_STOCK_CANT_CHECKOUT; ?></div>
 
 <?php    } //endif STOCK_ALLOW_CHECKOUT ?>
 <?php  } //endif flagAnyOutOfStock ?>

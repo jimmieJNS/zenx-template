@@ -189,7 +189,7 @@ function zenx_catalog_price_label($product) {
     if ((int)($product['map_enabled'] ?? 0) === 1) {
         $map_price = (float)($product['map_price'] ?? 0);
         return $map_price > 0
-            ? zenx_money($map_price) . ' For an even lower price, add to cart.'
+            ? zenx_money_store_currency($map_price) . ' For an even lower price, add to cart.'
             : "Priced so low, we're not able to advertise it. Add to cart for price.";
     }
     if ((int)$product['product_is_call'] === 1) return zenx_call_for_price_text();
@@ -200,14 +200,14 @@ function zenx_catalog_price_label($product) {
         && function_exists('zen_get_products_base_price')) {
         // Priced by attributes: base price is 0, options carry the price.
         $base = (float)zen_get_products_base_price((int)$product['products_id']);
-        if ($base > 0) return 'Starting at ' . zenx_money($base);
+        if ($base > 0) return zenx_label('ZENX_TPL_LABEL_STARTING_AT','Starting at') . ' ' . zenx_money_store_currency($base);
     }
     $special = $product['specials_new_products_price'];
     if ($special !== null && (float)$special > 0 && (float)$special < $price) {
-        return zenx_money($special) . ' (was ' . zenx_money($price) . ')';
+        return zenx_money_store_currency($special) . ' (was ' . zenx_money_store_currency($price) . ')';
     }
     if ($price <= 0) return zenx_call_for_price_text();
-    $label = zenx_money($price);
+    $label = zenx_money_store_currency($price);
     if ((int)$product['products_priced_by_attribute'] === 1) $label .= ' + options';
     return $label;
 }

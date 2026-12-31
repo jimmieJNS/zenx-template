@@ -310,7 +310,7 @@ function zenx_volume_savings_html($product_id, $row = null) {
     $html = '<section class="zenx-volume-savings border-start border-success border-4 ps-3 my-3"'
         . ' aria-labelledby="' . zenx_volume_savings_e($heading_id) . '">'
         . '<h2 id="' . zenx_volume_savings_e($heading_id) . '"'
-        . ' class="h6 text-uppercase fw-bold text-muted mb-1">Volume Savings</h2>'
+        . ' class="h6 text-uppercase fw-bold text-muted mb-1">' . zenx_volume_savings_e(function_exists('zenx_label') ? zenx_label('ZENX_TPL_LABEL_VOLUME_SAVINGS', 'Volume Savings') : 'Volume Savings') . '</h2>'
         . '<ul class="list-unstyled mb-0">';
     foreach ($tiers as $tier) {
         $is_each = $tier['unit_label'] === 'ea';
