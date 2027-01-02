@@ -154,8 +154,11 @@ function zenx_swatches_allowed($master_cat_id, $product_name = '') {
     // category ids are assumed. With no "Flooring" category the
     // suppression rules below still apply.
     $flooring = zenx_flooring_name();
-    if ($flooring !== '' && zenx_category_id_by_name($flooring) > 0
-        && !zenx_in_named_tree($master_cat_id, [$flooring])) return false;
+    // Color Options only where the owner has named the category tree
+    // for it; with no flooring category named, show no swatch row
+    // (otherwise every product, saws included, offers "colors").
+    if ($flooring === '' || zenx_category_id_by_name($flooring) <= 0
+        || !zenx_in_named_tree($master_cat_id, [$flooring])) return false;
     foreach (zenx_setting_list('ZENX_TPL_SWATCH_EXCLUDE_CATEGORY_IDS', '') as $zenx_exclude_id) {
         if (zenx_in_tree($master_cat_id, (int)$zenx_exclude_id)) return false;
     }

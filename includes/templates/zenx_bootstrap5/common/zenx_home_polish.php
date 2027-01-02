@@ -147,7 +147,7 @@ function zenx_shop_by_room_html() {
         $html .= '<div class="col"><a class="zenx-tile d-block text-decoration-none text-dark" href="'
             . zenx_url_e(zenx_category_url($cid)) . '"><span class="zenx-tile-img">'
             . ($img !== '' ? '<img src="' . zenx_e($img) . '" alt="" loading="lazy">'
-                           : '<span class="zenx-tile-fallback" aria-hidden="true">' . zenx_e(substr($label, 0, 1)) . '</span>')
+                           : '<span class="zenx-tile-fallback" aria-hidden="true">' . zenx_e(mb_substr($label, 0, 1)) . '</span>')
             . '</span><span class="d-block p-3"><span class="fw-semibold d-block">' . zenx_e($label)
             . '</span>' . ($sub !== '' ? '<span class="small text-muted">' . zenx_e($sub) . '</span>' : '')
             . '</span></a></div>';

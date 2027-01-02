@@ -78,8 +78,17 @@ if (file_exists($zenx_hreflang) || file_exists(DIR_FS_CATALOG . $zenx_hreflang))
         $zenx_params = function_exists('zen_get_all_get_params') ? zen_get_all_get_params(['language']) : '';
         foreach ($zenx_langs as $zenx_code) {
             if (!preg_match('/^[A-Za-z]{2}(-[A-Za-z]{2})?$/', $zenx_code)) continue;
+            // zen_href_link() already encodes & as &amp;; zenx_url_e()
+            // escapes exactly once (htmlspecialchars here double-encoded).
             echo '<link rel="alternate" hreflang="' . htmlspecialchars($zenx_code, ENT_QUOTES, 'UTF-8')
-                . '" href="' . htmlspecialchars(zen_href_link($current_page_base, $zenx_params . 'language=' . $zenx_code, $request_type, false), ENT_QUOTES, 'UTF-8') . '"/>' . "\n";
+                . '" href="' . zenx_url_e(zen_href_link($current_page_base, $zenx_params . 'language=' . $zenx_code, $request_type, false)) . '"/>' . "\n";
+        }
+        // x-default points at the store's default language, like core
+        // hreflang.php (2.1+) does.
+        $zenx_default = defined('DEFAULT_LANGUAGE') ? (string)DEFAULT_LANGUAGE : '';
+        if (preg_match('/^[A-Za-z]{2}(-[A-Za-z]{2})?$/', $zenx_default) && in_array($zenx_default, $zenx_langs, true)) {
+            echo '<link rel="alternate" hreflang="x-default" href="'
+                . zenx_url_e(zen_href_link($current_page_base, $zenx_params . 'language=' . $zenx_default, $request_type, false)) . '"/>' . "\n";
         }
     }
 }

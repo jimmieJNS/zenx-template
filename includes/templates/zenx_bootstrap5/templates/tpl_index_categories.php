@@ -26,7 +26,7 @@ $zenx_subs = zenx_subcategories((int)$current_category_id);
       <a class="zenx-tile d-block text-decoration-none text-dark" href="<?= zenx_url_e(zenx_category_url($sub['categories_id'], zenx_cpath($sub['categories_id']))) ?>">
         <span class="zenx-tile-img">
           <?php if ($img) { ?><img src="<?= zenx_e($img) ?>" alt="" loading="lazy"><?php }
-                else { ?><span class="zenx-tile-fallback" aria-hidden="true"><?= zenx_e(substr($sub['categories_name'], 0, 1)) ?></span><?php } ?>
+                else { ?><span class="zenx-tile-fallback" aria-hidden="true"><?= zenx_e(mb_substr($sub['categories_name'], 0, 1)) ?></span><?php } ?>
         </span>
         <span class="d-block p-3 fw-semibold"><?= zenx_e($sub['categories_name']) ?></span>
       </a>

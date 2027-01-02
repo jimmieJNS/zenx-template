@@ -83,7 +83,7 @@ if ($zenx_home_brands_enabled) {
       <a class="zenx-tile d-block text-decoration-none text-dark" href="<?= zenx_url_e(zenx_category_url($cid)) ?>">
         <span class="zenx-tile-img">
           <?php if ($zenx_tile_images[$cid]) { ?><img src="<?= zenx_e($zenx_tile_images[$cid]) ?>" alt="" loading="lazy"><?php }
-                else { ?><span class="zenx-tile-fallback" aria-hidden="true"><?= zenx_e(substr($label, 0, 1)) ?></span><?php } ?>
+                else { ?><span class="zenx-tile-fallback" aria-hidden="true"><?= zenx_e(mb_substr($label, 0, 1)) ?></span><?php } ?>
         </span>
         <span class="d-block p-3 fw-semibold"><?= zenx_e($label) ?></span>
       </a>

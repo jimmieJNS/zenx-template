@@ -8,11 +8,11 @@
  *   echo zenx_free_shipping_message_html($zenx_p, $zenx_calc_mode);
  *
  * Semantics audited against the reference store:
- *  - The previous template tpl_product_info_display.php: unit actual price
- *    (zen_get_products_actual_price(), specials included; quantity and
- *    order-minimum are NOT multiplied in) >= $100 shows the free-shipping
- *    icon, under $100 shows "Spend $100 or more and this product qualifies
- *    for free shipping!". Kill switches: product_is_always_free_shipping
+ *  - Unit actual price (zen_get_products_actual_price(), specials
+ *    included; quantity and order-minimum are NOT multiplied in) at or
+ *    over the owner's free-shipping amount (blank/0 = message off)
+ *    shows the free-shipping icon; under it, the spend-more wording.
+ *    No amount is assumed. Kill switches: product_is_always_free_shipping
  *    status 3 (never free), Call for Price, calculator modes 1-6
  *    (flooring / install materials), flooring tree, literal DropShips.
  *    NOTE: ships_from_vendor is NOT a kill switch.

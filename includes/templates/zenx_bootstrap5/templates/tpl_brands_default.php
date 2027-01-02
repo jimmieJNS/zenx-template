@@ -85,7 +85,7 @@ $zenx_brand_total = count($zenx_featured_brands) + count($zenx_other_brands);
             <?php if (!empty($b['manufacturers_image'])) { ?>
             <span class="zenx-tile-img mb-2"><img src="<?= zenx_e(DIR_WS_IMAGES . $b['manufacturers_image']) ?>" alt="<?= zenx_e($b['manufacturers_name']) ?> logo" loading="lazy" style="object-fit:contain;padding:1rem"></span>
             <?php } else { ?>
-            <span class="zenx-tile-img mb-2"><span class="zenx-tile-fallback" aria-hidden="true"><?= zenx_e(substr($b['manufacturers_name'], 0, 1)) ?></span></span>
+            <span class="zenx-tile-img mb-2"><span class="zenx-tile-fallback" aria-hidden="true"><?= zenx_e(mb_substr($b['manufacturers_name'], 0, 1)) ?></span></span>
             <?php } ?>
             <?php } ?>
             <?php if ($zenx_show_names) { ?><span class="fw-semibold d-block"><?= zenx_e($b['manufacturers_name']) ?></span><?php } ?>

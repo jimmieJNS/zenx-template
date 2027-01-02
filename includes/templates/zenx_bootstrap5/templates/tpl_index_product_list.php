@@ -40,7 +40,7 @@ if ($zenx_has_shipping_col) {
     $zenx_stock_sql = "'" . zen_db_input(zenx_stock_value()) . "'";
     $zenx_avail_where = [
         'in' => "p.Shipping = $zenx_stock_sql AND $zenx_qty > 0",
-        'vendor' => "NOT (p.Shipping = $zenx_stock_sql AND $zenx_qty > 0) AND ((p.Shipping = $zenx_stock_sql AND $zenx_qty <= 0) OR (TRIM(COALESCE(p.Shipping, '')) <> '' AND p.Shipping <> $zenx_stock_sql) OR $zenx_vendor_flag OR $zenx_flooring_sql)",
+        'vendor' => "(p.Shipping IS NULL OR NOT (p.Shipping = $zenx_stock_sql AND $zenx_qty > 0) AND ((p.Shipping = $zenx_stock_sql AND $zenx_qty <= 0) OR (TRIM(COALESCE(p.Shipping, '')) <> '' AND p.Shipping <> $zenx_stock_sql) OR $zenx_vendor_flag OR $zenx_flooring_sql))",
         'special' => "((p.Shipping IS NULL OR TRIM(p.Shipping) = '') AND NOT ($zenx_vendor_flag) AND NOT ($zenx_flooring_sql))",
     ];
 } else {
